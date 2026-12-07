@@ -37,7 +37,7 @@ export const packages: Package[] = [
     id: "base",
     name: "Annuncio",
     price: annuncioPrice,
-    summary: "Documenti, annuncio e foto pronti. Tu lo pubblichi e ricevi i contatti.",
+    summary: "Documenti, annuncio e foto pronti. Tu lo pubblichi, la segretaria AI ti fissa le visite.",
     includes: [
       "Tutto quello della quotazione",
       "Controllo dei documenti con l'AI e cosa ti manca per il rogito",
@@ -45,6 +45,7 @@ export const packages: Package[] = [
       "Foto migliorate e arredamento virtuale, dichiarato",
       "Ti diciamo se il tuo APE è ancora valido. Se va rifatto, passi al Completo pagando solo la differenza",
       "Pubblicazione guidata dal tuo account privato",
+      "Segretaria AI: risponde ai contatti, filtra i compratori e fissa le visite negli orari che scegli tu",
       "Compromesso preparato su un modello controllato da un avvocato",
     ],
     cta: "Scegli Annuncio",
