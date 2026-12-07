@@ -239,7 +239,7 @@ export default function Home() {
               </li>
               <li>
                 <h3>Vendi alle tue condizioni</h3>
-                <p>Visite filtrate, proposta preparata, avvocato se serve. Tu firmi, e tieni la provvigione.</p>
+                <p>Visite filtrate, proposta e compromesso preparati, avvocato se serve. Tu firmi, e tieni la provvigione.</p>
               </li>
             </ol>
           </div>

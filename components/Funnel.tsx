@@ -921,7 +921,7 @@ export function Funnel({
                   <p>
                     {chosenPackage
                       ? `Un nostro esperto ti chiama al ${fmtPhone(sentTo)} per attivare il pacchetto ${chosenPackage.name}.`
-                      : `Un nostro esperto ti chiama al ${fmtPhone(sentTo)} con il report completo: compravendite vicine, controllo dei documenti e prezzo d'annuncio ragionato. Gratis.`}
+                      : `Un nostro esperto ti chiama al ${fmtPhone(sentTo)} con il report completo: compravendite vicine e prezzo d'annuncio ragionato. Gratis.`}
                   </p>
                 </div>
               </div>
