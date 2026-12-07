@@ -5,7 +5,7 @@ import { PhotoCompare } from "@/components/PhotoCompare";
 import { AddressCta, StickyCta } from "@/components/AddressCta";
 import { CommissionCalc } from "@/components/CommissionCalc";
 import { Footer, TopBar } from "@/components/Site";
-import { depositEuro, euro, packages } from "@/lib/site";
+import { depositEuro, euro, packages, upgradeEuro } from "@/lib/site";
 
 const faqs = [
   {
@@ -281,7 +281,8 @@ export default function Home() {
               ))}
             </div>
             <p className="small muted" style={{ marginTop: "1rem" }}>
-              Prezzi IVA inclusa. Eventuali sanatorie hanno un preventivo a parte, sempre a prezzo fisso.
+              Hai già l&apos;Annuncio? Passi al Completo pagando solo la differenza: {euro(upgradeEuro)}. Prezzi IVA
+              inclusa. Eventuali sanatorie hanno un preventivo a parte, sempre a prezzo fisso.
             </p>
           </div>
         </section>

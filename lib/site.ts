@@ -16,6 +16,11 @@ export type Package = {
   cta: string;
 };
 
+// Chi ha già l'Annuncio passa al Completo pagando solo la differenza.
+const annuncioPrice = 290;
+const completoPrice = 990;
+export const upgradeEuro = completoPrice - annuncioPrice;
+
 export const packages: Package[] = [
   {
     id: "gratis",
@@ -31,14 +36,14 @@ export const packages: Package[] = [
   {
     id: "base",
     name: "Annuncio",
-    price: 290,
+    price: annuncioPrice,
     summary: "Documenti, annuncio e foto pronti. Tu lo pubblichi e ricevi i contatti.",
     includes: [
       "Tutto quello della quotazione",
       "Controllo dei documenti con l'AI e cosa ti manca per il rogito",
       "Annuncio scritto per Immobiliare.it, Idealista e Casa.it",
       "Foto migliorate e arredamento virtuale, dichiarato",
-      "Ti diciamo se il tuo APE è ancora valido (serve per pubblicare)",
+      "Ti diciamo se il tuo APE è ancora valido. Se va rifatto, passi al Completo pagando solo la differenza",
       "Pubblicazione guidata dal tuo account privato",
       "Compromesso preparato su un modello controllato da un avvocato",
     ],
@@ -47,7 +52,7 @@ export const packages: Package[] = [
   {
     id: "completo",
     name: "Completo",
-    price: 990,
+    price: completoPrice,
     summary: "Arrivi alle visite con tutto in regola e qualcuno al tuo fianco.",
     includes: [
       "Tutto quello del pacchetto Annuncio",
