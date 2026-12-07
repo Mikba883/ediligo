@@ -32,13 +32,13 @@ export const packages: Package[] = [
     id: "base",
     name: "Annuncio",
     price: 290,
-    summary: "Documenti, annuncio, foto e APE pronti. Tu lo pubblichi e ricevi i contatti.",
+    summary: "Documenti, annuncio e foto pronti. Tu lo pubblichi e ricevi i contatti.",
     includes: [
       "Tutto quello della quotazione",
       "Controllo dei documenti con l'AI e cosa ti manca per il rogito",
       "Annuncio scritto per Immobiliare.it, Idealista e Casa.it",
       "Foto migliorate e arredamento virtuale, dichiarato",
-      "APE con un certificatore del network",
+      "Ti diciamo se il tuo APE è ancora valido (serve per pubblicare)",
       "Pubblicazione guidata dal tuo account privato",
       "Compromesso preparato su un modello controllato da un avvocato",
     ],
@@ -51,6 +51,7 @@ export const packages: Package[] = [
     summary: "Arrivi alle visite con tutto in regola e qualcuno al tuo fianco.",
     includes: [
       "Tutto quello del pacchetto Annuncio",
+      "APE: fissiamo noi il sopralluogo con un certificatore accreditato",
       "Un geometra controlla che la casa sia in regola",
       "Verifica in Comune e relazione scritta",
       "Una persona di Ediligo con te fino alla proposta",
