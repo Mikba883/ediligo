@@ -282,7 +282,7 @@ export default function Home() {
             </div>
             <p className="small muted" style={{ marginTop: "1rem" }}>
               Hai già l&apos;Annuncio? Passi al Completo pagando solo la differenza: {euro(upgradeEuro)}. Prezzi IVA
-              inclusa. Eventuali sanatorie hanno un preventivo a parte, sempre a prezzo fisso.
+              inclusa. Sanatorie e casi particolari (mutuo da chiudere, eredità, edilizia convenzionata…) hanno un preventivo a parte, sempre a prezzo fisso.
             </p>
           </div>
         </section>
