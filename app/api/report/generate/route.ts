@@ -56,7 +56,7 @@ export async function POST(req: Request) {
 
   try {
     const report = await writeReport(input, comparables || "Nessun annuncio simile disponibile.", photos);
-    await saveReport(body.id, phone, report, photos.length);
+    await saveReport(body.id, phone, report, photos.length + input.photoUrls.length);
     return NextResponse.json({ report });
   } catch (e) {
     await markFailed(body.id, phone);

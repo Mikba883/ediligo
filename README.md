@@ -53,12 +53,24 @@ Prezzi dei pacchetti e acconto: `lib/site.ts`.
 - **Codice SMS:** `/api/otp/send` e `/api/otp/verify` usano Twilio Verify (`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VERIFY_SERVICE_SID`). Senza Twilio, con `OTP_DEMO=1` (o in sviluppo) la verifica è in modalità prova: nessun SMS, codice `123456`, e la pagina lo dice. In produzione senza Twilio e senza `OTP_DEMO` la verifica è disattivata.
 - Dopo la verifica il contatto viene salvato su Supabase con `phone_verified = true` (migrazione `0002_phone_verified.sql`).
 
+## Tre modi di partire
+
+La valutazione (`/valuta`, e la CTA in home) parte in tre modi:
+
+1. **Link dell'annuncio** (`?da=link&url=…`): `/api/estrai` apre la pagina con lo strumento web fetch di Anthropic e ne legge metri, piano, stato, spazi esterni, classe energetica, prezzo e foto.
+2. **Documenti** (`?da=documenti`): visura, planimetria, APE o rogito, in PDF o foto (massimo 4 file, 3 MB). Si leggono i dati dell'immobile e quanti sono i proprietari; nomi e codici fiscali no. I file non vengono salvati.
+3. **Domande**, una per schermata.
+
+Con link e documenti il venditore vede una scheda con i dati trovati, li corregge e completa quelli mancanti (lo stato della casa va sempre confermato). Le letture prima della verifica del cellulare sono al massimo 8 al giorno per connessione (tabella `extractions`, migrazione `0005_extractions.sql`, con un'impronta dell'IP e non l'IP). Codice: `lib/ai-extract.ts`, `lib/extract-schema.ts`.
+
+La stima usa la **superficie commerciale** (`lib/valuation.ts`): se il venditore dà i metri calpestabili si aggiungono muri (10%), balconi e terrazzi (30% fino a 25 m², 10% oltre), giardino (10%, poi 2%) e cantina (25%). Il box compreso nel prezzo si valuta a parte.
+
 ## Report con l'AI
 
 Dopo la valutazione, chi ha verificato il cellulare può caricare fino a 12 foto e ricevere un report scritto con l'AI (`/report`):
 
-1. `/api/report/comparables` cerca annunci simili in zona con la ricerca web di Anthropic, solo sui portali immobiliari;
-2. `/api/report/generate` guarda le foto e scrive il report (prezzo, punti di forza, criticità, confronti, tempi di vendita, cosa fare prima di pubblicare), con i dati OMI come controllo.
+1. `/api/report/comparables` cerca annunci simili in zona e i dati di mercato del quartiere con la ricerca web di Anthropic, sui portali immobiliari e sugli osservatori pubblici;
+2. `/api/report/generate` guarda le foto (anche quelle dell'annuncio) e scrive il report: valore con margine d'errore, confronti con correzioni in percentuale e prezzo al m² corretto, mercato del quartiere (tempo medio di vendita, sconto in trattativa, offerta, domanda) con le fonti, strategia (prezzo minimo, passi nel tempo, obiezioni dei compratori), affitto indicativo, cosa fare prima di pubblicare. I dati OMI fanno da controllo.
 
 - Serve `ANTHROPIC_API_KEY` (console.anthropic.com). Modello e istruzioni: `lib/ai-report.ts`; formato del report: `lib/report-schema.ts`.
 - Le foto vengono ridimensionate nel browser e non vengono salvate. I report finiscono nella tabella `reports` (migrazione `0004_reports.sql`).
