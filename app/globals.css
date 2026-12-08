@@ -4290,3 +4290,103 @@ textarea.input {
     transition: none;
   }
 }
+
+/* Calcolo del risparmio: prima il numero, poi il confronto */
+.calc-out .calc-save-label {
+  margin: 0;
+  color: var(--lime);
+  font-weight: 700;
+}
+.calc-out .big-number {
+  margin: 0.2rem 0 0;
+  color: var(--lime);
+}
+.calc-explain {
+  margin: 0.9rem 0 0;
+  color: #cfd6e2;
+  line-height: 1.5;
+}
+.calc-explain strong {
+  color: white;
+  white-space: nowrap;
+}
+.calc-bars {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: 1.6rem;
+}
+.calc-bar {
+  display: grid;
+  grid-template-columns: 4.6rem 1fr auto;
+  align-items: center;
+  gap: 0.8rem;
+}
+.calc-bar-name {
+  color: #b8c2d3;
+  font-size: 0.9rem;
+}
+.calc-bar-track {
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.calc-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.calc-bar-fill.agency {
+  background: #ff8a8f;
+}
+.calc-bar-fill.ours {
+  background: var(--lime);
+}
+.calc-bar strong {
+  min-width: 5.5rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.calc-net {
+  margin-top: 1.6rem;
+  padding: 1rem 1.2rem;
+  border-radius: var(--r-m);
+  background: rgba(255, 255, 255, 0.07);
+}
+.calc-net p {
+  margin: 0 0 0.4rem;
+  font-weight: 600;
+}
+.calc-net div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0;
+  color: #b8c2d3;
+  font-variant-numeric: tabular-nums;
+}
+.calc-net div strong {
+  color: white;
+}
+.calc-net .win span,
+.calc-net .win strong {
+  color: var(--lime);
+  font-weight: 700;
+}
+.calc-cta {
+  margin-top: 1.4rem;
+  align-self: flex-start;
+}
+.calc-more {
+  margin-top: 1.4rem;
+  font-size: 0.92rem;
+}
+.calc-more summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.calc-more .pct-field {
+  margin-top: 0.8rem;
+}
