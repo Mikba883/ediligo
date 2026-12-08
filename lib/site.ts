@@ -16,6 +16,11 @@ export type Package = {
   cta: string;
 };
 
+// Chi ha già l'Annuncio passa al Completo pagando solo la differenza.
+const annuncioPrice = 290;
+const completoPrice = 990;
+export const upgradeEuro = completoPrice - annuncioPrice;
+
 export const packages: Package[] = [
   {
     id: "gratis",
@@ -24,34 +29,39 @@ export const packages: Package[] = [
     summary: "Per sapere quanto vale casa tua e cosa ti serve per venderla.",
     includes: [
       "Stima del valore con i dati OMI della tua zona",
-      "Controllo dei documenti con l'AI",
-      "La lista di cosa ti manca per il rogito",
+      "La lista dei documenti che servono per vendere",
     ],
     cta: "Calcola il valore",
   },
   {
     id: "base",
     name: "Annuncio",
-    price: 290,
-    summary: "Annuncio, foto e APE pronti. Tu lo pubblichi e ricevi i contatti.",
+    price: annuncioPrice,
+    summary: "Documenti, annuncio e foto pronti. Tu lo pubblichi, la segretaria AI ti fissa le visite.",
     includes: [
       "Tutto quello della quotazione",
+      "Controllo dei documenti con l'AI e cosa ti manca per il rogito",
+      "Controllo dei casi particolari: mutuo da chiudere, eredità, più proprietari, inquilino, edilizia convenzionata",
       "Annuncio scritto per Immobiliare.it, Idealista e Casa.it",
       "Foto migliorate e arredamento virtuale, dichiarato",
-      "APE con un certificatore del network",
+      "Ti diciamo se il tuo APE è ancora valido. Se va rifatto, passi al Completo pagando solo la differenza",
       "Pubblicazione guidata dal tuo account privato",
+      "Segretaria AI: risponde ai contatti, filtra i compratori e fissa le visite negli orari che scegli tu",
+      "Proposta d'acquisto e compromesso preparati su modelli controllati da un avvocato",
     ],
     cta: "Scegli Annuncio",
   },
   {
     id: "completo",
     name: "Completo",
-    price: 990,
+    price: completoPrice,
     summary: "Arrivi alle visite con tutto in regola e qualcuno al tuo fianco.",
     includes: [
       "Tutto quello del pacchetto Annuncio",
+      "APE: fissiamo noi il sopralluogo con un certificatore accreditato",
       "Un geometra controlla che la casa sia in regola",
       "Verifica in Comune e relazione scritta",
+      "L'avvocato controlla la tua proposta e il tuo compromesso prima della firma",
       "Una persona di Ediligo con te fino alla proposta",
     ],
     cta: "Scegli Completo",

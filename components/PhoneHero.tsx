@@ -1,59 +1,55 @@
+import Image from "next/image";
 import { Icon } from "./Icon";
 
-// Il telefono con l'app: mostra cosa ottiene il cliente, non come è fatto il servizio.
+// Il telefono con l'app: la casa, il suo valore e a che punto è la vendita.
 export function PhoneHero() {
   return (
-    <div className="stage" aria-label="Anteprima dell'app Ediligo" role="img">
+    <div className="stage" aria-label="Anteprima dell'app Ediligo: valore della casa e passi della vendita" role="img">
       <div className="phone" aria-hidden="true">
         <div className="screen">
-          <div className="notch" />
-          <div className="app-head">
-            <strong>Casa tua</strong>
-            <span className="muted">Via Pacini, 72 m²</span>
+          <div className="app-photo">
+            <Image src="/immagini/annunci/annunci-08-palazzo-milano.jpg" alt="" fill sizes="300px" priority />
+            <div className="app-photo-meta">
+              <strong>Casa tua</strong>
+              <span>Via Pacini 11, 92 m²</span>
+            </div>
           </div>
 
-          <div className="app-card">
+          <div className="app-card app-value-card">
             <div className="label">Valore di mercato</div>
-            <div className="app-value">425–530 mila €</div>
+            <div className="app-value">440–470 mila €</div>
             <div className="range">
               <i />
             </div>
             <div className="range-legend">
-              <span>min</span>
-              <span>Annuncio consigliato 505 mila €</span>
+              <span>Annuncio consigliato</span>
+              <strong>475 mila €</strong>
             </div>
           </div>
 
           <div className="app-card">
-            <div className="label" style={{ marginBottom: "0.3rem" }}>
-              Pronta per vendere
+            <div className="label" style={{ marginBottom: "0.4rem" }}>
+              La tua vendita
             </div>
-            <div className="check-row">
-              <span>Valutazione</span>
-              <span className="dot dot-ok">Fatto</span>
-            </div>
-            <div className="check-row">
-              <span>Annuncio e foto</span>
-              <span className="dot dot-ok">Pronti</span>
-            </div>
-            <div className="check-row">
-              <span>APE</span>
-              <span className="dot dot-warn">Sopralluogo giovedì</span>
-            </div>
-            <div className="check-row">
-              <span>Veranda chiusa</span>
-              <span className="dot dot-bad">Da verificare</span>
-            </div>
-          </div>
-
-          <div className="app-card" style={{ display: "flex", alignItems: "center", gap: "0.7rem" }}>
-            <span className="ico" style={{ display: "grid", placeItems: "center", width: 34, height: 34, borderRadius: 12, background: "var(--sky)", color: "var(--sky-ink)" }}>
-              <Icon name="calendar" size={18} />
-            </span>
-            <span>
-              <strong style={{ display: "block" }}>3 visite questa settimana</strong>
-              <span className="muted">Tutti con mutuo già approvato</span>
-            </span>
+            <ol className="app-steps">
+              <li className="ok">
+                <i />
+                Valutazione
+              </li>
+              <li className="ok">
+                <i />
+                Documenti in regola
+              </li>
+              <li className="now">
+                <i />
+                Annuncio e foto
+                <span>oggi</span>
+              </li>
+              <li>
+                <i />
+                Visite
+              </li>
+            </ol>
           </div>
 
           <div className="app-tabbar">
@@ -82,26 +78,17 @@ export function PhoneHero() {
           <Icon name="check" />
         </span>
         <span>
-          <strong>Annuncio pubblicato</strong>
-          Immobiliare.it, Idealista, Casa.it
+          <strong>Documenti controllati</strong>
+          Manca solo l&apos;APE: sopralluogo giovedì
         </span>
       </div>
       <div className="toast toast-2" aria-hidden="true">
         <span className="ico" style={{ background: "var(--lilac)", color: "var(--lilac-ink)" }}>
-          <Icon name="chat" />
+          <Icon name="calendar" />
         </span>
         <span>
-          <strong>Nuovo contatto filtrato</strong>
-          Giulia, mutuo approvato, vuole visitare sabato
-        </span>
-      </div>
-      <div className="toast toast-3" aria-hidden="true">
-        <span className="ico" style={{ background: "var(--butter)", color: "var(--butter-ink)" }}>
-          <Icon name="euro" />
-        </span>
-        <span>
-          <strong>Provvigione risparmiata</strong>
-          Oltre 16.000 € restano a te
+          <strong>Visita sabato alle 11</strong>
+          Giulia, mutuo già approvato
         </span>
       </div>
     </div>
