@@ -33,6 +33,9 @@ export function TopBar({ promo = false }: { promo?: boolean }) {
           <Link href="/#servizi">Servizi</Link>
           <Link href="/#prezzi">Prezzi</Link>
           <Link href="/#domande">Domande</Link>
+          <Link href="/casa" className="topnav-account">
+            La mia casa
+          </Link>
           {!promo && (
             <Link href="/valuta" className="btn btn-ink">
               Valuta casa gratis

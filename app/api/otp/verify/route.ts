@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
+import { createProperty, upsertAccount } from "@/lib/accounts";
 import { checkCode, normalizeItalianMobile } from "@/lib/otp";
 import { createReportToken } from "@/lib/report-token";
+import { SESSION_COOKIE, cookieOptions, createSessionValue } from "@/lib/session";
 
-// Verifica il codice e, se è giusto, salva il contatto con il numero verificato.
+// Verifica il codice. Se è giusto:
+// - crea l'account (o ritrova quello del numero) e apre la sessione: il cliente resta collegato e può tornare;
+// - se arriva da una valutazione, salva la casa nell'account e il contatto.
 export async function POST(req: Request) {
   const body = (await req.json().catch(() => ({}))) as {
     phone?: string;
@@ -11,6 +15,8 @@ export async function POST(req: Request) {
     need?: string;
     zone?: string;
     payload?: unknown;
+    house?: unknown;
+    login?: boolean;
     privacyConsent?: boolean;
     marketingConsent?: boolean;
   };
@@ -26,10 +32,15 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Codice non valido o scaduto. Controlla l'SMS o richiedine uno nuovo." }, { status: 400 });
   }
 
+  const account = await upsertAccount(phone, body.name);
+  const house = body.house && typeof body.house === "object" ? (body.house as Record<string, unknown>) : null;
+  const valuation = body.payload && typeof body.payload === "object" ? (body.payload as Record<string, unknown>) : null;
+  const propertyId = account && house && !body.login ? await createProperty(account.id, house, valuation) : null;
+
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   let saved = false;
-  if (url && key) {
+  if (url && key && !body.login) {
     const res = await fetch(`${url}/rest/v1/leads`, {
       method: "POST",
       headers: {
@@ -44,14 +55,19 @@ export async function POST(req: Request) {
         phone_verified: true,
         zone: body.zone?.slice(0, 80) ?? null,
         need: (body.need ?? "Valutazione").slice(0, 80),
-        valuation: body.payload ?? null,
+        valuation: valuation,
         privacy_consent: true,
         marketing_consent: body.marketingConsent === true,
         source_page: "valuta",
+        account_id: account?.id ?? null,
       }),
-    });
-    saved = res.ok;
+    }).catch(() => null);
+    saved = Boolean(res?.ok);
   }
+
   // Permesso per chiedere il report con l'AI (valido 24 ore).
-  return NextResponse.json({ ok: true, saved, reportToken: createReportToken(phone) });
+  const out = NextResponse.json({ ok: true, saved, account: Boolean(account), propertyId, reportToken: createReportToken(phone) });
+  const session = account ? createSessionValue(phone) : null;
+  if (session) out.cookies.set(SESSION_COOKIE, session, cookieOptions);
+  return out;
 }

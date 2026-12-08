@@ -4390,3 +4390,164 @@ textarea.input {
 .calc-more .pct-field {
   margin-top: 0.8rem;
 }
+
+/* Account: "La mia casa" */
+.topnav a.topnav-account {
+  display: inline-flex;
+  border: 1.5px solid var(--line);
+}
+.casa-page {
+  min-height: 60vh;
+}
+.login-card {
+  max-width: 460px;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border-radius: var(--r-l);
+  background: var(--surface);
+}
+.login-card h1 {
+  font-size: clamp(2rem, 5vw, 2.8rem);
+}
+.login-form {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: 1.6rem;
+}
+.login-form label:first-child {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.login-new {
+  margin-top: 1.4rem;
+}
+.link-btn {
+  border: 0;
+  background: none;
+  padding: 0.3rem 0;
+  font: inherit;
+  font-size: 0.92rem;
+  color: var(--ink-2);
+  text-decoration: underline;
+  cursor: pointer;
+  justify-self: start;
+}
+.link-btn.danger {
+  color: var(--bad);
+}
+.casa-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.2rem;
+}
+.casa-head h1 {
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+}
+.casa-head-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.home-list {
+  display: grid;
+  gap: 1.2rem;
+  margin-top: 2rem;
+}
+.home-card {
+  padding: clamp(1.2rem, 3vw, 1.8rem);
+  border-radius: var(--r-l);
+  border: 1px solid var(--line);
+  background: white;
+}
+.home-card-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+}
+.home-card-head h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+.home-card-head p {
+  margin: 0.25rem 0 0;
+}
+.home-card-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 1rem;
+  margin-top: 1.2rem;
+}
+.home-value {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1.2rem;
+  border-radius: var(--r-m);
+  background: var(--ink);
+  color: white;
+}
+.home-value .muted {
+  color: #b8c2d3;
+}
+.home-value strong {
+  font-family: var(--display);
+  font-size: clamp(1.7rem, 4vw, 2.3rem);
+  letter-spacing: -0.03em;
+  color: var(--lime);
+  line-height: 1.1;
+}
+.home-steps {
+  padding: 1.1rem 1.2rem;
+  border-radius: var(--r-m);
+  background: var(--surface);
+  gap: 0.6rem;
+}
+.home-steps li span {
+  background: white;
+  color: var(--ink-3);
+  font-weight: 500;
+}
+.home-steps li.now span {
+  background: var(--sky);
+  color: var(--sky-ink);
+}
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.2rem;
+}
+.home-older {
+  margin-top: 0.8rem;
+}
+.home-empty {
+  margin-top: 2rem;
+  padding: 2rem;
+  border-radius: var(--r-l);
+  background: var(--surface);
+  text-align: center;
+}
+.home-orphans {
+  margin-top: 2.5rem;
+}
+.home-orphans h2 {
+  font-size: 1.3rem;
+}
+.casa-note {
+  margin-top: 2.5rem;
+}
+@media (max-width: 760px) {
+  .home-card-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.login-card .input {
+  background: #fff;
+  border: 1.5px solid var(--line);
+}
+.login-card .input:focus {
+  border-color: var(--blue, #2f5bff);
+}
