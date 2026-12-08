@@ -3,8 +3,9 @@ import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { PhoneHero } from "@/components/PhoneHero";
 import { PhotoCompare } from "@/components/PhotoCompare";
-import { StickyCta } from "@/components/AddressCta";
 import { SlideCta } from "@/components/SlideCta";
+import { SidePromo } from "@/components/SidePromo";
+import { Timeline } from "@/components/Timeline";
 import { CommissionCalc } from "@/components/CommissionCalc";
 import { Footer, TopBar } from "@/components/Site";
 import { depositEuro, euro, packages, upgradeEuro } from "@/lib/site";
@@ -37,10 +38,11 @@ const faqs = [
 ];
 
 const portals = [
-  { name: "Immobiliare.it", src: "/immagini/loghi/logo-immobiliare-it.png", w: 599, h: 314 },
-  { name: "Idealista", src: "/immagini/loghi/logo-idealista.png", w: 738, h: 264 },
-  { name: "Casa.it", src: "/immagini/loghi/logo-casa-it.png", w: 738, h: 210 },
-  { name: "Subito", src: "/immagini/loghi/logo-subito.png", w: 738, h: 222 },
+  // Versioni monocromatiche, tutte dello stesso colore; altezza scelta perché pesino uguale a colpo d'occhio
+  { name: "Immobiliare.it", src: "/immagini/loghi/logo-immobiliare-it-mono.png", w: 423, h: 70, show: 24 },
+  { name: "Idealista", src: "/immagini/loghi/logo-idealista-mono.png", w: 580, h: 108, show: 25 },
+  { name: "Casa.it", src: "/immagini/loghi/logo-casa-it-mono.png", w: 430, h: 145, show: 34 },
+  { name: "Subito", src: "/immagini/loghi/logo-subito-mono.png", w: 658, h: 156, show: 29 },
 ];
 
 const pros = [
@@ -64,31 +66,11 @@ const pros = [
   },
 ];
 
-const steps = [
-  {
-    title: "Scopri quanto vale",
-    text: "Incolli il link, carichi la visura o rispondi a qualche domanda. Il valore lo vedi subito.",
-    src: "/immagini/annunci/annunci-02-soggiorno.jpg",
-    alt: "Soggiorno luminoso con divano e tavolino",
-  },
-  {
-    title: "Prepariamo tutto",
-    text: "Documenti controllati, APE, annuncio e foto. Lo pubblichi tu dal tuo account, come privato.",
-    src: "/immagini/annunci/annunci-04-cucina-moderna.jpg",
-    alt: "Cucina moderna con isola e sgabelli",
-  },
-  {
-    title: "Vendi alle tue condizioni",
-    text: "Visite filtrate, proposta e compromesso preparati, avvocato se serve. Tu firmi e tieni la provvigione.",
-    src: "/immagini/team/team-08-notaio-firma.jpg",
-    alt: "Firma dal notaio",
-  },
-];
 
 export default function Home() {
   return (
     <>
-      <TopBar />
+      <TopBar promo />
       <main id="contenuto">
         {/* Apertura: poche parole, un gesto */}
         <section className="hero">
@@ -118,7 +100,7 @@ export default function Home() {
             <ul>
               {portals.map((p) => (
                 <li key={p.name}>
-                  <Image src={p.src} alt={p.name} width={p.w} height={p.h} />
+                  <Image src={p.src} alt={p.name} width={p.w} height={p.h} style={{ height: p.show }} />
                 </li>
               ))}
             </ul>
@@ -271,25 +253,17 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Come funziona */}
-        <section className="section section-tight" aria-labelledby="come-title">
+        {/* Il percorso, passo per passo */}
+        <section className="section section-tight" id="percorso" aria-labelledby="come-title">
           <div className="wrap">
-            <div className="head">
-              <h2 id="come-title">Da oggi al rogito, in tre mosse.</h2>
+            <div className="head head-center">
+              <h2 id="come-title">Da oggi al rogito, passo per passo.</h2>
+              <p className="sub">Sette passi, sempre chiari: cosa succede, quanto ci vuole, chi ti aiuta e cosa fai tu.</p>
             </div>
-            <ol className="steps-photo">
-              {steps.map((st) => (
-                <li key={st.title}>
-                  <div className="step-media">
-                    <Image src={st.src} alt={st.alt} fill sizes="(max-width: 760px) 100vw, 380px" />
-                  </div>
-                  <h3>{st.title}</h3>
-                  <p>{st.text}</p>
-                </li>
-              ))}
-            </ol>
+            <Timeline />
           </div>
         </section>
+
         {/* Prezzi */}
         <section className="section section-tight" id="prezzi" aria-labelledby="prezzi-title">
           <div className="wrap">
@@ -366,7 +340,7 @@ export default function Home() {
         </section>
       </main>
       <Footer />
-      <StickyCta />
+      <SidePromo />
     </>
   );
 }
