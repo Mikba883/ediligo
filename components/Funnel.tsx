@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "./Icon";
+import Image from "next/image";
 import { Logo } from "./Logo";
+import { Stepper } from "./Stepper";
 import type { Extracted } from "@/lib/extract-schema";
 import { REPORT_KEY } from "@/lib/report-key";
 import type { Building, Heating } from "@/lib/report-schema";
@@ -54,6 +56,29 @@ const FLOWS: Record<Mode, StepId[]> = {
 };
 const NOT_QUESTIONS: StepId[] = ["start", "link", "docs", "reading", "review", "analysis", "contact", "otp", "result"];
 
+// I passi con il nome che si vedono in alto, per ogni modo di partire.
+const CHECK_PHASES: { label: string; steps: StepId[] }[] = [
+  { label: "Il contatto", steps: ["timing", "contact", "otp"] },
+  { label: "Il valore", steps: ["result"] },
+];
+const PHASES: Record<Mode, { label: string; steps: StepId[] }[]> = {
+  dati: [
+    { label: "La casa", steps: ["address", "analysis"] },
+    { label: "I dettagli", steps: ["sqm", "condition", "floor", "extras", "energy"] },
+    ...CHECK_PHASES,
+  ],
+  link: [
+    { label: "L'annuncio", steps: ["link", "reading"] },
+    { label: "Controllo", steps: ["review", "analysis"] },
+    ...CHECK_PHASES,
+  ],
+  documenti: [
+    { label: "I documenti", steps: ["docs", "reading"] },
+    { label: "Controllo", steps: ["review", "analysis"] },
+    ...CHECK_PHASES,
+  ],
+};
+
 type DocFile = { id: string; name: string; mediaType: "application/pdf" | "image/jpeg"; data: string; size: number };
 type Read = { status: "idle" | "loading" | "done" } | { status: "error"; error: string };
 const MAX_DOCS = 4;
@@ -87,6 +112,38 @@ const extraOptions: [Extra, string][] = [
   ["giardino", "Giardino"],
   ["box", "Box o posto auto"],
   ["cantina", "Cantina"],
+];
+const startWays: { mode: Mode; title: string; text: string; time: string; icon: string; src: string; bg: string; ink: string }[] = [
+  {
+    mode: "link",
+    title: "Ho già un annuncio",
+    text: "Incolli il link: leggiamo noi metri, piano, stato e foto. Tu controlli.",
+    time: "Circa 1 minuto",
+    icon: "link",
+    src: "/immagini/annunci/annunci-05-camera-da-letto.jpg",
+    bg: "var(--sky)",
+    ink: "var(--sky-ink)",
+  },
+  {
+    mode: "documenti",
+    title: "Ho la visura o la planimetria",
+    text: "Carichi il PDF o una foto: prendiamo i metri ufficiali e ti diciamo cosa controllare.",
+    time: "Circa 1 minuto",
+    icon: "doc",
+    src: "/immagini/team/team-04-progetto-architetto.jpg",
+    bg: "var(--lilac)",
+    ink: "var(--lilac-ink)",
+  },
+  {
+    mode: "dati",
+    title: "Rispondo a qualche domanda",
+    text: "Indirizzo e sei domande veloci, una per schermata.",
+    time: "Circa 2 minuti",
+    icon: "home",
+    src: "/immagini/annunci/annunci-10-facciate-italiane.jpg",
+    bg: "var(--mint)",
+    ink: "var(--mint-ink)",
+  },
 ];
 const outdoorLabel: Record<Outdoor, string> = { balcone: "Balconi", terrazzo: "Terrazzo", giardino: "Giardino" };
 const sqmKindOptions: [SqmKind, string][] = [
@@ -193,8 +250,12 @@ export function Funnel({
 
   const flow = FLOWS[mode];
   const step = flow[index];
-  const total = flow.length - 1;
-  const progress = step === "start" ? 4 : Math.round((index / total) * 100);
+  const phases = PHASES[mode];
+  const phaseIndex = phases.findIndex((ph) => ph.steps.includes(step));
+  const stepperPhases = phases.map((ph, i) => ({
+    label: ph.label,
+    progress: i < phaseIndex ? 1 : i > phaseIndex ? 0 : (ph.steps.indexOf(step) + 1) / ph.steps.length,
+  }));
   const questions = mode === "dati" ? flow.filter((x) => !NOT_QUESTIONS.includes(x)) : [];
   const chosenPackage = packages.find((p) => p.id === packageId && p.price > 0);
 
@@ -531,16 +592,11 @@ export function Funnel({
         <Link href="/" aria-label="Ediligo, torna alla home" className="logo">
           <Logo />
         </Link>
-        <div
-          className="progress"
-          role="progressbar"
-          aria-label="Avanzamento"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={progress}
-        >
-          <span style={{ width: `${progress}%` }} />
-        </div>
+        {step === "start" ? (
+          <p className="flow-top-title">Valutazione gratuita</p>
+        ) : (
+          <Stepper phases={stepperPhases} current={phaseIndex} />
+        )}
         <Link href="/" className="icon-btn" aria-label="Esci">
           <Icon name="close" />
         </Link>
@@ -557,35 +613,29 @@ export function Funnel({
           {step === "start" && (
             <>
               <h1 ref={titleRef} tabIndex={-1}>
-                Scopri quanto vale casa tua.
+                Come vuoi partire?
               </h1>
               <p className="sub">
                 {chosenPackage
                   ? `Partiamo dalla valutazione, poi attiviamo il pacchetto ${chosenPackage.name}.`
-                  : "Gratis, senza registrazione. Scegli da dove partire."}
+                  : "Tre strade, stesso risultato: il valore di casa tua in pochi minuti. Gratis e senza registrazione."}
               </p>
-              <div className="q-body choices start-ways">
-                <button type="button" className="choice choice-big" onClick={() => pickAndNext(() => setMode("link"))}>
-                  <span className="ico" style={{ background: "var(--sky)", color: "var(--sky-ink)" }}>
-                    <Icon name="link" size={22} />
-                  </span>
-                  <strong>Ho già un annuncio</strong>
-                  <span>Incolli il link: leggiamo noi metri, piano, stato e foto. Tu controlli.</span>
-                </button>
-                <button type="button" className="choice choice-big" onClick={() => pickAndNext(() => setMode("documenti"))}>
-                  <span className="ico" style={{ background: "var(--lilac)", color: "var(--lilac-ink)" }}>
-                    <Icon name="doc" size={22} />
-                  </span>
-                  <strong>Ho la visura o la planimetria</strong>
-                  <span>Carichi il PDF o una foto: prendiamo i metri ufficiali e ti segnaliamo cosa controllare.</span>
-                </button>
-                <button type="button" className="choice choice-big" onClick={() => pickAndNext(() => setMode("dati"))}>
-                  <span className="ico" style={{ background: "var(--mint)", color: "var(--mint-ink)" }}>
-                    <Icon name="home" size={22} />
-                  </span>
-                  <strong>Rispondo a qualche domanda</strong>
-                  <span>Indirizzo e sei domande veloci, una per schermata. Circa due minuti.</span>
-                </button>
+              <div className="q-body ways-grid">
+                {startWays.map((w) => (
+                  <button key={w.mode} type="button" className="way-card" onClick={() => pickAndNext(() => setMode(w.mode))}>
+                    <span className="way-media">
+                      <Image src={w.src} alt="" fill sizes="(max-width: 760px) 100vw, 300px" />
+                      <span className="way-badge" style={{ background: w.bg, color: w.ink }}>
+                        <Icon name={w.icon} size={20} />
+                      </span>
+                    </span>
+                    <span className="way-body">
+                      <strong>{w.title}</strong>
+                      <span>{w.text}</span>
+                      <span className="way-time">{w.time}</span>
+                    </span>
+                  </button>
+                ))}
               </div>
             </>
           )}

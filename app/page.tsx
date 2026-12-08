@@ -1,8 +1,10 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { PhoneHero } from "@/components/PhoneHero";
 import { PhotoCompare } from "@/components/PhotoCompare";
-import { AddressCta, StickyCta } from "@/components/AddressCta";
+import { StickyCta } from "@/components/AddressCta";
+import { SlideCta } from "@/components/SlideCta";
 import { CommissionCalc } from "@/components/CommissionCalc";
 import { Footer, TopBar } from "@/components/Site";
 import { depositEuro, euro, packages, upgradeEuro } from "@/lib/site";
@@ -34,12 +36,61 @@ const faqs = [
   },
 ];
 
+const portals = [
+  { name: "Immobiliare.it", src: "/immagini/loghi/logo-immobiliare-it.png", w: 599, h: 314 },
+  { name: "Idealista", src: "/immagini/loghi/logo-idealista.png", w: 738, h: 264 },
+  { name: "Casa.it", src: "/immagini/loghi/logo-casa-it.png", w: 738, h: 210 },
+  { name: "Subito", src: "/immagini/loghi/logo-subito.png", w: 738, h: 222 },
+];
+
+const pros = [
+  {
+    title: "Geometra",
+    text: "Controlla che la casa corrisponda alle carte e, se serve, sistema le pratiche in Comune.",
+    src: "/immagini/team/team-03-ingegnere-cantiere.jpg",
+    alt: "Tecnico con il casco in un cantiere",
+  },
+  {
+    title: "Certificatore APE",
+    text: "Sopralluogo e attestato energetico, fissati da noi. Nel pacchetto Completo.",
+    src: "/immagini/team/team-05-ingegneri-sopralluogo.jpg",
+    alt: "Due tecnici durante un sopralluogo",
+  },
+  {
+    title: "Avvocato",
+    text: "Rilegge proposta e compromesso prima che tu firmi. Niente sorprese dal notaio.",
+    src: "/immagini/team/team-06-firma-contratto.jpg",
+    alt: "Firma di un contratto su una scrivania",
+  },
+];
+
+const steps = [
+  {
+    title: "Scopri quanto vale",
+    text: "Incolli il link, carichi la visura o rispondi a qualche domanda. Il valore lo vedi subito.",
+    src: "/immagini/annunci/annunci-02-soggiorno.jpg",
+    alt: "Soggiorno luminoso con divano e tavolino",
+  },
+  {
+    title: "Prepariamo tutto",
+    text: "Documenti controllati, APE, annuncio e foto. Lo pubblichi tu dal tuo account, come privato.",
+    src: "/immagini/annunci/annunci-04-cucina-moderna.jpg",
+    alt: "Cucina moderna con isola e sgabelli",
+  },
+  {
+    title: "Vendi alle tue condizioni",
+    text: "Visite filtrate, proposta e compromesso preparati, avvocato se serve. Tu firmi e tieni la provvigione.",
+    src: "/immagini/team/team-08-notaio-firma.jpg",
+    alt: "Firma dal notaio",
+  },
+];
+
 export default function Home() {
   return (
     <>
       <TopBar />
       <main id="contenuto">
-        {/* Apertura */}
+        {/* Apertura: poche parole, un gesto */}
         <section className="hero">
           <div className="wrap hero-grid">
             <div>
@@ -47,79 +98,66 @@ export default function Home() {
                 Vendi casa da privato.
                 <span className="soft">Senza stress.</span>
               </h1>
-              <p className="sub">
-                Ti diciamo quanto vale, mettiamo in regola i documenti, scriviamo l&apos;annuncio e filtriamo chi
-                chiama. Tu decidi tutto, e la provvigione resta a te.
-              </p>
-              <AddressCta id="hero-address" />
-              <ul className="hero-proof">
-                <li>
-                  <span className="tick">
-                    <Icon name="check" size={13} stroke={3} />
-                  </span>
-                  Dati OMI della tua zona
-                </li>
-                <li>
-                  <span className="tick">
-                    <Icon name="check" size={13} stroke={3} />
-                  </span>
-                  Nessuna agenzia
-                </li>
-                <li>
-                  <span className="tick">
-                    <Icon name="check" size={13} stroke={3} />
-                  </span>
-                  Professionisti di Milano
-                </li>
-              </ul>
+              <p className="sub">Valutazione, documenti, annuncio e visite in un&apos;app. La provvigione resta a te.</p>
+              <div className="hero-slide">
+                <SlideCta />
+                <p className="hero-alt">
+                  Gratis, in 2 minuti. Parti da dove vuoi: <Link href="/valuta?da=link">link dell&apos;annuncio</Link>,{" "}
+                  <Link href="/valuta?da=documenti">visura</Link> o <Link href="/valuta">qualche domanda</Link>.
+                </p>
+              </div>
             </div>
             <PhoneHero />
           </div>
         </section>
 
-        {/* Servizi */}
-        <section className="section section-tight" id="servizi" aria-labelledby="servizi-title">
+        {/* Portali */}
+        <section className="portals" aria-labelledby="portali-title">
+          <div className="wrap portals-row">
+            <p id="portali-title">Pubblichi tu, come privato, dove cercano tutti</p>
+            <ul>
+              {portals.map((p) => (
+                <li key={p.name}>
+                  <Image src={p.src} alt={p.name} width={p.w} height={p.h} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* Servizi: una cosa per volta, un'immagine che la racconta */}
+        <section className="section" id="servizi" aria-labelledby="servizi-title">
           <div className="wrap">
             <div className="head">
               <h2 id="servizi-title">Tutto quello che fa un&apos;agenzia. Tranne la provvigione.</h2>
-              <p className="sub">
-                L&apos;AI fa il lavoro lungo, i professionisti di Milano mettono la firma dove serve. Tu tieni il
-                controllo dal telefono.
-              </p>
             </div>
 
-            <div className="bento">
-              <article className="tile t-mint span-4">
-                <h3>Sai subito quanto vale</h3>
-                <p>
-                  Quotazioni OMI della tua zona, corrette per piano, stato, balcone e classe energetica. E il prezzo
-                  giusto da cui far partire l&apos;annuncio.
-                </p>
-                <div className="viz">
-                  <div className="mini" style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: "1rem", alignItems: "end" }}>
-                    <div className="bars" aria-hidden="true">
-                      {[38, 52, 61, 70, 84, 92, 78, 64, 50].map((h, i) => (
-                        <span key={i} className={i === 5 ? "me" : undefined} style={{ height: `${h}%` }} />
-                      ))}
-                    </div>
-                    <div style={{ textAlign: "right" }}>
-                      <div className="muted small">Casa tua</div>
-                      <div className="display" style={{ fontSize: "1.8rem" }}>
-                        5.490 €/m²
-                      </div>
-                      <div className="small" style={{ color: "var(--mint-ink)", fontWeight: 600 }}>
-                        Sopra la media di zona
-                      </div>
-                    </div>
+            <div className="features">
+              <article className="feature">
+                <div className="feature-media">
+                  <Image src="/immagini/annunci/annunci-09-palazzo-storico.jpg" alt="Palazzo d'epoca a Milano" fill sizes="(max-width: 900px) 100vw, 600px" />
+                  <div className="float-card fc-bottom-left">
+                    <span className="fc-label">Valore stimato</span>
+                    <strong className="fc-big">440–470 mila €</strong>
+                    <span className="fc-note">Annuncio consigliato 475 mila €</span>
                   </div>
+                </div>
+                <div className="feature-text">
+                  <span className="feature-ico t-mint">
+                    <Icon name="euro" size={22} />
+                  </span>
+                  <h3>Sai subito quanto vale.</h3>
+                  <p>Prezzi OMI della zona, case simili in vendita e le tue foto: il valore e il prezzo giusto per l&apos;annuncio.</p>
+                  <Link href="/valuta" className="feature-link">
+                    Valuta casa gratis
+                  </Link>
                 </div>
               </article>
 
-              <article className="tile t-lilac span-2">
-                <h3>Documenti in regola, prima delle visite</h3>
-                <p>Carichi visura, planimetria e APE. Ti diciamo cosa manca. Se serve, un geometra va in Comune.</p>
-                <div className="viz">
-                  <div className="mini">
+              <article className="feature flip">
+                <div className="feature-media">
+                  <Image src="/immagini/team/team-04-progetto-architetto.jpg" alt="Planimetria di un appartamento su un tavolo da lavoro" fill sizes="(max-width: 900px) 100vw, 600px" />
+                  <div className="float-card fc-top-right">
                     <div className="mini-row">
                       <span>Planimetria</span>
                       <span className="dot dot-ok">Ok</span>
@@ -134,84 +172,95 @@ export default function Home() {
                     </div>
                   </div>
                 </div>
-              </article>
-
-              <article className="tile t-peach span-3">
-                <h3>Un annuncio che si fa leggere</h3>
-                <p>Scritto dall&apos;AI per Immobiliare.it, Idealista e Casa.it, con le parole che chi cerca casa usa davvero.</p>
-                <div className="viz">
-                  <div className="mini typing">
-                    Trilocale <mark>luminoso</mark> a due passi dalla <mark>M2 Piola</mark>, secondo piano con
-                    ascensore, balcone su cortile <mark>silenzioso</mark>. Cucina abitabile, due camere, cantina
-                    <span className="caret" aria-hidden="true" />
-                  </div>
+                <div className="feature-text">
+                  <span className="feature-ico t-lilac">
+                    <Icon name="doc" size={22} />
+                  </span>
+                  <h3>Documenti in regola, prima delle visite.</h3>
+                  <p>Carichi visura, planimetria e APE: ti diciamo cosa manca. Se serve, un geometra va in Comune per te.</p>
                 </div>
               </article>
 
-              <article className="tile t-sky span-3">
-                <h3>Foto che fanno venire voglia di visitare</h3>
-                <p>Luce, colori e arredo virtuale con l&apos;AI. Sempre dichiarato, mai un difetto nascosto. Prova tu.</p>
-                <div className="viz">
+              <article className="feature">
+                <div className="feature-media feature-compare">
                   <PhotoCompare />
                 </div>
+                <div className="feature-text">
+                  <span className="feature-ico t-sky">
+                    <Icon name="spark" size={22} />
+                  </span>
+                  <h3>Annuncio e foto pronti da pubblicare.</h3>
+                  <p>Testo scritto dall&apos;AI, luce e colori sistemati, arredo virtuale sempre dichiarato. Sposta il cursore e guarda.</p>
+                </div>
               </article>
 
-              <article className="tile t-butter span-2">
-                <span className="tag">In arrivo</span>
-                <h3>Una segretaria che filtra i perditempo</h3>
-                <p>Risponde su WhatsApp, chiede budget e mutuo, ti passa solo chi è serio.</p>
-                <div className="viz">
-                  <div className="chat">
-                    <span className="bubble in">Ciao, la casa è ancora disponibile?</span>
+              <article className="feature flip">
+                <div className="feature-media">
+                  <Image src="/immagini/team/team-10-coppia-nuova-casa.jpg" alt="Coppia seduta tra gli scatoloni nella casa nuova" fill sizes="(max-width: 900px) 100vw, 600px" />
+                  <div className="float-card fc-top-left chat">
+                    <span className="bubble in">Ciao, è ancora disponibile?</span>
                     <span className="bubble out">Sì! Ha già un mutuo approvato?</span>
                     <span className="bubble in">Sì, fino a 420 mila</span>
                   </div>
-                </div>
-              </article>
-
-              <article className="tile t-rose span-2">
-                <span className="tag">In arrivo</span>
-                <h3>Visite solo quando vuoi tu</h3>
-                <p>Scegli gli orari, l&apos;agenda si riempie da sola con chi ha superato il filtro.</p>
-                <div className="viz">
-                  <div className="slots" aria-hidden="true">
-                    <span className="head-day">Gio</span>
-                    <span className="head-day">Ven</span>
-                    <span className="head-day">Sab</span>
-                    <span className="head-day">Dom</span>
-                    <span>18:00</span>
-                    <span className="busy">18:30</span>
-                    <span className="busy">10:30</span>
-                    <span>11:00</span>
-                    <span className="busy">18:30</span>
-                    <span>19:00</span>
-                    <span className="busy">11:30</span>
-                    <span>—</span>
-                  </div>
-                </div>
-              </article>
-
-              <article className="tile t-ink span-2">
-                <h3>Professionisti veri, a prezzo fisso</h3>
-                <p>Geometra, certificatore APE e avvocato per la proposta d&apos;acquisto. Il prezzo lo sai prima.</p>
-                <div className="viz">
-                  <div className="people">
-                    <span className="person">
-                      <span className="avatar" style={{ background: "var(--blue)" }}>G</span>
-                      Geometra
-                    </span>
-                    <span className="person">
-                      <span className="avatar" style={{ background: "var(--mint-ink)" }}>A</span>
-                      Certificatore APE
-                    </span>
-                    <span className="person">
-                      <span className="avatar" style={{ background: "var(--rose-ink)" }}>L</span>
-                      Avvocato
+                  <div className="float-card fc-bottom-right fc-slot">
+                    <Icon name="calendar" size={18} />
+                    <span>
+                      <strong>Sabato, 11:00</strong>
+                      Visita confermata
                     </span>
                   </div>
+                </div>
+                <div className="feature-text">
+                  <span className="feature-ico t-butter">
+                    <Icon name="chat" size={22} />
+                  </span>
+                  <span className="feature-tag">In arrivo</span>
+                  <h3>Visite solo con chi è serio.</h3>
+                  <p>La segretaria AI risponde, chiede budget e mutuo e fissa le visite negli orari che scegli tu.</p>
                 </div>
               </article>
             </div>
+          </div>
+        </section>
+
+        {/* Professionisti */}
+        <section className="section section-tight" aria-labelledby="pro-title">
+          <div className="wrap">
+            <div className="head">
+              <h2 id="pro-title">E quando serve una firma, un professionista.</h2>
+              <p className="sub">Sempre a prezzo fisso, sempre di Milano. Il costo lo sai prima.</p>
+            </div>
+            <div className="pros">
+              {pros.map((p) => (
+                <article key={p.title} className="pro">
+                  <div className="pro-media">
+                    <Image src={p.src} alt={p.alt} fill sizes="(max-width: 760px) 100vw, 380px" />
+                  </div>
+                  <h3>{p.title}</h3>
+                  <p>{p.text}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Numeri */}
+        <section className="section section-tight" aria-label="Ediligo in numeri">
+          <div className="wrap">
+            <dl className="numbers">
+              <div>
+                <dt>di provvigione sulla vendita</dt>
+                <dd>0%</dd>
+              </div>
+              <div>
+                <dt>per sapere quanto vale</dt>
+                <dd>2 minuti</dd>
+              </div>
+              <div>
+                <dt>di Milano con i prezzi OMI ufficiali</dt>
+                <dd>42 zone</dd>
+              </div>
+            </dl>
           </div>
         </section>
 
@@ -228,23 +277,19 @@ export default function Home() {
             <div className="head">
               <h2 id="come-title">Da oggi al rogito, in tre mosse.</h2>
             </div>
-            <ol className="steps3">
-              <li>
-                <h3>Scopri quanto vale</h3>
-                <p>Rispondi a qualche domanda o incolla il link del tuo annuncio. Il valore lo vedi subito.</p>
-              </li>
-              <li>
-                <h3>Prepariamo tutto</h3>
-                <p>Documenti controllati, APE, annuncio e foto. Lo pubblichi tu dal tuo account, come privato.</p>
-              </li>
-              <li>
-                <h3>Vendi alle tue condizioni</h3>
-                <p>Visite filtrate, proposta e compromesso preparati, avvocato se serve. Tu firmi, e tieni la provvigione.</p>
-              </li>
+            <ol className="steps-photo">
+              {steps.map((st) => (
+                <li key={st.title}>
+                  <div className="step-media">
+                    <Image src={st.src} alt={st.alt} fill sizes="(max-width: 760px) 100vw, 380px" />
+                  </div>
+                  <h3>{st.title}</h3>
+                  <p>{st.text}</p>
+                </li>
+              ))}
             </ol>
           </div>
         </section>
-
         {/* Prezzi */}
         <section className="section section-tight" id="prezzi" aria-labelledby="prezzi-title">
           <div className="wrap">
@@ -307,11 +352,14 @@ export default function Home() {
         {/* Chiusura */}
         <section className="section section-tight">
           <div className="wrap">
-            <div className="closing">
-              <h2>Quanto vale casa tua? Scoprilo in 2 minuti.</h2>
-              <p className="sub">Scrivi l&apos;indirizzo: zona, prezzi e valore li calcoliamo noi.</p>
-              <div className="closing-form">
-                <AddressCta id="closing-address" dark />
+            <div className="closing closing-photo">
+              <Image src="/immagini/team/team-09-consegna-chiavi.jpg" alt="" fill sizes="(max-width: 1200px) 100vw, 1180px" className="closing-bg" />
+              <div className="closing-inner">
+                <h2>Quanto vale casa tua? Scoprilo in 2 minuti.</h2>
+                <p className="sub">Link dell&apos;annuncio, visura o qualche domanda: scegli tu da dove partire.</p>
+                <div className="closing-form">
+                  <SlideCta dark />
+                </div>
               </div>
             </div>
           </div>

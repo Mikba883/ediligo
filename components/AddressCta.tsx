@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Icon } from "./Icon";
 import { parseListingUrl } from "@/lib/valuation";
 
@@ -124,10 +124,30 @@ export function AddressCta({ id, dark = false }: { id: string; dark?: boolean })
 }
 
 // Barra fissa in basso su telefono.
+// Bottone fisso in basso sul telefono: compare solo quando l'interruttore in alto o in fondo non si vede,
+// così non ci sono mai due inviti uguali sullo schermo.
 export function StickyCta() {
+  const [hidden, setHidden] = useState(true);
+  useEffect(() => {
+    const targets = document.querySelectorAll(".slide-cta");
+    if (!targets.length) {
+      setHidden(false);
+      return;
+    }
+    const visible = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) visible.add(e.target);
+        else visible.delete(e.target);
+      }
+      setHidden(visible.size > 0);
+    });
+    targets.forEach((t) => io.observe(t));
+    return () => io.disconnect();
+  }, []);
   return (
-    <div className="sticky-cta">
-      <Link href="/valuta" className="btn btn-blue">
+    <div className={`sticky-cta${hidden ? " is-hidden" : ""}`} aria-hidden={hidden || undefined}>
+      <Link href="/valuta" className="btn btn-blue" tabIndex={hidden ? -1 : undefined}>
         Scopri quanto vale casa tua
       </Link>
     </div>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
+import { Stepper } from "./Stepper";
 import { REPORT_KEY } from "@/lib/report-key";
 import type { Building, Heating, Light, Report, View, Works } from "@/lib/report-schema";
 import { euro } from "@/lib/site";
@@ -162,7 +163,18 @@ export function ReportFlow() {
         <Link href="/" aria-label="Ediligo, torna alla home" className="logo">
           <Logo />
         </Link>
-        <span />
+        {phase.at === "photos" || phase.at === "working" || phase.at === "done" ? (
+          <Stepper
+            current={phase.at === "photos" ? 0 : phase.at === "working" ? 1 : 2}
+            phases={[
+              { label: "Le foto", progress: phase.at === "photos" ? 0.5 : 1 },
+              { label: "L'analisi", progress: phase.at === "working" ? (phase.step === "search" ? 0.35 : 0.75) : phase.at === "done" ? 1 : 0 },
+              { label: "Il report", progress: phase.at === "done" ? 1 : 0 },
+            ]}
+          />
+        ) : (
+          <span />
+        )}
         <Link href="/" className="icon-btn" aria-label="Esci">
           <Icon name="close" />
         </Link>
