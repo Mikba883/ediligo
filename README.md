@@ -76,3 +76,7 @@ Dopo la valutazione, chi ha verificato il cellulare può caricare fino a 12 foto
 - Le foto vengono ridimensionate nel browser e non vengono salvate. I report finiscono nella tabella `reports` (migrazione `0004_reports.sql`).
 - Massimo 3 report al giorno per cellulare. Il permesso dura 24 ore ed è firmato con `REPORT_SECRET` (o, se manca, con `SUPABASE_SERVICE_ROLE_KEY`).
 - È una stima, non una perizia: prima del lancio va provata su vendite reali di cui si conosce il prezzo.
+
+## Pacchetti nell'area cliente
+
+Nelle fasi comprese in un pacchetto, `/casa/fase/...` mostra "Sblocca con Annuncio · 290 €" (o "Passa al Completo · 700 €" per chi ha già l'Annuncio). Dopo la conferma il pacchetto si attiva subito sulla casa, a prezzo intero (`/api/casa/[id]/pacchetto`), e le fasi comprese si sbloccano. Il pagamento online (Stripe) non c'è ancora: il pacchetto resta "da saldare" (`paid_at` vuoto) e il cliente viene contattato per il pagamento. Colonne nella migrazione `0007_packages.sql`, da applicare su Supabase.

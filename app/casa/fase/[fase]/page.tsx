@@ -6,8 +6,9 @@ import { CasaShell } from "@/components/CasaShell";
 import { PhaseChips } from "@/components/PhaseChips";
 import { Icon } from "@/components/Icon";
 import { day, loadCasa, valueText, withHouse } from "@/lib/casa-data";
-import { PHASES, isPhase, stateLabel } from "@/lib/phases";
-import { euro, packages } from "@/lib/site";
+import { PHASES, covers, isPhase, stateLabel } from "@/lib/phases";
+import { euro, packages, upgradeEuro } from "@/lib/site";
+import { UnlockButton } from "@/components/UnlockButton";
 
 export const metadata: Metadata = { title: "Il percorso — Ediligo", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -39,6 +40,8 @@ export default async function FasePage({
   const st = d.prog?.states[fase] ?? "todo";
   const p = d.active;
   const pack = packages.find((x) => x.id === ph.pack)!;
+  const owned = p?.package ? packages.find((x) => x.id === p.package) : undefined;
+  const upgrade = p?.package === "base" && ph.pack === "completo";
   const prev = PHASES[i - 1];
   const next = PHASES[i + 1];
   const link = (href: string) => withHouse(href, d);
@@ -141,7 +144,23 @@ export default async function FasePage({
         </section>
       )}
 
-      {fase !== "valutazione" && (
+      {fase !== "valutazione" && p && covers(p.package, ph) && (
+        <section className="phase-unlock is-active">
+          <Icon name="check" size={22} />
+          <div>
+            <strong>
+              Pacchetto {owned!.name} attivo{p.package_at ? ` dal ${day(p.package_at)}` : ""}
+            </strong>
+            <p className="small">
+              {p.paid_at
+                ? "Pagato. Questa fase è compresa nel tuo pacchetto."
+                : `Questa fase è compresa nel tuo pacchetto. Pagamento di ${euro(owned!.price)} da saldare: ti contattiamo noi.`}
+            </p>
+          </div>
+        </section>
+      )}
+
+      {fase !== "valutazione" && !(p && covers(p.package, ph)) && (
         <section className={`phase-unlock ${st === "locked" ? "is-next" : ""}`}>
           <Icon name="lock" size={22} />
           <div>
@@ -150,14 +169,27 @@ export default async function FasePage({
               {pack.price > 0 && ` · ${euro(pack.price)}`}
             </strong>
             <p className="small">
-              {ph.pack === "completo"
-                ? "Con il pacchetto Annuncio ti diciamo se il tuo APE è ancora valido. Se va rifatto, passi al Completo pagando solo la differenza."
-                : "Prezzo fisso, nessuna provvigione. Lo scegli quando vuoi: la valutazione resta salvata."}
+              {upgrade
+                ? `Hai già l'Annuncio: passi al Completo pagando solo la differenza, ${euro(upgradeEuro)}.`
+                : ph.pack === "completo"
+                  ? "Con il pacchetto Annuncio ti diciamo se il tuo APE è ancora valido. Se va rifatto, passi al Completo pagando solo la differenza."
+                  : "Prezzo fisso, nessuna provvigione. Lo scegli quando vuoi: la valutazione resta salvata."}
             </p>
           </div>
-          <Link href="/#prezzi" className="btn btn-ink">
-            Vedi i pacchetti
-          </Link>
+          <div className="unlock-cta">
+            {p ? (
+              <UnlockButton
+                propertyId={p.id}
+                pack={pack.id as "base" | "completo"}
+                name={pack.name}
+                price={upgrade ? upgradeEuro : pack.price}
+                upgrade={upgrade}
+              />
+            ) : null}
+            <Link href="/#prezzi" className="btn btn-soft">
+              Vedi i pacchetti
+            </Link>
+          </div>
         </section>
       )}
 
