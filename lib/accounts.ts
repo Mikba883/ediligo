@@ -1,0 +1,144 @@
+import type { Report, ReportInput } from "@/lib/report-schema";
+
+// Account e case su Supabase (migrazione 0006). Solo il server legge e scrive, con la service role key.
+
+function db() {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return null;
+  return {
+    url: `${url}/rest/v1`,
+    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+  };
+}
+
+export const accountsEnabled = () => db() !== null;
+
+export type Account = { id: string; phone: string; name: string | null; created_at: string };
+export type Property = {
+  id: string;
+  created_at: string;
+  updated_at: string;
+  address: string | null;
+  mode: string | null;
+  house: Record<string, unknown>;
+  valuation: { low?: number | null; high?: number | null; timing?: string; [k: string]: unknown } | null;
+};
+export type SavedReport = { id: string; created_at: string; status: string; property_id: string | null; report: Report | null; input: ReportInput };
+
+const q = encodeURIComponent;
+
+// Se il database non risponde, non facciamo cadere la pagina: la chiamata risulta semplicemente fallita.
+async function dbFetch(input: string, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(input, init);
+  } catch (err) {
+    console.error("Supabase non raggiungibile:", err instanceof Error ? err.message : err);
+    return new Response(null, { status: 503 });
+  }
+}
+
+// Crea l'account al primo accesso, oppure aggiorna nome e ultimo accesso.
+export async function upsertAccount(phone: string, name?: string): Promise<Account | null> {
+  const c = db();
+  if (!c) return null;
+  const row: Record<string, unknown> = { phone, last_login_at: new Date().toISOString() };
+  if (name?.trim()) row.name = name.trim().slice(0, 120);
+  const res = await dbFetch(`${c.url}/accounts?on_conflict=phone`, {
+    method: "POST",
+    headers: { ...c.headers, Prefer: "resolution=merge-duplicates,return=representation" },
+    body: JSON.stringify(row),
+  });
+  if (!res.ok) return null;
+  const [acc] = (await res.json()) as Account[];
+  return acc ?? null;
+}
+
+export async function getAccount(phone: string): Promise<Account | null> {
+  const c = db();
+  if (!c) return null;
+  const res = await dbFetch(`${c.url}/accounts?select=id,phone,name,created_at&phone=eq.${q(phone)}`, { headers: c.headers, cache: "no-store" });
+  if (!res.ok) return null;
+  const [acc] = (await res.json()) as Account[];
+  return acc ?? null;
+}
+
+export async function createProperty(
+  accountId: string,
+  house: Record<string, unknown>,
+  valuation: Record<string, unknown> | null,
+): Promise<string | null> {
+  const c = db();
+  if (!c) return null;
+  const res = await dbFetch(`${c.url}/properties`, {
+    method: "POST",
+    headers: { ...c.headers, Prefer: "return=representation" },
+    body: JSON.stringify({
+      account_id: accountId,
+      address: typeof house.address === "string" ? house.address.slice(0, 200) : null,
+      mode: typeof valuation?.mode === "string" ? valuation.mode : null,
+      house,
+      valuation,
+    }),
+  });
+  if (!res.ok) return null;
+  const [row] = (await res.json()) as { id: string }[];
+  return row?.id ?? null;
+}
+
+const PROPERTY_FIELDS = "id,created_at,updated_at,address,mode,house,valuation";
+
+export async function listProperties(accountId: string): Promise<Property[]> {
+  const c = db();
+  if (!c) return [];
+  const res = await dbFetch(`${c.url}/properties?select=${PROPERTY_FIELDS}&account_id=eq.${q(accountId)}&order=created_at.desc`, {
+    headers: c.headers,
+    cache: "no-store",
+  });
+  return res.ok ? ((await res.json()) as Property[]) : [];
+}
+
+export async function getProperty(accountId: string, id: string): Promise<Property | null> {
+  const c = db();
+  if (!c || !/^[0-9a-f-]{36}$/.test(id)) return null;
+  const res = await dbFetch(`${c.url}/properties?select=${PROPERTY_FIELDS}&id=eq.${q(id)}&account_id=eq.${q(accountId)}`, {
+    headers: c.headers,
+    cache: "no-store",
+  });
+  if (!res.ok) return null;
+  const [row] = (await res.json()) as Property[];
+  return row ?? null;
+}
+
+export async function deleteProperty(accountId: string, id: string): Promise<boolean> {
+  const c = db();
+  if (!c || !/^[0-9a-f-]{36}$/.test(id)) return false;
+  const res = await dbFetch(`${c.url}/properties?id=eq.${q(id)}&account_id=eq.${q(accountId)}`, {
+    method: "DELETE",
+    headers: { ...c.headers, Prefer: "return=minimal" },
+  });
+  return res.ok;
+}
+
+// Report dello stesso telefono (la tabella dei report è già legata al cellulare verificato).
+export async function listReports(phone: string): Promise<SavedReport[]> {
+  const c = db();
+  if (!c) return [];
+  const res = await dbFetch(
+    `${c.url}/reports?select=id,created_at,status,property_id,report,input&phone=eq.${q(phone)}&order=created_at.desc&limit=50`,
+    { headers: c.headers, cache: "no-store" },
+  );
+  return res.ok ? ((await res.json()) as SavedReport[]) : [];
+}
+
+export async function getReport(phone: string, id: string): Promise<SavedReport | null> {
+  const c = db();
+  if (!c || !/^[0-9a-f-]{36}$/.test(id)) return null;
+  const res = await dbFetch(`${c.url}/reports?select=id,created_at,status,property_id,report,input&id=eq.${q(id)}&phone=eq.${q(phone)}`, {
+    headers: c.headers,
+    cache: "no-store",
+  });
+  if (!res.ok) return null;
+  const [row] = (await res.json()) as SavedReport[];
+  return row ?? null;
+}

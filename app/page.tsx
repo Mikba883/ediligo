@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { PhoneHero } from "@/components/PhoneHero";
-import { PhotoCompare } from "@/components/PhotoCompare";
 import { SlideCta } from "@/components/SlideCta";
 import { SidePromo } from "@/components/SidePromo";
 import { Timeline } from "@/components/Timeline";
@@ -107,101 +106,14 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Servizi: una cosa per volta, un'immagine che la racconta */}
+        {/* Servizi: il percorso in 7 passi */}
         <section className="section" id="servizi" aria-labelledby="servizi-title">
           <div className="wrap">
-            <div className="head">
+            <div className="head head-center">
               <h2 id="servizi-title">Tutto quello che fa un&apos;agenzia. Tranne la provvigione.</h2>
+              <p className="sub">Sette passi dalla valutazione al rogito: cosa succede, quanto ci vuole, chi ti aiuta e cosa fai tu.</p>
             </div>
-
-            <div className="features">
-              <article className="feature">
-                <div className="feature-media">
-                  <Image src="/immagini/annunci/annunci-09-palazzo-storico.jpg" alt="Palazzo d'epoca a Milano" fill sizes="(max-width: 900px) 100vw, 600px" />
-                  <div className="float-card fc-bottom-left">
-                    <span className="fc-label">Valore stimato</span>
-                    <strong className="fc-big">440–470 mila €</strong>
-                    <span className="fc-note">Annuncio consigliato 475 mila €</span>
-                  </div>
-                </div>
-                <div className="feature-text">
-                  <span className="feature-ico t-mint">
-                    <Icon name="euro" size={22} />
-                  </span>
-                  <h3>Sai subito quanto vale.</h3>
-                  <p>Prezzi OMI della zona, case simili in vendita e le tue foto: il valore e il prezzo giusto per l&apos;annuncio.</p>
-                  <Link href="/valuta" className="feature-link">
-                    Valuta casa gratis
-                  </Link>
-                </div>
-              </article>
-
-              <article className="feature flip">
-                <div className="feature-media">
-                  <Image src="/immagini/team/team-04-progetto-architetto.jpg" alt="Planimetria di un appartamento su un tavolo da lavoro" fill sizes="(max-width: 900px) 100vw, 600px" />
-                  <div className="float-card fc-top-right">
-                    <div className="mini-row">
-                      <span>Planimetria</span>
-                      <span className="dot dot-ok">Ok</span>
-                    </div>
-                    <div className="mini-row">
-                      <span>APE</span>
-                      <span className="dot dot-warn">Scaduto</span>
-                    </div>
-                    <div className="mini-row">
-                      <span>Veranda</span>
-                      <span className="dot dot-bad">Da sanare</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="feature-text">
-                  <span className="feature-ico t-lilac">
-                    <Icon name="doc" size={22} />
-                  </span>
-                  <h3>Documenti in regola, prima delle visite.</h3>
-                  <p>Carichi visura, planimetria e APE: ti diciamo cosa manca. Se serve, un geometra va in Comune per te.</p>
-                </div>
-              </article>
-
-              <article className="feature">
-                <div className="feature-media feature-compare">
-                  <PhotoCompare />
-                </div>
-                <div className="feature-text">
-                  <span className="feature-ico t-sky">
-                    <Icon name="spark" size={22} />
-                  </span>
-                  <h3>Annuncio e foto pronti da pubblicare.</h3>
-                  <p>Testo scritto dall&apos;AI, luce e colori sistemati, arredo virtuale sempre dichiarato. Sposta il cursore e guarda.</p>
-                </div>
-              </article>
-
-              <article className="feature flip">
-                <div className="feature-media">
-                  <Image src="/immagini/team/team-10-coppia-nuova-casa.jpg" alt="Coppia seduta tra gli scatoloni nella casa nuova" fill sizes="(max-width: 900px) 100vw, 600px" />
-                  <div className="float-card fc-top-left chat">
-                    <span className="bubble in">Ciao, è ancora disponibile?</span>
-                    <span className="bubble out">Sì! Ha già un mutuo approvato?</span>
-                    <span className="bubble in">Sì, fino a 420 mila</span>
-                  </div>
-                  <div className="float-card fc-bottom-right fc-slot">
-                    <Icon name="calendar" size={18} />
-                    <span>
-                      <strong>Sabato, 11:00</strong>
-                      Visita confermata
-                    </span>
-                  </div>
-                </div>
-                <div className="feature-text">
-                  <span className="feature-ico t-butter">
-                    <Icon name="chat" size={22} />
-                  </span>
-                  <span className="feature-tag">In arrivo</span>
-                  <h3>Visite solo con chi è serio.</h3>
-                  <p>La segretaria AI risponde, chiede budget e mutuo e fissa le visite negli orari che scegli tu.</p>
-                </div>
-              </article>
-            </div>
+            <Timeline />
           </div>
         </section>
 
@@ -210,7 +122,7 @@ export default function Home() {
           <div className="wrap">
             <div className="head">
               <h2 id="pro-title">E quando serve una firma, un professionista.</h2>
-              <p className="sub">Sempre a prezzo fisso, sempre di Milano. Il costo lo sai prima.</p>
+              <p className="sub">Sempre a prezzo fisso. Nessuna sorpresa.</p>
             </div>
             <div className="pros">
               {pros.map((p) => (
@@ -250,17 +162,6 @@ export default function Home() {
         <section className="section section-tight" aria-label="Calcolo della provvigione">
           <div className="wrap">
             <CommissionCalc />
-          </div>
-        </section>
-
-        {/* Il percorso, passo per passo */}
-        <section className="section section-tight" id="percorso" aria-labelledby="come-title">
-          <div className="wrap">
-            <div className="head head-center">
-              <h2 id="come-title">Da oggi al rogito, passo per passo.</h2>
-              <p className="sub">Sette passi, sempre chiari: cosa succede, quanto ci vuole, chi ti aiuta e cosa fai tu.</p>
-            </div>
-            <Timeline />
           </div>
         </section>
 

@@ -206,6 +206,9 @@ export function Funnel({
   const [boxIncluded, setBoxIncluded] = useState(true);
   const [energy, setEnergy] = useState<Energy>("non-so");
   const [timing, setTiming] = useState<Timing | "">("");
+  // Chi ha già un account (sessione aperta) non rifà la verifica: la valutazione si salva direttamente.
+  const [me, setMe] = useState<{ name: string | null } | null>(null);
+  const [saveError, setSaveError] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [privacy, setPrivacy] = useState(false);
@@ -301,6 +304,13 @@ export function Funnel({
   );
 
   useEffect(() => {
+    fetch("/api/me")
+      .then((r) => r.json())
+      .then((j: { account: { name: string | null } | null }) => setMe(j.account))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
     if (resendIn <= 0) return;
     const t = window.setTimeout(() => setResendIn((n) => n - 1), 1000);
     return () => window.clearTimeout(t);
@@ -386,6 +396,7 @@ export function Funnel({
           need: chosenPackage ? `Pacchetto ${chosenPackage.name}` : "Valutazione",
           zone: zones.find((z) => z.id === zoneId)?.name,
           payload: payload(),
+          house: houseData(),
           privacyConsent: privacy,
           marketingConsent: marketing,
         }),
@@ -395,7 +406,10 @@ export function Funnel({
       if (typeof json.reportToken === "string") {
         // Serve alla pagina del report con l'AI: dati della casa e permesso firmato, solo per questa scheda.
         try {
-          sessionStorage.setItem(REPORT_KEY, JSON.stringify({ token: json.reportToken, input: houseData() }));
+          sessionStorage.setItem(
+            REPORT_KEY,
+            JSON.stringify({ token: json.reportToken, input: houseData(), propertyId: json.propertyId ?? null }),
+          );
           setReportReady(true);
         } catch {
           // Navigazione privata senza sessionStorage: il report con l'AI non sarà disponibile.
@@ -404,6 +418,36 @@ export function Funnel({
       next();
     } catch {
       setCodeError("Sei offline. Controlla la connessione e riprova.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Già collegato: salva la casa nell'account e mostra subito il risultato.
+  async function saveForAccount(t: Timing) {
+    setBusy(true);
+    setSaveError("");
+    try {
+      const res = await fetch("/api/casa/salva", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ house: houseData(), payload: { ...payload(), timing: t } }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        setMe(null);
+        return next();
+      }
+      if (!res.ok) return setSaveError(json.error ?? "Non riusciamo a salvare. Riprova.");
+      try {
+        sessionStorage.setItem(REPORT_KEY, JSON.stringify({ token: json.reportToken, input: houseData(), propertyId: json.propertyId }));
+        setReportReady(true);
+      } catch {
+        // sessionStorage non disponibile: il report si riprende da "La mia casa"
+      }
+      setIndex(flow.indexOf("result"));
+    } catch {
+      setSaveError("Sei offline. Controlla la connessione e riprova.");
     } finally {
       setBusy(false);
     }
@@ -1260,7 +1304,15 @@ export function Funnel({
               <h1 ref={titleRef} tabIndex={-1}>
                 Quando vorresti vendere?
               </h1>
-              <p className="sub">Ultima domanda. Ci aiuta a darti i consigli giusti.</p>
+              <p className="sub">
+                Ultima domanda. Ci aiuta a darti i consigli giusti.
+                {me && " Sei già collegato: salviamo la valutazione nel tuo account."}
+              </p>
+              {saveError && (
+                <p className="err" role="alert">
+                  {saveError}
+                </p>
+              )}
               <div className="q-body choices two" role="radiogroup" aria-label="Quando vuoi vendere">
                 {timingOptions.map(([v, label, hint]) => (
                   <button
@@ -1269,7 +1321,12 @@ export function Funnel({
                     role="radio"
                     aria-checked={timing === v}
                     className="choice"
-                    onClick={() => pickAndNext(() => setTiming(v))}
+                    disabled={busy}
+                    onClick={() => {
+                      setTiming(v);
+                      if (me) saveForAccount(v);
+                      else window.setTimeout(next, 180);
+                    }}
                   >
                     <strong>{label}</strong>
                     <span>{hint}</span>
@@ -1291,8 +1348,8 @@ export function Funnel({
                 La tua valutazione è pronta.
               </h1>
               <p className="sub">
-                Dove te la mandiamo? Verifichiamo il cellulare con un codice SMS: così sappiamo che sei tu e un nostro
-                esperto può richiamarti per il report completo, gratis.
+                Verifichiamo il cellulare con un codice SMS. Il numero diventa il tuo account, senza password: salviamo
+                casa e valutazione e puoi tornare quando vuoi a completare il resto.
               </p>
 
               <div className="teaser" aria-hidden="true">

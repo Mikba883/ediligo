@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getAccount, getProperty } from "@/lib/accounts";
 import { AiRefusal, aiConfigured, findComparables } from "@/lib/ai-report";
 import { parseReportInput } from "@/lib/report-schema";
 import { readReportToken } from "@/lib/report-token";
@@ -8,7 +9,7 @@ import { canStartReport, markFailed, saveComparables, startReport } from "@/lib/
 export const maxDuration = 300;
 
 export async function POST(req: Request) {
-  const body = (await req.json().catch(() => ({}))) as { token?: string; input?: unknown };
+  const body = (await req.json().catch(() => ({}))) as { token?: string; input?: unknown; propertyId?: string };
   const phone = readReportToken(body.token);
   if (!phone) {
     return NextResponse.json({ error: "Verifica il cellulare per ricevere il report." }, { status: 401 });
@@ -24,7 +25,13 @@ export async function POST(req: Request) {
     if (!(await canStartReport(phone))) {
       return NextResponse.json({ error: "Hai già chiesto 3 report oggi. Riprova domani." }, { status: 429 });
     }
-    id = await startReport(phone, input);
+    // Il report si collega alla casa salvata nell'account, solo se è dello stesso telefono.
+    let propertyId: string | null = null;
+    if (typeof body.propertyId === "string") {
+      const account = await getAccount(phone);
+      if (account && (await getProperty(account.id, body.propertyId))) propertyId = body.propertyId;
+    }
+    id = await startReport(phone, input, propertyId);
   } catch {
     return NextResponse.json({ error: "Non riusciamo a registrare la richiesta. Riprova tra poco." }, { status: 502 });
   }

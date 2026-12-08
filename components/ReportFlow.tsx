@@ -10,8 +10,8 @@ import type { Building, Heating, Light, Report, View, Works } from "@/lib/report
 import { euro } from "@/lib/site";
 import { type ValuationInput, estimate } from "@/lib/valuation";
 
-type House = ValuationInput & { address: string; photoUrls?: string[]; listingPrice?: number | null; [k: string]: unknown };
-type Stored = { token: string; input: House };
+export type House = ValuationInput & { address: string; photoUrls?: string[]; listingPrice?: number | null; [k: string]: unknown };
+type Stored = { token: string; input: House; propertyId?: string | null };
 type Photo = { id: string; name: string; dataUrl: string };
 type Phase =
   | { at: "loading" }
@@ -82,22 +82,34 @@ export function ReportFlow() {
   const titleRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
+    const begin = (parsed: Stored) => {
+      const i = parsed.input;
+      setStored(parsed);
+      setListingPhotos(Array.isArray(i.photoUrls) ? i.photoUrls.filter((u) => typeof u === "string").slice(0, 8) : []);
+      setMore((m) => ({
+        ...m,
+        building: (i.building as Building) ?? "non-so",
+        heating: (i.heating as Heating) ?? "non-so",
+        condoFees: typeof i.condoFees === "number" ? String(i.condoFees) : "",
+      }));
+      setPhase({ at: "photos" });
+    };
+    // Dalla pagina "La mia casa": i dati arrivano dall'account, anche un altro giorno.
+    const casa = new URLSearchParams(window.location.search).get("casa");
+    if (casa) {
+      fetch(`/api/casa/${encodeURIComponent(casa)}`)
+        .then((r) => (r.ok ? r.json() : Promise.reject()))
+        .then((json: { property: { id: string; house: House }; reportToken: string | null }) => {
+          if (!json.reportToken) throw new Error();
+          begin({ token: json.reportToken, input: json.property.house, propertyId: json.property.id });
+        })
+        .catch(() => setPhase({ at: "missing" }));
+      return;
+    }
     try {
       const raw = sessionStorage.getItem(REPORT_KEY);
       const parsed = raw ? (JSON.parse(raw) as Stored) : null;
-      if (parsed?.token && parsed.input) {
-        const i = parsed.input;
-        setStored(parsed);
-        setListingPhotos(Array.isArray(i.photoUrls) ? i.photoUrls.filter((u) => typeof u === "string").slice(0, 8) : []);
-        setMore((m) => ({
-          ...m,
-          building: (i.building as Building) ?? "non-so",
-          heating: (i.heating as Heating) ?? "non-so",
-          condoFees: typeof i.condoFees === "number" ? String(i.condoFees) : "",
-        }));
-        setPhase({ at: "photos" });
-        return;
-      }
+      if (parsed?.token && parsed.input) return begin(parsed);
     } catch {
       // sessionStorage non disponibile
     }
@@ -142,7 +154,11 @@ export function ReportFlow() {
     };
     try {
       setPhase({ at: "working", step: "search" });
-      const found = await post<{ id: string; comparables: string }>("/api/report/comparables", { token: stored.token, input: house });
+      const found = await post<{ id: string; comparables: string }>("/api/report/comparables", {
+        token: stored.token,
+        input: house,
+        propertyId: stored.propertyId ?? undefined,
+      });
       setPhase({ at: "working", step: "write" });
       const { report } = await post<{ report: Report }>("/api/report/generate", {
         token: stored.token,
@@ -196,6 +212,9 @@ export function ReportFlow() {
               <div className="q-actions">
                 <Link href="/valuta" className="btn btn-blue btn-lg">
                   Inizia la valutazione
+                </Link>
+                <Link href="/casa" className="btn btn-soft btn-lg">
+                  Ho già un account
                 </Link>
               </div>
             </>
@@ -436,7 +455,7 @@ const k = (n: number) => `${Math.round(n / 1000).toLocaleString("it-IT")} mila �
 const pct = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${fmt(Math.abs(n))}%`;
 const safeUrl = (u: string | null) => (u && /^https:\/\//.test(u) ? u : null);
 
-function ReportView({
+export function ReportView({
   report,
   house,
   date,
@@ -722,6 +741,9 @@ function ReportView({
         <button type="button" className="btn btn-ink" onClick={() => window.print()}>
           Salva in PDF
         </button>
+        <Link href="/casa" className="btn btn-soft">
+          Vai a La mia casa
+        </Link>
         <Link href="/#prezzi" className="btn btn-soft">
           Guarda i pacchetti
         </Link>

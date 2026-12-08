@@ -40,18 +40,21 @@ export function CommissionCalc() {
   const [withVat, setWithVat] = useState(true);
 
   const vat = withVat ? 1 + vatRate : 1;
-  const seller = price * (sellerPct / 100) * vat;
-  const buyer = price * (buyerPct / 100) * vat;
+  const agency = Math.round(price * (sellerPct / 100) * vat);
+  const buyer = Math.round(price * (buyerPct / 100) * vat);
   const ediligo = packages.find((p) => p.id === "completo")!.price;
+  const saving = Math.max(0, agency - ediligo);
+  const max = Math.max(agency, ediligo, 1);
+  const pctLabel = `${sellerPct.toLocaleString("it-IT")}%${withVat ? " + IVA" : ""}`;
 
   return (
     <div className="calc" id="provvigione">
       <div className="calc-inputs">
-        <h2>Quanto ti costa l&apos;agenzia?</h2>
-        <p className="sub">Metti il prezzo e le percentuali che ti hanno chiesto. Ti diciamo quanto paghi tu e quanto chi compra.</p>
+        <h2>Quanto risparmi senza agenzia?</h2>
+        <p className="sub">Bastano due numeri: il prezzo della casa e la provvigione che ti chiede l&apos;agenzia.</p>
 
         <div className="field" style={{ marginTop: "2rem" }}>
-          <label htmlFor="calc-price">Prezzo di vendita</label>
+          <label htmlFor="calc-price">1. Prezzo della casa</label>
           <div className="price-input">
             <input
               id="calc-price"
@@ -69,51 +72,66 @@ export function CommissionCalc() {
             step={5000}
             value={Math.min(1500000, Math.max(100000, price))}
             onChange={(e) => setPrice(Number(e.target.value))}
-            aria-label="Prezzo di vendita"
+            aria-label="Prezzo della casa"
           />
         </div>
 
-        <PctField id="pct-seller" label="Provvigione di chi vende (tu)" value={sellerPct} onChange={setSellerPct} />
-        <PctField id="pct-buyer" label="Provvigione di chi compra" value={buyerPct} onChange={setBuyerPct} />
+        <PctField id="pct-seller" label="2. Provvigione che ti chiede l'agenzia" value={sellerPct} onChange={setSellerPct} />
 
         <label className="consent" style={{ marginTop: "1.25rem" }}>
           <input type="checkbox" checked={withVat} onChange={(e) => setWithVat(e.target.checked)} />
-          <span>Aggiungi l&apos;IVA al 22% (l&apos;agenzia la applica quasi sempre sulla provvigione)</span>
+          <span>Più IVA al 22% (l&apos;agenzia la aggiunge quasi sempre)</span>
         </label>
+
+        <details className="calc-more">
+          <summary>E chi compra? Anche lui paga l&apos;agenzia</summary>
+          <PctField id="pct-buyer" label="Provvigione di chi compra" value={buyerPct} onChange={setBuyerPct} />
+        </details>
       </div>
 
       <div className="calc-out" aria-live="polite">
-        <div className="calc-row">
-          <span>Paghi tu</span>
-          <strong>{euro(seller)}</strong>
-        </div>
-        <div className="calc-row">
-          <span>Paga chi compra</span>
-          <strong>{euro(buyer)}</strong>
-        </div>
-        <div className="calc-row calc-total">
-          <span>All&apos;agenzia in totale</span>
-          <strong>{euro(seller + buyer)}</strong>
-        </div>
+        <p className="calc-save-label">Con Ediligo risparmi</p>
+        <p className="big-number">{euro(saving)}</p>
+        <p className="calc-explain">
+          Su una casa da <strong>{euro(price)}</strong> l&apos;agenzia ti chiede <strong>{euro(agency)}</strong> ({pctLabel}). Con
+          Ediligo paghi <strong>{euro(ediligo)}</strong>, prezzo fisso.
+        </p>
 
-        <div className="calc-ediligo">
-          <p className="calc-kicker">Con Ediligo</p>
-          <div className="calc-row">
-            <span>Paghi tu, prezzo fisso</span>
+        <div className="calc-bars" role="img" aria-label={`Agenzia ${euro(agency)}, Ediligo ${euro(ediligo)}`}>
+          <div className="calc-bar">
+            <span className="calc-bar-name">Agenzia</span>
+            <span className="calc-bar-track">
+              <span className="calc-bar-fill agency" style={{ width: `${(agency / max) * 100}%` }} />
+            </span>
+            <strong>{euro(agency)}</strong>
+          </div>
+          <div className="calc-bar">
+            <span className="calc-bar-name">Ediligo</span>
+            <span className="calc-bar-track">
+              <span className="calc-bar-fill ours" style={{ width: `${Math.max(2, (ediligo / max) * 100)}%` }} />
+            </span>
             <strong>{euro(ediligo)}</strong>
           </div>
-          <div className="calc-row">
-            <span>Paga chi compra</span>
-            <strong>0 €</strong>
+        </div>
+
+        <div className="calc-net">
+          <p>Quanto ti resta della vendita</p>
+          <div>
+            <span>Con l&apos;agenzia</span>
+            <strong>{euro(price - agency)}</strong>
+          </div>
+          <div className="win">
+            <span>Con Ediligo</span>
+            <strong>{euro(price - ediligo)}</strong>
           </div>
         </div>
 
-        <p className="calc-save-label">Risparmi tu</p>
-        <p className="big-number">{euro(Math.max(0, seller - ediligo))}</p>
         <p className="calc-note">
-          E chi compra risparmia {euro(buyer)}: un argomento in più in trattativa, perché a parità di spesa può offrirti
-          di più.
+          Anche chi compra risparmia {euro(buyer)} di agenzia: a parità di budget può offrirti di più.
         </p>
+        <a href="/valuta" className="btn btn-white calc-cta">
+          Scopri quanto vale casa tua
+        </a>
       </div>
     </div>
   );

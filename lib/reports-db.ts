@@ -33,7 +33,7 @@ export async function reportsToday(phone: string): Promise<number> {
 
 export const canStartReport = async (phone: string) => (await reportsToday(phone)) < MAX_PER_DAY;
 
-export async function startReport(phone: string, input: ReportInput): Promise<string> {
+export async function startReport(phone: string, input: ReportInput, propertyId: string | null = null): Promise<string> {
   const c = conn();
   if (!c) {
     memory.set(phone, [...(memory.get(phone) ?? []), Date.now()]);
@@ -42,7 +42,7 @@ export async function startReport(phone: string, input: ReportInput): Promise<st
   const res = await fetch(c.url, {
     method: "POST",
     headers: { ...c.headers, Prefer: "return=representation" },
-    body: JSON.stringify({ phone, input }),
+    body: JSON.stringify({ phone, input, property_id: propertyId }),
   });
   if (!res.ok) throw new Error("Non riusciamo a salvare la richiesta.");
   const [row] = (await res.json()) as { id: string }[];
