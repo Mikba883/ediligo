@@ -52,3 +52,15 @@ Prezzi dei pacchetti e acconto: `lib/site.ts`.
 - **Indirizzi:** `/api/geocode` cerca l'indirizzo nel Comune di Milano con OpenStreetMap (Nominatim) e assegna la zona più vicina. Nominatim va bene per il prototipo (max 1 richiesta al secondo, niente autocompletamento); per la produzione serve Google Places o Mapbox, e con i dati OMI reali i confini ufficiali delle zone.
 - **Codice SMS:** `/api/otp/send` e `/api/otp/verify` usano Twilio Verify (`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VERIFY_SERVICE_SID`). Senza Twilio, con `OTP_DEMO=1` (o in sviluppo) la verifica è in modalità prova: nessun SMS, codice `123456`, e la pagina lo dice. In produzione senza Twilio e senza `OTP_DEMO` la verifica è disattivata.
 - Dopo la verifica il contatto viene salvato su Supabase con `phone_verified = true` (migrazione `0002_phone_verified.sql`).
+
+## Report con l'AI
+
+Dopo la valutazione, chi ha verificato il cellulare può caricare fino a 12 foto e ricevere un report scritto con l'AI (`/report`):
+
+1. `/api/report/comparables` cerca annunci simili in zona con la ricerca web di Anthropic, solo sui portali immobiliari;
+2. `/api/report/generate` guarda le foto e scrive il report (prezzo, punti di forza, criticità, confronti, tempi di vendita, cosa fare prima di pubblicare), con i dati OMI come controllo.
+
+- Serve `ANTHROPIC_API_KEY` (console.anthropic.com). Modello e istruzioni: `lib/ai-report.ts`; formato del report: `lib/report-schema.ts`.
+- Le foto vengono ridimensionate nel browser e non vengono salvate. I report finiscono nella tabella `reports` (migrazione `0004_reports.sql`).
+- Massimo 3 report al giorno per cellulare. Il permesso dura 24 ore ed è firmato con `REPORT_SECRET` (o, se manca, con `SUPABASE_SERVICE_ROLE_KEY`).
+- È una stima, non una perizia: prima del lancio va provata su vendite reali di cui si conosce il prezzo.

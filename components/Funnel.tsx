@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
+import { REPORT_KEY } from "@/lib/report-key";
 import { euro, packages } from "@/lib/site";
 import {
   type Condition,
@@ -112,6 +113,7 @@ export function Funnel({
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState("");
   const [resendIn, setResendIn] = useState(0);
+  const [reportReady, setReportReady] = useState(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
 
   const flow = FLOWS[mode];
@@ -236,6 +238,31 @@ export function Funnel({
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) return setCodeError(json.error ?? "Codice non valido.");
+      if (typeof json.reportToken === "string") {
+        // Serve alla pagina del report con l'AI: dati della casa e permesso firmato, solo per questa scheda.
+        try {
+          sessionStorage.setItem(
+            REPORT_KEY,
+            JSON.stringify({
+              token: json.reportToken,
+              input: {
+                address: geo.status === "ok" ? geo.hit.label : address,
+                zoneId,
+                sqm: Number(sqm),
+                condition,
+                floor,
+                lift,
+                extras,
+                energy,
+                listingUrl: mode === "link" ? link : null,
+              },
+            }),
+          );
+          setReportReady(true);
+        } catch {
+          // Navigazione privata senza sessionStorage: il report con l'AI non sarà disponibile.
+        }
+      }
       next();
     } catch {
       setCodeError("Sei offline. Controlla la connessione e riprova.");
@@ -910,6 +937,24 @@ export function Funnel({
                   Versione di prova: i prezzi di zona sono valori di esempio, non ancora i dati OMI ufficiali. Non usare
                   questa cifra per decidere il prezzo.
                 </p>
+              )}
+
+              {reportReady && (
+                <div className="ai-cta">
+                  <span className="callback-ico" aria-hidden="true">
+                    <Icon name="spark" size={22} />
+                  </span>
+                  <div>
+                    <h2>Vuoi una stima più precisa? Gratis.</h2>
+                    <p>
+                      Carica qualche foto: l&apos;AI guarda lo stato della casa, la confronta con gli annunci simili in
+                      zona e ti scrive un report con prezzo consigliato, punti di forza, criticità e tempi di vendita.
+                    </p>
+                    <Link href="/report" className="btn btn-blue" style={{ marginTop: "1rem" }}>
+                      Carica le foto e ricevi il report
+                    </Link>
+                  </div>
+                </div>
               )}
 
               <div className="callback">

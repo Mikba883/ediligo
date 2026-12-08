@@ -2040,3 +2040,222 @@ p {
     grid-template-columns: 1fr;
   }
 }
+
+/* Report con l'AI */
+.ai-cta {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  margin-top: 2.5rem;
+  padding: 1.5rem;
+  border-radius: var(--r-l);
+  background: var(--lilac);
+  color: var(--lilac-ink);
+}
+.ai-cta h2 {
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+.ai-cta p {
+  margin-top: 0.4rem;
+}
+.photo-drop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 2rem 1rem;
+  border: 2px dashed var(--line);
+  border-radius: var(--r-l);
+  background: var(--surface);
+  text-align: center;
+  cursor: pointer;
+  color: var(--ink-2);
+}
+.photo-drop:hover,
+.photo-drop:focus-within {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.photo-drop.busy {
+  opacity: 0.6;
+  cursor: progress;
+}
+.photo-drop input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.photo-drop span {
+  font-size: 0.85rem;
+  color: var(--ink-3);
+}
+.photo-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 0.6rem;
+  margin-top: 1rem;
+  padding: 0;
+}
+.photo-grid li {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: var(--r-s);
+  overflow: hidden;
+  background: var(--surface);
+}
+.photo-grid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.photo-remove {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(15, 27, 45, 0.75);
+  color: white;
+  cursor: pointer;
+}
+textarea.input {
+  resize: vertical;
+  min-height: 5rem;
+  font: inherit;
+}
+.report-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+.report-kpis span {
+  display: block;
+  color: #b8c2d3;
+  font-size: 0.82rem;
+}
+.report-kpis strong {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 600px) {
+  .report-kpis {
+    grid-template-columns: 1fr;
+  }
+}
+.report-badge {
+  display: inline-block;
+  margin-top: 1.25rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.12);
+}
+.report-badge.r-alta {
+  color: var(--lime);
+}
+.report-badge.r-media {
+  color: #ffd66b;
+}
+.report-badge.r-bassa {
+  color: #ff9aa2;
+}
+.report-sec {
+  margin-top: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--r-l);
+  background: var(--surface);
+}
+.report-sec h2 {
+  font-size: 1.2rem;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.5rem;
+}
+.report-sec p + p {
+  margin-top: 0.6rem;
+}
+.report-sec ul,
+.report-sec ol {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+.report-sec li + li {
+  margin-top: 0.4rem;
+}
+.report-sec.tone-mint {
+  background: var(--mint);
+  color: var(--mint-ink);
+}
+.report-sec.tone-peach {
+  background: var(--peach);
+  color: var(--peach-ink);
+}
+.report-sec.tone-sky {
+  background: var(--sky);
+  color: var(--sky-ink);
+}
+.report-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+@media (max-width: 700px) {
+  .report-two {
+    grid-template-columns: 1fr;
+  }
+}
+.report-sec .comp-list {
+  list-style: none;
+  padding: 0;
+}
+.comp-list li {
+  padding: 0.85rem 0;
+}
+.comp-list li + li {
+  border-top: 1px solid var(--line);
+}
+.comp-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.comp-meta {
+  margin-top: 0.2rem;
+  font-size: 0.85rem;
+  color: var(--ink-3);
+}
+.comp-list p {
+  margin-top: 0.35rem;
+  font-size: 0.92rem;
+}
+@media print {
+  .flow-top,
+  .next-grid {
+    display: none;
+  }
+  .report-sec,
+  .result-hero {
+    break-inside: avoid;
+  }
+}
+.report-two {
+  margin-top: 1rem;
+}
+.report-two .report-sec {
+  margin-top: 0;
+}

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { checkCode, normalizeItalianMobile } from "@/lib/otp";
+import { createReportToken } from "@/lib/report-token";
 
 // Verifica il codice e, se è giusto, salva il contatto con il numero verificato.
 export async function POST(req: Request) {
@@ -51,5 +52,6 @@ export async function POST(req: Request) {
     });
     saved = res.ok;
   }
-  return NextResponse.json({ ok: true, saved });
+  // Permesso per chiedere il report con l'AI (valido 24 ore).
+  return NextResponse.json({ ok: true, saved, reportToken: createReportToken(phone) });
 }
