@@ -1,0 +1,141 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { Icon } from "@/components/Icon";
+import { Logo } from "@/components/Logo";
+import { houseName, withHouse, type CasaData } from "@/lib/casa-data";
+import { PHASES, stateLabel, type PhaseId, type PhaseState } from "@/lib/phases";
+
+// L'area cliente: menu laterale su computer (come Satispay Business), barra in basso su telefono (come l'app).
+// Le voci sono le stesse: panoramica, le 7 fasi, profilo.
+export type CasaSection = "home" | PhaseId | "profilo";
+
+function StateDot({ state }: { state: PhaseState }) {
+  return <i className={`phase-dot ${state}`} aria-hidden="true" />;
+}
+
+function HouseSwitcher({ d }: { d: CasaData }) {
+  if (!d.active) return null;
+  if (d.properties.length < 2) {
+    return (
+      <div className="side-house">
+        <span className="side-house-label">La tua casa</span>
+        <strong>{houseName(d.active)}</strong>
+      </div>
+    );
+  }
+  return (
+    <details className="side-house">
+      <summary>
+        <span className="side-house-label">Casa attiva · cambia</span>
+        <strong>{houseName(d.active)}</strong>
+      </summary>
+      <ul>
+        {d.properties.map((p) => (
+          <li key={p.id}>
+            <Link href={`/casa?c=${p.id}`} aria-current={p.id === d.active?.id ? "true" : undefined}>
+              {houseName(p)}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+export function CasaShell({ d, section, children }: { d: CasaData; section: CasaSection; children: ReactNode }) {
+  const states = d.prog?.states;
+  const current = d.prog?.current ?? "valutazione";
+  const link = (href: string) => withHouse(href, d);
+  const done = d.prog?.done ?? 0;
+
+  return (
+    <div className="casa-app">
+      <a className="skip" href="#contenuto">
+        Vai al contenuto
+      </a>
+      <aside className="casa-side" aria-label="Menu dell'area cliente">
+        <Link href="/" className="logo side-logo" aria-label="Ediligo, torna al sito">
+          <Logo />
+        </Link>
+        <HouseSwitcher d={d} />
+
+        <nav className="side-nav">
+          <Link href={link("/casa")} className="side-link" aria-current={section === "home" ? "page" : undefined}>
+            <Icon name="home" size={18} /> Panoramica
+          </Link>
+
+          <p className="side-title">
+            Il percorso <span>{done} di 7</span>
+          </p>
+          <div className="side-progress" aria-hidden="true">
+            <span style={{ width: `${(done / 7) * 100}%` }} />
+          </div>
+          <ol className="side-phases">
+            {PHASES.map((ph, i) => {
+              const st = states?.[ph.id] ?? "todo";
+              return (
+                <li key={ph.id}>
+                  <Link
+                    href={link(`/casa/fase/${ph.id}`)}
+                    className={`side-link phase ${st}`}
+                    aria-current={section === ph.id ? "page" : undefined}
+                  >
+                    <StateDot state={st} />
+                    <span className="phase-name">
+                      <small>{i + 1}</small> {ph.short}
+                    </span>
+                    <span className="sr-only">: {stateLabel[st]}</span>
+                    {st === "locked" && <Icon name="lock" size={14} />}
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
+
+        <div className="side-foot">
+          <Link href="/#prezzi" className="side-link">
+            <Icon name="euro" size={18} /> Pacchetti
+          </Link>
+          <Link href="/casa/profilo" className="side-link" aria-current={section === "profilo" ? "page" : undefined}>
+            <Icon name="user" size={18} /> {d.account.name ? d.account.name.split(" ")[0] : "Profilo"}
+          </Link>
+        </div>
+      </aside>
+
+      <div className="casa-main">
+        <header className="casa-mobile-top">
+          <Link href="/" className="logo" aria-label="Ediligo, torna al sito">
+            <Logo />
+          </Link>
+          {d.active && <span className="casa-mobile-house">{houseName(d.active)}</span>}
+        </header>
+        <main id="contenuto" className="casa-content">
+          {children}
+        </main>
+      </div>
+
+      <nav className="casa-tabbar" aria-label="Menu dell'area cliente">
+        <Link href={link("/casa")} aria-current={section === "home" ? "page" : undefined}>
+          <Icon name="home" size={22} />
+          Home
+        </Link>
+        <Link
+          href={link(`/casa/fase/${current}`)}
+          aria-current={section !== "home" && section !== "profilo" && section !== "documenti" ? "page" : undefined}
+        >
+          <Icon name="arrow" size={22} />
+          Percorso
+        </Link>
+        <Link href={link("/casa/fase/documenti")} aria-current={section === "documenti" ? "page" : undefined}>
+          <Icon name="doc" size={22} />
+          Documenti
+        </Link>
+        <Link href="/casa/profilo" aria-current={section === "profilo" ? "page" : undefined}>
+          <Icon name="user" size={22} />
+          Profilo
+        </Link>
+      </nav>
+    </div>
+  );
+}
