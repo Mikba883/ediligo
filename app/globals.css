@@ -5045,6 +5045,28 @@ textarea.input {
 .phase-unlock .btn {
   flex: none;
 }
+.phase-unlock.is-active {
+  background: var(--mint);
+  color: var(--mint-ink);
+}
+.unlock-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  flex: none;
+}
+.unlock-confirm {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 22rem;
+}
+.unlock-confirm p {
+  margin: 0;
+}
+.unlock-actions {
+  display: flex;
+  gap: 0.5rem;
+}
 .phase-pager {
   display: flex;
   justify-content: space-between;

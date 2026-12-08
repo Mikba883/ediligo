@@ -107,14 +107,22 @@ export type HouseProgress = {
   report: SavedReport | null;
 };
 
+// La fase è compresa nel pacchetto della casa? Il Completo comprende tutto, l'Annuncio tutto tranne l'APE.
+export function covers(pack: Property["package"], ph: Phase): boolean {
+  if (ph.pack === "gratis") return true;
+  if (pack === "completo") return true;
+  return pack === "base" && ph.pack === "base";
+}
+
 // Oggi l'unica fase che si completa da sola è la valutazione (valore + report AI).
 // Le altre si sbloccano con un pacchetto: finché non c'è, la prima è "bloccata", le altre "da fare".
+// Con un pacchetto le fasi comprese sono "da fare" (la prima "adesso"), quelle escluse restano bloccate.
 export function progress(p: Property, reports: SavedReport[]): HouseProgress {
   const report = reports.find((r) => r.property_id === p.id && r.status === "done" && r.report) ?? null;
   const states = {} as Record<PhaseId, PhaseState>;
-  PHASES.forEach((ph) => (states[ph.id] = "todo"));
+  PHASES.forEach((ph) => (states[ph.id] = p.package && !covers(p.package, ph) ? "locked" : "todo"));
   states.valutazione = report ? "ok" : "now";
-  if (report) states.documenti = "locked";
+  if (report) states.documenti = p.package ? "now" : "locked";
   const done = Object.values(states).filter((s) => s === "ok").length;
   const current = report ? "documenti" : "valutazione";
   return { states, done, current, report };

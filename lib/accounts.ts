@@ -23,7 +23,13 @@ export type Property = {
   mode: string | null;
   house: Record<string, unknown>;
   valuation: { low?: number | null; high?: number | null; timing?: string; [k: string]: unknown } | null;
+  // Pacchetto scelto (migrazione 0007). Mancano se la migrazione non è ancora applicata.
+  package?: PackageId | null;
+  package_at?: string | null;
+  package_price?: number | null;
+  paid_at?: string | null;
 };
+export type PackageId = "base" | "completo";
 export type SavedReport = { id: string; created_at: string; status: string; property_id: string | null; report: Report | null; input: ReportInput };
 
 const q = encodeURIComponent;
@@ -86,7 +92,8 @@ export async function createProperty(
   return row?.id ?? null;
 }
 
-const PROPERTY_FIELDS = "id,created_at,updated_at,address,mode,house,valuation";
+// Tutte le colonne: così le pagine funzionano anche prima che la migrazione dei pacchetti sia applicata.
+const PROPERTY_FIELDS = "*";
 
 export async function listProperties(accountId: string): Promise<Property[]> {
   const c = db();
@@ -108,6 +115,19 @@ export async function getProperty(accountId: string, id: string): Promise<Proper
   if (!res.ok) return null;
   const [row] = (await res.json()) as Property[];
   return row ?? null;
+}
+
+// Attiva un pacchetto sulla casa. Il pagamento arriva dopo: paid_at resta vuoto.
+export async function setPackage(accountId: string, id: string, pack: PackageId, price: number): Promise<boolean> {
+  const c = db();
+  if (!c || !/^[0-9a-f-]{36}$/.test(id)) return false;
+  const res = await dbFetch(`${c.url}/properties?id=eq.${q(id)}&account_id=eq.${q(accountId)}`, {
+    method: "PATCH",
+    headers: { ...c.headers, Prefer: "return=minimal" },
+    body: JSON.stringify({ package: pack, package_at: new Date().toISOString(), package_price: price, updated_at: new Date().toISOString() }),
+  });
+  if (!res.ok) console.error("Pacchetto non salvato:", res.status, await res.text().catch(() => ""));
+  return res.ok;
 }
 
 export async function deleteProperty(accountId: string, id: string): Promise<boolean> {
