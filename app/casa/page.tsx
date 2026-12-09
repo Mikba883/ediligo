@@ -20,7 +20,7 @@ const timingText: Record<string, string> = {
   curiosita: "Per ora vuoi solo sapere quanto vale",
 };
 
-export default async function CasaPage({ searchParams }: { searchParams: Promise<{ c?: string; benvenuto?: string }> }) {
+export default async function CasaPage({ searchParams }: { searchParams: Promise<{ c?: string; benvenuto?: string; salvata?: string }> }) {
   const sp = await searchParams;
   const d = await loadCasa(sp.c);
   if (d === "off" || !d) return <CasaGate off={d === "off"} />;
@@ -39,6 +39,18 @@ export default async function CasaPage({ searchParams }: { searchParams: Promise
         <h1>{first ? `Ciao ${first}.` : "Ciao."}</h1>
         <p className="sub">Ecco a che punto sei. Riprendi da qui quando vuoi.</p>
       </div>
+
+      {sp.salvata && !sp.benvenuto && (
+        <section className="welcome" role="status">
+          <span className="welcome-ico" aria-hidden="true">
+            <Icon name="check" size={22} stroke={3} />
+          </span>
+          <div>
+            <strong>Valutazione salvata.</strong>
+            <p className="small">La trovi qui sotto, insieme alle altre case. Il prossimo passo è il report completo, gratis.</p>
+          </div>
+        </section>
+      )}
 
       {sp.benvenuto && (
         <section className="welcome" role="status">

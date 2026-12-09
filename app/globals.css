@@ -5772,3 +5772,19 @@ textarea.input {
     print-color-adjust: exact;
   }
 }
+.old-report {
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  background: var(--sky);
+  color: var(--sky-ink);
+}
+.old-report .btn {
+  flex: none;
+}
+@media (max-width: 640px) {
+  .old-report {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

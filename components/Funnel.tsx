@@ -415,9 +415,9 @@ export function Funnel({
           // Navigazione privata senza sessionStorage: il report con l'AI non sarà disponibile.
         }
       }
-      // Account creato e casa salvata: si entra nella propria area riservata.
-      if (json.account && typeof json.propertyId === "string") {
-        window.location.assign(`/casa?c=${json.propertyId}&benvenuto=1`);
+      // Account creato: si entra nella propria area riservata, con la casa appena salvata.
+      if (json.account) {
+        window.location.assign(typeof json.propertyId === "string" ? `/casa?c=${json.propertyId}&benvenuto=1` : "/casa?benvenuto=1");
         return;
       }
       next();
@@ -428,7 +428,7 @@ export function Funnel({
     }
   }
 
-  // Già collegato: salva la casa nell'account e mostra subito il risultato.
+  // Già collegato: salva la casa nell'account e porta nell'area riservata, sulla casa appena salvata.
   async function saveForAccount(t: Timing) {
     setBusy(true);
     setSaveError("");
@@ -449,6 +449,10 @@ export function Funnel({
         setReportReady(true);
       } catch {
         // sessionStorage non disponibile: il report si riprende da "La mia casa"
+      }
+      if (typeof json.propertyId === "string") {
+        window.location.assign(`/casa?c=${json.propertyId}&salvata=1`);
+        return;
       }
       setIndex(flow.indexOf("result"));
     } catch {
