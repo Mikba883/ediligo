@@ -18,22 +18,53 @@ export default async function PianiPage({ searchParams }: { searchParams: Promis
   if (d === "off" || !d) return <CasaGate off={d === "off"} />;
   const p = d.active;
   const current = planOf(p);
+  // Il prezzo su cui calcolare la provvigione: quello consigliato dal report, se c'è, altrimenti la stima.
+  const report = p ? d.reports.find((r) => r.property_id === p.id && r.status === "done" && r.report) : undefined;
+  const fromReport = report?.report?.prezzo.prezzo_annuncio_consigliato ?? null;
   const mid =
     typeof p?.valuation?.low === "number" && typeof p?.valuation?.high === "number" ? (p.valuation.low + p.valuation.high) / 2 : null;
-  const agency = mid ? Math.round((mid * agencyRate * (1 + vatRate)) / 100) * 100 : null;
+  const basis = fromReport ?? mid;
+  const agency = basis ? Math.round((basis * agencyRate * (1 + vatRate)) / 100) * 100 : null;
+  const paid = packages.filter((pk) => pk.id !== "gratis");
+  const saving = (price: number) => (agency ? Math.max(0, agency - price) : null);
 
   return (
     <CasaShell d={d} section="piani">
       <div className="casa-hello">
         <h1>Scegli il tuo piano.</h1>
-        <p className="sub">
-          Prezzo fisso, una volta sola. {p ? `Per ${houseName(p)}` : ""}
-          {agency ? `: con un'agenzia pagheresti circa ${euro(agency)} di provvigione.` : "."}
-        </p>
+        <p className="sub">Prezzo fisso, pagato una volta sola. Niente percentuali sul prezzo di vendita.</p>
       </div>
 
+      {p && agency && (
+        <section className="save-box" aria-label="Quanto risparmi">
+          <p className="save-where">
+            <Icon name="pin" size={16} /> {houseName(p)}
+          </p>
+          <p className="save-lead">
+            {fromReport
+              ? `Il tuo report consiglia di pubblicarla a ${euro(fromReport)}.`
+              : `La stima della tua casa è ${valueText(p)}.`}{" "}
+            Con un&apos;agenzia pagheresti circa <strong>{euro(agency)}</strong> di provvigione (3% + IVA).
+          </p>
+          <div className="save-grid">
+            {paid.map((pk) => (
+              <div key={pk.id} className="save-item">
+                <span>Con {pk.name}</span>
+                <strong>{euro(saving(pk.price)!)}</strong>
+                <span className="small">in tasca a te</span>
+              </div>
+            ))}
+          </div>
+          {!fromReport && (
+            <p className="small save-note">
+              <Link href={`/report?casa=${p.id}`}>Crea il report completo</Link> per un calcolo sul prezzo consigliato.
+            </p>
+          )}
+        </section>
+      )}
+
       <div className="plans">
-        {packages.map((pk) => {
+        {paid.map((pk) => {
           const isCurrent = pk.id === current.id;
           const below = rank[pk.id] < rank[current.id];
           const upgrade = current.id === "base" && pk.id === "completo";
@@ -55,7 +86,7 @@ export default async function PianiPage({ searchParams }: { searchParams: Promis
               </p>
               <p className="small">{pk.summary}</p>
               <ul className="plan-list">
-                {pk.includes.map((x) => (
+                {pk.points.map((x) => (
                   <li key={x}>
                     <Icon name="check" size={14} stroke={3} /> {x}
                   </li>

@@ -5075,20 +5075,73 @@ textarea.input {
 .unlock-cta {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-start;
   gap: 0.5rem;
   flex: none;
 }
+.unlock-cta .unlock-confirm {
+  flex: 1 1 100%;
+}
 .unlock-confirm {
   display: grid;
-  gap: 0.5rem;
-  max-width: 22rem;
+  gap: 0.6rem;
+  width: 100%;
+  max-width: 24rem;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 1rem;
+  border-radius: 18px;
+  background: var(--blue-soft, #eef3ff);
+  color: var(--ink);
 }
 .unlock-confirm p {
   margin: 0;
 }
-.unlock-actions {
+.unlock-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.unlock-price {
   display: flex;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+.unlock-price strong {
+  font-family: var(--display);
+  font-size: 1.6rem;
+}
+.unlock-price span,
+.unlock-note {
+  color: var(--ink-2);
+}
+.unlock-actions {
+  display: grid;
+  gap: 0.3rem;
+}
+.unlock-actions .btn {
+  width: 100%;
+  justify-content: center;
+  white-space: normal;
+}
+.unlock-cancel {
+  background: none;
+  border: 0;
+  padding: 0.5rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.unlock-cancel:hover {
+  color: var(--ink);
+}
+.unlock-error {
+  color: #b42318;
+}
+.plan-card > *,
+.plan-cta {
+  min-width: 0;
 }
 .phase-pager {
   display: flex;
@@ -6419,5 +6472,56 @@ textarea.input {
 .svc-ico.tint-rose { background: var(--rose); color: var(--rose-ink); }
 .side-link[aria-current="page"] .phase-ico {
   background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+/* Piani v2: quanto risparmi per la tua casa */
+.save-box {
+  display: grid;
+  gap: 0.8rem;
+  padding: 1.4rem;
+  border-radius: 24px;
+  background: var(--ink, #111827);
+  color: #fff;
+  margin-bottom: 1.2rem;
+}
+.save-where {
+  margin: 0;
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  font-weight: 600;
+  opacity: 0.85;
+}
+.save-lead {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+.save-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.7rem;
+}
+.save-item {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.save-item strong {
+  font-family: var(--display);
+  font-size: 1.8rem;
+  color: #7ff0b0;
+}
+.save-item .small {
+  opacity: 0.75;
+}
+.save-note {
+  margin: 0;
+  opacity: 0.8;
+}
+.save-note a {
   color: #fff;
 }
