@@ -1,4 +1,4 @@
-// Configurazione centrale: prezzi dei pacchetti, contatti, testi ripetuti.
+// Configurazione centrale: prezzi dei piani, contatti, testi ripetuti.
 // I prezzi sono ipotesi da validare con i primi clienti (vedi piano MVP).
 
 export const site = {
@@ -16,7 +16,8 @@ export type Package = {
   cta: string;
 };
 
-// Chi ha già l'Annuncio passa al Completo pagando solo la differenza.
+// Piani: Gratis (account), Essenziale (fai tu con l'AI), Assistito (con i professionisti e una persona al tuo fianco).
+// Chi ha già l'Essenziale passa all'Assistito pagando solo la differenza.
 const annuncioPrice = 290;
 const completoPrice = 990;
 export const upgradeEuro = completoPrice - annuncioPrice;
@@ -24,47 +25,49 @@ export const upgradeEuro = completoPrice - annuncioPrice;
 export const packages: Package[] = [
   {
     id: "gratis",
-    name: "Quotazione",
+    name: "Gratis",
     price: 0,
-    summary: "Per sapere quanto vale casa tua e cosa ti serve per venderla.",
+    summary: "Il tuo account: quanto vale casa tua, il report completo e cosa ti serve per venderla.",
     includes: [
       "Stima del valore con i dati OMI della tua zona",
+      "Report completo con l'AI: confronti, mercato del quartiere, strategia e quanto ti resta in tasca",
+      "Valutazioni e report salvati nella tua area",
       "La lista dei documenti che servono per vendere",
     ],
     cta: "Calcola il valore",
   },
   {
     id: "base",
-    name: "Annuncio",
+    name: "Essenziale",
     price: annuncioPrice,
     summary: "Documenti, annuncio e foto pronti. Tu lo pubblichi, la segretaria AI ti fissa le visite.",
     includes: [
-      "Tutto quello della quotazione",
+      "Tutto quello del piano Gratis",
       "Controllo dei documenti con l'AI e cosa ti manca per il rogito",
       "Controllo dei casi particolari: mutuo da chiudere, eredità, più proprietari, inquilino, edilizia convenzionata",
       "Annuncio scritto per Immobiliare.it, Idealista e Casa.it",
       "Foto migliorate e arredamento virtuale, dichiarato",
-      "Ti diciamo se il tuo APE è ancora valido. Se va rifatto, passi al Completo pagando solo la differenza",
+      "Ti diciamo se il tuo APE è ancora valido. Se va rifatto, passi all'Assistito pagando solo la differenza",
       "Pubblicazione guidata dal tuo account privato",
       "Segretaria AI: risponde ai contatti, filtra i compratori e fissa le visite negli orari che scegli tu",
       "Proposta d'acquisto e compromesso preparati su modelli controllati da un avvocato",
     ],
-    cta: "Scegli Annuncio",
+    cta: "Scegli Essenziale",
   },
   {
     id: "completo",
-    name: "Completo",
+    name: "Assistito",
     price: completoPrice,
     summary: "Arrivi alle visite con tutto in regola e qualcuno al tuo fianco.",
     includes: [
-      "Tutto quello del pacchetto Annuncio",
+      "Tutto quello del piano Essenziale",
       "APE: fissiamo noi il sopralluogo con un certificatore accreditato",
       "Un geometra controlla che la casa sia in regola",
       "Verifica in Comune e relazione scritta",
       "L'avvocato controlla la tua proposta e il tuo compromesso prima della firma",
       "Una persona di Ediligo con te fino alla proposta",
     ],
-    cta: "Scegli Completo",
+    cta: "Scegli Assistito",
   },
 ];
 

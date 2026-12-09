@@ -1,5 +1,6 @@
 import { accountsEnabled, getAccount, listProperties, listReports, type Account, type Property, type SavedReport } from "@/lib/accounts";
 import { progress, type HouseProgress } from "@/lib/phases";
+import { packages, upgradeEuro, type Package } from "@/lib/site";
 import { sessionPhone } from "@/lib/session";
 
 export type CasaData = {
@@ -35,4 +36,15 @@ export function valueText(p: Property) {
   const low = typeof p.valuation?.low === "number" ? p.valuation.low : null;
   const high = typeof p.valuation?.high === "number" ? p.valuation.high : null;
   return low && high ? `${k(low)}–${k(high)} mila €` : "—";
+}
+
+// Il piano della casa (Gratis se non ne ha uno) e il prossimo piano da proporre, con il prezzo da pagare.
+export function planOf(p: Property | null): Package {
+  return packages.find((x) => x.id === (p?.package ?? "gratis"))!;
+}
+export function nextPlan(p: Property | null): { plan: Package; price: number; upgrade: boolean } | null {
+  if (p?.package === "completo") return null;
+  if (p?.package === "base") return { plan: packages.find((x) => x.id === "completo")!, price: upgradeEuro, upgrade: true };
+  const plan = packages.find((x) => x.id === "base")!;
+  return { plan, price: plan.price, upgrade: false };
 }

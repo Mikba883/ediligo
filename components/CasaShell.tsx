@@ -2,12 +2,13 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
-import { houseName, withHouse, type CasaData } from "@/lib/casa-data";
+import { houseName, nextPlan, planOf, withHouse, type CasaData } from "@/lib/casa-data";
+import { euro } from "@/lib/site";
 import { PHASES, stateLabel, type PhaseId, type PhaseState } from "@/lib/phases";
 
 // L'area cliente: menu laterale su computer (come Satispay Business), barra in basso su telefono (come l'app).
 // Le voci sono le stesse: panoramica, le 7 fasi, profilo.
-export type CasaSection = "home" | PhaseId | "profilo";
+export type CasaSection = "home" | PhaseId | "profilo" | "piani";
 
 function StateDot({ state }: { state: PhaseState }) {
   return <i className={`phase-dot ${state}`} aria-hidden="true" />;
@@ -39,6 +40,24 @@ function HouseSwitcher({ d }: { d: CasaData }) {
         ))}
       </ul>
     </details>
+  );
+}
+
+// Il piano della casa attiva, sempre visibile nel menu, con il passo successivo (come "Passa a Premium" nelle app).
+function PlanBadge({ d, link }: { d: CasaData; link: (href: string) => string }) {
+  const plan = planOf(d.active);
+  const next = nextPlan(d.active);
+  return (
+    <div className={`side-plan plan-${plan.id}`}>
+      <span className="side-house-label">Il tuo piano</span>
+      <strong>{plan.name}</strong>
+      {next && (
+        <Link href={link("/casa/piani")} className="side-plan-cta">
+          Passa al piano {next.plan.name} · {next.upgrade ? "+" : ""}
+          {euro(next.price)}
+        </Link>
+      )}
+    </div>
   );
 }
 
@@ -93,9 +112,11 @@ export function CasaShell({ d, section, children }: { d: CasaData; section: Casa
           </ol>
         </nav>
 
+        {d.active && <PlanBadge d={d} link={link} />}
+
         <div className="side-foot">
-          <Link href="/#prezzi" className="side-link">
-            <Icon name="euro" size={18} /> Pacchetti
+          <Link href={link("/casa/piani")} className="side-link" aria-current={section === "piani" ? "page" : undefined}>
+            <Icon name="euro" size={18} /> Piani
           </Link>
           <Link href="/casa/profilo" className="side-link" aria-current={section === "profilo" ? "page" : undefined}>
             <Icon name="user" size={18} /> {d.account.name ? d.account.name.split(" ")[0] : "Profilo"}

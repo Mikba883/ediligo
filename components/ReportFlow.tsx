@@ -7,7 +7,7 @@ import { Logo } from "./Logo";
 import { Stepper } from "./Stepper";
 import { REPORT_KEY } from "@/lib/report-key";
 import type { Building, Heating, Light, Report, View, Works } from "@/lib/report-schema";
-import { euro } from "@/lib/site";
+import { agencyRate, euro, packages, vatRate } from "@/lib/site";
 import { type ValuationInput, estimate } from "@/lib/valuation";
 
 export type House = ValuationInput & { address: string; photoUrls?: string[]; listingPrice?: number | null; [k: string]: unknown };
@@ -455,6 +455,37 @@ const k = (n: number) => `${Math.round(n / 1000).toLocaleString("it-IT")} mila �
 const pct = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${fmt(Math.abs(n))}%`;
 const safeUrl = (u: string | null) => (u && /^https:\/\//.test(u) ? u : null);
 
+const scoreName: Record<NonNullable<Report["pagella"]>[number]["voce"], string> = {
+  posizione: "Posizione",
+  stato: "Stato della casa",
+  luminosita: "Luce",
+  piano_e_ascensore: "Piano e ascensore",
+  spazi_esterni: "Spazi esterni",
+  efficienza_energetica: "Efficienza energetica",
+  servizi_e_trasporti: "Servizi e trasporti",
+  condominio: "Condominio",
+};
+const scenarioName: Record<NonNullable<Report["scenari"]>[number]["nome"], { title: string; tone: string }> = {
+  veloce: { title: "Vendere in fretta", tone: "tone-peach" },
+  mercato: { title: "Prezzo di mercato", tone: "tone-mint" },
+  ambizioso: { title: "Puntare in alto", tone: "tone-lilac" },
+};
+const priorityText = { alta: "Subito", media: "Prima delle visite", bassa: "Prima del rogito" } as const;
+
+const TOC = [
+  ["pagella", "Pagella"],
+  ["prezzo", "Prezzo"],
+  ["scenari", "Scenari"],
+  ["confronti", "Confronti"],
+  ["mercato", "Mercato"],
+  ["quartiere", "Quartiere"],
+  ["tasca", "In tasca"],
+  ["strategia", "Strategia"],
+  ["interventi", "Cosa conviene"],
+  ["annuncio", "Annuncio"],
+  ["documenti", "Documenti"],
+] as const;
+
 export function ReportView({
   report,
   house,
@@ -485,6 +516,13 @@ export function ReportView({
           {date.toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" })}.
         </p>
         <p className="sub">{report.sintesi}</p>
+        <nav className="report-toc" aria-label="Sezioni del report">
+          {TOC.filter(([id]) => (id === "pagella" ? report.pagella?.length : id === "scenari" ? report.scenari?.length : id === "quartiere" ? report.quartiere : id === "interventi" ? report.interventi?.length : id === "annuncio" ? report.annuncio : id === "documenti" ? report.documenti?.length : true)).map(([id, label]) => (
+            <a key={id} href={`#r-${id}`}>
+              {label}
+            </a>
+          ))}
+        </nav>
       </header>
 
       <section className="report-hero" aria-label="Valore stimato">
@@ -517,7 +555,31 @@ export function ReportView({
         </dl>
       </section>
 
-      <Section title="Come arriviamo al prezzo">
+      {report.pagella?.length ? (
+        <Section id="pagella" title="La pagella di casa tua" lead="Voti da 1 a 10 rispetto alle case in vendita nella tua zona. 6 è la media.">
+          <ul className="scores">
+            {report.pagella.map((v) => {
+              const vote = Math.max(1, Math.min(10, Math.round(v.voto)));
+              return (
+                <li key={v.voce}>
+                  <div className="score-head">
+                    <strong>{scoreName[v.voce]}</strong>
+                    <span className="score-num">{vote}/10</span>
+                  </div>
+                  <div className="score-bar" role="img" aria-label={`${scoreName[v.voce]}: ${vote} su 10`}>
+                    <i style={{ width: `${vote * 10}%` }} />
+                    <b className="score-avg" style={{ left: "60%" }} title="Media della zona" />
+                  </div>
+                  <p>{v.commento}</p>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="small muted">La tacca grigia sulla barra è la media della zona.</p>
+        </Section>
+      ) : null}
+
+      <Section id="prezzo" title="Come arriviamo al prezzo">
         {base && <PriceRuler report={report} base={base} area={area} box={box} listingPrice={typeof house.listingPrice === "number" ? house.listingPrice : null} />}
         <p className="report-text">{p.ragionamento}</p>
         {base && (
@@ -548,6 +610,36 @@ export function ReportView({
         )}
       </Section>
 
+      {report.scenari?.length ? (
+        <Section id="scenari" title="Tre prezzi, tre strade" lead="Lo stesso appartamento si può vendere in modi diversi. Scegli in base a quanto hai fretta.">
+          <div className="scenarios">
+            {report.scenari.map((sc) => (
+              <div key={sc.nome} className={`scenario ${scenarioName[sc.nome].tone} ${sc.nome === "mercato" ? "is-main" : ""}`}>
+                <span className="scenario-name">
+                  {scenarioName[sc.nome].title}
+                  {sc.nome === "mercato" && <em>Consigliato</em>}
+                </span>
+                <dl>
+                  <div>
+                    <dt>Pubblica a</dt>
+                    <dd>{euro(sc.prezzo_annuncio)}</dd>
+                  </div>
+                  <div>
+                    <dt>Vendi a circa</dt>
+                    <dd>{euro(sc.prezzo_atteso)}</dd>
+                  </div>
+                  <div>
+                    <dt>In</dt>
+                    <dd>{months(sc.mesi_min, sc.mesi_max)}</dd>
+                  </div>
+                </dl>
+                <p>{sc.quando_sceglierlo}</p>
+              </div>
+            ))}
+          </div>
+        </Section>
+      ) : null}
+
       <div className="report-two">
         <section className="report-card tone-mint">
           <h2>Punti di forza</h2>
@@ -574,7 +666,7 @@ export function ReportView({
         )}
       </Section>
 
-      <Section title="Le case a confronto" lead="Prezzo al m² di ogni annuncio, corretto per renderlo paragonabile a casa tua e tolto lo sconto di trattativa.">
+      <Section id="confronti" title="Le case a confronto" lead="Prezzo al m² di ogni annuncio, corretto per renderlo paragonabile a casa tua e tolto lo sconto di trattativa.">
         {report.confronti.length === 0 ? (
           <p className="report-text">Non abbiamo trovato annunci abbastanza simili: la stima si basa soprattutto sui dati OMI e sulle foto.</p>
         ) : (
@@ -624,7 +716,8 @@ export function ReportView({
         )}
       </Section>
 
-      <Section title="Il mercato nel tuo quartiere">
+      <Section id="mercato" title="Il mercato nel tuo quartiere">
+        {base?.zone.history && base.zone.history.length > 3 && <OmiTrend history={base.zone.history} zoneName={base.zone.id} />}
         <dl className="market">
           <div>
             <dt>Prezzo medio richiesto</dt>
@@ -672,7 +765,45 @@ export function ReportView({
         )}
       </Section>
 
-      <Section title="La strategia di vendita">
+      {report.quartiere && (
+        <Section id="quartiere" title="Il quartiere">
+          <p className="report-text">{report.quartiere.ritratto}</p>
+          <div className="report-two">
+            {report.quartiere.trasporti.length > 0 && (
+              <section className="report-card tone-sky">
+                <h3>Come ti muovi</h3>
+                <ul>
+                  {report.quartiere.trasporti.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {report.quartiere.servizi.length > 0 && (
+              <section className="report-card tone-butter">
+                <h3>Cosa c&apos;è vicino</h3>
+                <ul>
+                  {report.quartiere.servizi.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
+          <p className="report-text">
+            <strong>Chi compra qui.</strong> {report.quartiere.compratore_tipo}
+          </p>
+          {report.quartiere.novita && (
+            <p className="notice" style={{ background: "var(--mint)", color: "var(--mint-ink)" }}>
+              <strong>Cosa sta cambiando.</strong> {report.quartiere.novita}
+            </p>
+          )}
+        </Section>
+      )}
+
+      <InPocket price={report.scenari?.find((x) => x.nome === "mercato")?.prezzo_atteso ?? Math.round((p.valore_min + p.valore_max) / 2)} />
+
+      <Section id="strategia" title="La strategia di vendita">
         <div className="strategy-prices">
           <div>
             <span>Pubblica a</span>
@@ -719,6 +850,68 @@ export function ReportView({
         </ul>
       </Section>
 
+      {report.interventi?.length ? (
+        <Section id="interventi" title="Cosa conviene fare prima di vendere" lead="Costi indicativi a Milano e quanto può salire il prezzo. Non tutto conviene.">
+          <ul className="works">
+            {report.interventi.map((w) => (
+              <li key={w.intervento} className={w.conviene ? "yes" : "no"}>
+                <div className="works-head">
+                  <strong>{w.intervento}</strong>
+                  <span className={`state-pill ${w.conviene ? "ok" : "locked"}`}>{w.conviene ? "Conviene" : "Non conviene"}</span>
+                </div>
+                <p className="works-nums">
+                  Costo {euro(w.costo_min)}–{euro(w.costo_max)} · valore {pct(w.aumento_valore_pct)}
+                </p>
+                <p>{w.commento}</p>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
+
+      {report.annuncio && (
+        <Section id="annuncio" title="La bozza del tuo annuncio" lead="L'inizio dell'annuncio, scritto sui punti forti veri di casa tua.">
+          <div className="ad-draft">
+            <strong>{report.annuncio.titolo}</strong>
+            <p>{report.annuncio.apertura}</p>
+            <p className="ad-more" aria-hidden="true">
+              Descrizione completa, stanza per stanza, con le foto sistemate…
+            </p>
+          </div>
+          {report.annuncio.parole_chiave.length > 0 && (
+            <p className="small">
+              Parole da usare: {report.annuncio.parole_chiave.join(" · ")}
+            </p>
+          )}
+          <p className="small muted">
+            Annuncio completo per Immobiliare.it, Idealista e Casa.it e foto migliorate: nel piano{" "}
+            {packages.find((x) => x.id === "base")!.name}.
+          </p>
+        </Section>
+      )}
+
+      {report.documenti?.length ? (
+        <Section id="documenti" title="I documenti da preparare">
+          <ul className="checklist docs-list">
+            {report.documenti.map((x) => (
+              <li key={x.documento}>
+                <span className="tick" aria-hidden="true">
+                  <Icon name="doc" size={13} stroke={2.5} />
+                </span>
+                <span>
+                  <strong>{x.documento}</strong> <span className={`prio p-${x.priorita}`}>{priorityText[x.priorita]}</span>
+                  <br />
+                  <small>{x.perche}</small>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="small muted">
+            Nel piano {packages.find((x) => x.id === "base")!.name} carichi i documenti e l&apos;AI ti dice cosa manca.
+          </p>
+        </Section>
+      ) : null}
+
       {report.affitto && (
         <Section title="E se la affittassi?">
           <p className="report-text">
@@ -744,17 +937,17 @@ export function ReportView({
         <Link href="/casa" className="btn btn-soft">
           Vai a La mia casa
         </Link>
-        <Link href="/#prezzi" className="btn btn-soft">
-          Guarda i pacchetti
+        <Link href="/casa/piani" className="btn btn-soft">
+          Guarda i piani
         </Link>
       </div>
     </article>
   );
 }
 
-function Section({ title, lead, children }: { title: string; lead?: string; children: React.ReactNode }) {
+function Section({ id, title, lead, children }: { id?: string; title: string; lead?: string; children: React.ReactNode }) {
   return (
-    <section className="report-sec">
+    <section className="report-sec" id={id ? `r-${id}` : undefined}>
       <h2>{title}</h2>
       {lead && <p className="report-lead">{lead}</p>}
       {children}
@@ -847,6 +1040,99 @@ function PriceRuler({
         d&apos;annuncio consigliato{current ? ", quella grigia il prezzo del tuo annuncio di oggi" : ""}. Pallini: grigi in
         vendita, arancioni ribassati, verdi venduti; più chiari se meno simili. Valore totale:{" "}
         {k(p.valore_min)}–{k(p.valore_max)}.
+      </figcaption>
+    </figure>
+  );
+}
+
+// Quanto resta al venditore: con un'agenzia (3% + IVA) e con Ediligo (prezzo fisso del piano).
+function InPocket({ price }: { price: number }) {
+  const agency = Math.round((price * agencyRate * (1 + vatRate)) / 100) * 100;
+  const base = packages.find((x) => x.id === "base")!;
+  const full = packages.find((x) => x.id === "completo")!;
+  const rows = [
+    { name: "Con un'agenzia", cost: agency, note: `provvigione ${Math.round(agencyRate * 100)}% + IVA` },
+    { name: `Ediligo ${base.name}`, cost: base.price, note: "prezzo fisso" },
+    { name: `Ediligo ${full.name}`, cost: full.price, note: "prezzo fisso, con i professionisti" },
+  ];
+  return (
+    <section className="report-sec" id="r-tasca">
+      <h2>Quanto ti resta in tasca</h2>
+      <p className="report-lead">Su una vendita a {euro(price)}, il prezzo probabile dopo la trattativa.</p>
+      <table className="pocket">
+        <thead>
+          <tr>
+            <th scope="col">Come vendi</th>
+            <th scope="col">Costo</th>
+            <th scope="col">Ti resta</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={r.name} className={i > 0 ? "ours" : undefined}>
+              <th scope="row">
+                {r.name}
+                <small>{r.note}</small>
+              </th>
+              <td>{euro(r.cost)}</td>
+              <td>
+                <strong>{euro(price - r.cost)}</strong>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="pocket-save">
+        Con Ediligo risparmi da <strong>{euro(agency - full.price)}</strong> a <strong>{euro(agency - base.price)}</strong>.
+      </p>
+      <p className="small muted">
+        Esclusi in tutti i casi notaio (lo paga chi compra), tasse ed eventuale estinzione del mutuo.
+      </p>
+    </section>
+  );
+}
+
+// Andamento dei prezzi OMI della zona: una linea sola, centro della forchetta per semestre.
+function OmiTrend({ history, zoneName }: { history: { p: string; mid: number }[]; zoneName: string }) {
+  const h = history.slice(-20);
+  const W = 640;
+  const H = 160;
+  const pad = { l: 8, r: 8, t: 30, b: 24 };
+  const min = Math.min(...h.map((x) => x.mid));
+  const max = Math.max(...h.map((x) => x.mid));
+  const span = Math.max(1, max - min);
+  const X = (i: number) => pad.l + (i / (h.length - 1)) * (W - pad.l - pad.r);
+  const Y = (v: number) => pad.t + (1 - (v - min) / span) * (H - pad.t - pad.b);
+  const first = h[0];
+  const last = h[h.length - 1];
+  const change = Math.round(((last.mid - first.mid) / first.mid) * 100);
+  const d = h.map((x, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(x.mid).toFixed(1)}`).join(" ");
+  return (
+    <figure className="omi-trend">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Prezzi OMI della zona ${zoneName} dal ${first.p} al ${last.p}: da ${euro(first.mid)} a ${euro(last.mid)} al m², ${change >= 0 ? "+" : ""}${change}%.`}>
+        <line x1={pad.l} x2={W - pad.r} y1={H - pad.b} y2={H - pad.b} className="omi-base" />
+        <path d={d} className="omi-line" />
+        {h.map((x, i) => (
+          <g key={x.p} className="omi-pt">
+            <rect x={X(i) - W / h.length / 2} y={0} width={W / h.length} height={H} fill="transparent">
+              <title>{`${x.p}: ${euro(x.mid)} al m²`}</title>
+            </rect>
+            <circle cx={X(i)} cy={Y(x.mid)} r={i === h.length - 1 ? 5 : 0} />
+          </g>
+        ))}
+        <text x={pad.l} y={H - 6} className="omi-label">
+          {first.p}
+        </text>
+        <text x={W - pad.r} y={H - 6} textAnchor="end" className="omi-label">
+          {last.p}
+        </text>
+        <text x={X(h.length - 1) - 10} y={Y(last.mid) - 10} textAnchor="end" className="omi-value">
+          {euro(last.mid)}/m²
+        </text>
+      </svg>
+      <figcaption>
+        Quotazioni OMI della zona {zoneName}, centro della forchetta, ultimi {h.length / 2} anni: {change >= 0 ? "+" : ""}
+        {change}%. Passa sopra la linea per vedere ogni semestre.
       </figcaption>
     </figure>
   );

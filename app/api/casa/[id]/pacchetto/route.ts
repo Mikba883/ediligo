@@ -22,5 +22,5 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const ok = await setPackage(account.id, property.id, pack as PackageId, price);
   return ok
     ? NextResponse.json({ ok: true, pack })
-    : NextResponse.json({ error: "Non riusciamo ad attivare il pacchetto. Riprova tra poco." }, { status: 502 });
+    : NextResponse.json({ error: "Non riusciamo ad attivare il piano. Riprova tra poco." }, { status: 502 });
 }

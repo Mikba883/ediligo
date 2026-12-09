@@ -174,6 +174,69 @@ export const ReportSchema = z.object({
     .nullable()
     .describe("Affitto mensile indicativo a canone libero, se i dati lo permettono."),
   prima_di_pubblicare: z.array(z.string()).describe("Da 2 a 6 azioni concrete prima dell'annuncio, dalla più utile."),
+  pagella: z
+    .array(
+      z.object({
+        voce: z.enum([
+          "posizione",
+          "stato",
+          "luminosita",
+          "piano_e_ascensore",
+          "spazi_esterni",
+          "efficienza_energetica",
+          "servizi_e_trasporti",
+          "condominio",
+        ]),
+        voto: z.number().describe("Da 1 a 10 rispetto alle case in vendita nella stessa zona. 6 = nella media."),
+        commento: z.string().describe("Una frase: perché questo voto e quanto pesa sul prezzo."),
+      }),
+    )
+    .describe("Una riga per ognuna delle 8 voci, nello stesso ordine."),
+  scenari: z
+    .array(
+      z.object({
+        nome: z.enum(["veloce", "mercato", "ambizioso"]),
+        prezzo_annuncio: z.number().describe("Euro, arrotondato a 5.000."),
+        prezzo_atteso: z.number().describe("Prezzo di vendita probabile dopo la trattativa. Euro, arrotondato a 5.000."),
+        mesi_min: z.number(),
+        mesi_max: z.number(),
+        quando_sceglierlo: z.string().describe("Per chi è adatto e cosa rischia."),
+      }),
+    )
+    .describe("Esattamente 3 scenari: vendere in fretta, al prezzo di mercato, puntare in alto."),
+  quartiere: z.object({
+    ritratto: z.string().describe("Tre o quattro frasi sul quartiere: com'è, chi ci vive, perché piace."),
+    trasporti: z.array(z.string()).describe("Metro, tram, passante, stazioni vicine con la distanza a piedi indicativa, solo se trovati."),
+    servizi: z.array(z.string()).describe("Scuole, parchi, negozi, ospedali, università vicini, solo se trovati."),
+    compratore_tipo: z.string().describe("Chi compra di solito una casa così in questa zona e cosa cerca."),
+    novita: z.string().nullable().describe("Progetti che cambiano il quartiere (nuove linee, riqualificazioni), con la fonte; null se non ce ne sono."),
+  }),
+  interventi: z
+    .array(
+      z.object({
+        intervento: z.string().describe("Es. 'Imbiancare e sistemare le piccole riparazioni', 'Rifare il bagno'."),
+        costo_min: z.number().describe("Euro, indicativo."),
+        costo_max: z.number().describe("Euro, indicativo."),
+        aumento_valore_pct: z.number().describe("Di quanto può salire il prezzo di vendita, in percento."),
+        conviene: z.boolean().describe("Il guadagno atteso supera il costo e il tempo perso?"),
+        commento: z.string(),
+      }),
+    )
+    .describe("Da 3 a 5 interventi prima della vendita, dal più conveniente. Includi sempre anche quelli che non convengono, se sono una tentazione comune."),
+  annuncio: z.object({
+    titolo: z.string().describe("Titolo dell'annuncio, massimo 70 caratteri, concreto, senza maiuscole urlate."),
+    apertura: z.string().describe("Le prime 3 frasi dell'annuncio: i punti forti veri, nessuna esagerazione."),
+    parole_chiave: z.array(z.string()).describe("5–8 parole che i compratori cercano e che questa casa può usare."),
+  }),
+  documenti: z
+    .array(
+      z.object({
+        documento: z.string(),
+        perche: z.string().describe("Perché serve per questa casa, in una frase."),
+        priorita: z.enum(["alta", "media", "bassa"]),
+      }),
+    )
+    .describe("I documenti da preparare per vendere questa casa, a partire dai casi particolari che emergono dai dati (box separato, lavori condominiali, APE mancante...)."),
   affidabilita: z.enum(["alta", "media", "bassa"]),
   limiti: z.string().describe("Cosa manca per una stima più precisa, detto in modo semplice."),
 });

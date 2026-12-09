@@ -6,14 +6,14 @@ import { CasaShell } from "@/components/CasaShell";
 import { PhaseChips } from "@/components/PhaseChips";
 import { Icon } from "@/components/Icon";
 import { day, loadCasa, valueText, withHouse } from "@/lib/casa-data";
-import { PHASES, covers, isPhase, stateLabel } from "@/lib/phases";
+import { PHASES, PHASE_GETS, covers, isPhase, stateLabel } from "@/lib/phases";
 import { euro, packages, upgradeEuro } from "@/lib/site";
 import { UnlockButton } from "@/components/UnlockButton";
 
 export const metadata: Metadata = { title: "Il percorso — Ediligo", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-// I documenti che servono per vendere. Per ora mostriamo la lista; il caricamento arriva con il pacchetto.
+// I documenti che servono per vendere. Per ora mostriamo la lista; il caricamento arriva con il piano.
 const DOCS = [
   { name: "Visura catastale", why: "Dice chi è il proprietario e com'è accatastata la casa." },
   { name: "Planimetria catastale", why: "Deve corrispondere a com'è la casa oggi." },
@@ -138,7 +138,7 @@ export default async function FasePage({
             ))}
           </ul>
           <p className="small muted">
-            Con il pacchetto carichi qui i documenti: l&apos;AI li controlla e ti dice cosa manca. Restano salvati e
+            Con il piano Essenziale carichi qui i documenti: l&apos;AI li controlla e ti dice cosa manca. Restano salvati e
             puoi aggiungerli anche in giorni diversi.
           </p>
         </section>
@@ -149,46 +149,59 @@ export default async function FasePage({
           <Icon name="check" size={22} />
           <div>
             <strong>
-              Pacchetto {owned!.name} attivo{p.package_at ? ` dal ${day(p.package_at)}` : ""}
+              Piano {owned!.name} attivo{p.package_at ? ` dal ${day(p.package_at)}` : ""}
             </strong>
             <p className="small">
               {p.paid_at
-                ? "Pagato. Questa fase è compresa nel tuo pacchetto."
-                : `Questa fase è compresa nel tuo pacchetto. Pagamento di ${euro(owned!.price)} da saldare: ti contattiamo noi.`}
+                ? "Pagato. Questa fase è compresa nel tuo piano."
+                : `Questa fase è compresa nel tuo piano. Pagamento di ${euro(owned!.price)} da saldare: ti contattiamo noi.`}
             </p>
           </div>
         </section>
       )}
 
       {fase !== "valutazione" && !(p && covers(p.package, ph)) && (
-        <section className={`phase-unlock ${st === "locked" ? "is-next" : ""}`}>
-          <Icon name="lock" size={22} />
-          <div>
-            <strong>
-              Inclusa nel pacchetto {pack.name}
-              {pack.price > 0 && ` · ${euro(pack.price)}`}
-            </strong>
-            <p className="small">
-              {upgrade
-                ? `Hai già l'Annuncio: passi al Completo pagando solo la differenza, ${euro(upgradeEuro)}.`
-                : ph.pack === "completo"
-                  ? "Con il pacchetto Annuncio ti diciamo se il tuo APE è ancora valido. Se va rifatto, passi al Completo pagando solo la differenza."
-                  : "Prezzo fisso, nessuna provvigione. Lo scegli quando vuoi: la valutazione resta salvata."}
+        <section className="paywall" aria-labelledby="paywall-title">
+          <div className="paywall-card">
+            <span className="paywall-lock">
+              <Icon name="lock" size={18} /> Fase da sbloccare
+            </span>
+            <h2 id="paywall-title">
+              {upgrade ? `Passa al piano ${pack.name}` : `Sblocca questa fase con il piano ${pack.name}`}
+            </h2>
+            <ul className="paywall-list">
+              {PHASE_GETS[fase].map((g) => (
+                <li key={g}>
+                  <Icon name="check" size={14} stroke={3} /> {g}
+                </li>
+              ))}
+            </ul>
+            <p className="paywall-price">
+              <strong>{euro(upgrade ? upgradeEuro : pack.price)}</strong>{" "}
+              {upgrade ? "di differenza, una volta sola" : "una volta sola · nessuna provvigione"}
             </p>
-          </div>
-          <div className="unlock-cta">
-            {p ? (
-              <UnlockButton
-                propertyId={p.id}
-                pack={pack.id as "base" | "completo"}
-                name={pack.name}
-                price={upgrade ? upgradeEuro : pack.price}
-                upgrade={upgrade}
-              />
-            ) : null}
-            <Link href="/#prezzi" className="btn btn-soft">
-              Vedi i pacchetti
-            </Link>
+            <div className="unlock-cta">
+              {p ? (
+                <UnlockButton
+                  propertyId={p.id}
+                  pack={pack.id as "base" | "completo"}
+                  name={pack.name}
+                  price={upgrade ? upgradeEuro : pack.price}
+                  upgrade={upgrade}
+                  tone="btn-blue"
+                />
+              ) : (
+                <Link href="/valuta" className="btn btn-blue">
+                  Valuta casa gratis
+                </Link>
+              )}
+              <Link href={link("/casa/piani")} className="btn btn-soft">
+                Confronta i piani
+              </Link>
+            </div>
+            <p className="small muted">
+              Con un agente pagheresti in media il 3% + IVA del prezzo di vendita.
+            </p>
           </div>
         </section>
       )}

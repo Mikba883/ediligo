@@ -12,12 +12,14 @@ export function UnlockButton({
   name,
   price,
   upgrade,
+  tone = "btn-ink",
 }: {
   propertyId: string;
   pack: "base" | "completo";
   name: string;
   price: number;
   upgrade?: boolean;
+  tone?: string;
 }) {
   const router = useRouter();
   const [ask, setAsk] = useState(false);
@@ -34,39 +36,39 @@ export function UnlockButton({
     }).catch(() => null);
     const data = (await res?.json().catch(() => null)) as { error?: string } | null;
     if (!res?.ok) {
-      setError(data?.error ?? "Non riusciamo ad attivare il pacchetto. Riprova tra poco.");
+      setError(data?.error ?? "Non riusciamo ad attivare il piano. Riprova tra poco.");
       setBusy(false);
       return;
     }
     router.refresh();
   }
 
-  const label = upgrade ? `Passa al ${name} · ${euro(price)}` : `Sblocca con ${name} · ${euro(price)}`;
+  const label = upgrade ? `Passa al piano ${name} · +${euro(price)}` : `Passa al piano ${name} · ${euro(price)}`;
 
   if (!ask)
     return (
-      <button type="button" className="btn btn-ink" onClick={() => setAsk(true)}>
+      <button type="button" className={`btn ${tone}`} onClick={() => setAsk(true)}>
         {label}
       </button>
     );
 
   return (
-    <div className="unlock-confirm" role="group" aria-label={`Conferma il pacchetto ${name}`}>
+    <div className="unlock-confirm" role="group" aria-label={`Conferma il piano ${name}`}>
       <p className="small">
         {upgrade ? (
           <>
-            Passi al pacchetto <strong>{name}</strong> pagando la differenza: <strong>{euro(price)}</strong>.
+            Passi al piano <strong>{name}</strong> pagando solo la differenza: <strong>{euro(price)}</strong>.
           </>
         ) : (
           <>
-            Attivi il pacchetto <strong>{name}</strong> a <strong>{euro(price)}</strong>, prezzo fisso.
+            Attivi il piano <strong>{name}</strong> a <strong>{euro(price)}</strong>, prezzo fisso, una volta sola.
           </>
         )}{" "}
         Il pagamento online non è ancora attivo: le fasi si sbloccano subito e ti contattiamo noi per il pagamento.
       </p>
       <div className="unlock-actions">
         <button type="button" className="btn btn-blue" onClick={confirm} disabled={busy}>
-          {busy ? "Attivo…" : "Conferma"}
+          {busy ? "Attivo…" : "Conferma e sblocca"}
         </button>
         <button type="button" className="btn btn-soft" onClick={() => setAsk(false)} disabled={busy}>
           Annulla
