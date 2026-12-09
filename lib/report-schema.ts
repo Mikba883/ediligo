@@ -83,7 +83,7 @@ export function parseReportInput(raw: unknown): ReportInput | null {
   }
   return {
     address: r.address.trim().slice(0, 200),
-    zoneId: r.zoneId.slice(0, 10),
+    zoneId: r.zoneId.slice(0, 16),
     sqm,
     sqmKind: pick(r.sqmKind, SQM_KINDS, "commerciali"),
     condition: pick(r.condition, CONDITIONS, "buono"),

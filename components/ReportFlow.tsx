@@ -15,7 +15,7 @@ import type {
   Works,
 } from "@/lib/report-schema";
 import { agencyRate, euro, packages, vatRate } from "@/lib/site";
-import { type ValuationInput, estimate, zoneTrend } from "@/lib/valuation";
+import { type ValuationInput, cityOfZone, estimate, zoneTrend } from "@/lib/valuation";
 
 export type House = ValuationInput & {
   address: string;
@@ -725,9 +725,9 @@ export function ReportView({
           Il report di casa tua.
         </h1>
         <p className="report-where">
-          {/milano/i.test(house.address)
+          {house.address.toLowerCase().includes(cityOfZone(house.zoneId).toLowerCase())
             ? house.address
-            : `${house.address}, Milano`}
+            : `${house.address}, ${cityOfZone(house.zoneId)}`}
           . {area} m² commerciali. Preparato il{" "}
           {date.toLocaleDateString("it-IT", {
             day: "numeric",
@@ -1249,7 +1249,7 @@ export function ReportView({
           tone="peach"
           id="interventi"
           title="Cosa conviene fare prima di vendere"
-          lead="Costi indicativi a Milano e quanto può salire il prezzo. Non tutto conviene."
+          lead={`Costi indicativi a ${cityOfZone(house.zoneId)} e quanto può salire il prezzo. Non tutto conviene.`}
         >
           <ul className="works">
             {report.interventi.map((w) => (

@@ -25,6 +25,8 @@ Poi apri http://localhost:3000.
 
 ## Dati di zona
 
+**Altre città.** `data/zone-italia.json` contiene le quotazioni OMI 2026/1 dei comuni capoluogo di provincia (115 città oltre Milano, abitazioni civili o, se mancano, di tipo economico), più una zona "Tutta la città" con la mediana delle zone urbane. Si genera con `node scripts/build-omi-italia.mjs data/omi-raw/OMI_capoluoghi_2026-1.csv`. Fuori Milano non ci sono ancora i confini delle zone né lo storico: chi valuta sceglie la zona dall'elenco (o "Tutta la città") e l'andamento dei prezzi non viene mostrato. Per i comuni non capoluogo servirebbe l'export OMI nazionale completo.
+
 `data/zone-milano.json` contiene le **quotazioni OMI dell'Agenzia delle Entrate per il Comune di Milano, semestre 2026/1** (42 zone, abitazioni civili, stato normale e ottimo) con lo storico dal 2004 per calcolare l'andamento dei prezzi. Si genera dall'export in `data/omi-raw/`:
 
 ```bash

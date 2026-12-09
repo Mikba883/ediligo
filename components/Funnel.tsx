@@ -24,7 +24,19 @@ import {
   zoneSource,
   zoneTrend,
   zones,
+  zonesOfCity,
+  cities,
+  DEFAULT_CITY,
 } from "@/lib/valuation";
+
+// Se un indirizzo (dall'annuncio o dai documenti) nomina un capoluogo, quella è la città.
+function cityIn(text: string): string | null {
+  const t = ` ${text.toLowerCase()} `;
+  const hit = cities
+    .filter((c) => new RegExp(`[\\s,(]${c.name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[\\s,)]`).test(t))
+    .sort((a, b) => b.name.length - a.name.length)[0];
+  return hit?.name ?? null;
+}
 
 type Mode = "link" | "documenti" | "dati";
 type StepId =
@@ -189,6 +201,8 @@ export function Funnel({
   const [linkError, setLinkError] = useState("");
   const [zoneId, setZoneId] = useState("");
   const [address, setAddress] = useState(initialAddress?.trim() ?? "");
+  const [city, setCity] = useState(() => (initialAddress && cityIn(initialAddress)) || DEFAULT_CITY);
+  const isMilano = city === DEFAULT_CITY;
   const [addressError, setAddressError] = useState("");
   const [geo, setGeo] = useState<Geo>({ status: "idle" });
   const [phase, setPhase] = useState(0);
@@ -269,16 +283,17 @@ export function Funnel({
   // Analisi dell'indirizzo: ricerca reale, poi le tre conferme compaiono una alla volta.
   const queried = useRef<string | null>(null);
   useEffect(() => {
-    if (step !== "analysis" || queried.current === address) return;
-    queried.current = address;
+    const q = `${city}|${address}`;
+    if (step !== "analysis" || queried.current === q) return;
+    queried.current = q;
     const timers: number[] = [];
     setGeo({ status: "loading" });
     setPhase(0);
     setChangeZone(false);
-    fetch(`/api/geocode?q=${encodeURIComponent(address)}`)
+    fetch(`/api/geocode?q=${encodeURIComponent(address)}&city=${encodeURIComponent(city)}`)
       .then(async (r) => {
         const json = await r.json().catch(() => ({}));
-        if (queried.current !== address) return;
+        if (queried.current !== q) return;
         if (!r.ok) {
           setGeo({ status: "error", error: json.error ?? "Non riusciamo a trovare l'indirizzo." });
           return;
@@ -287,16 +302,23 @@ export function Funnel({
         setGeo({ status: "ok", hit });
         // Zona ufficiale dai confini OMI; se l'indirizzo cade in una zona senza quotazioni residenziali
         // (es. R2, agricola) usiamo la zona residenziale più vicina.
-        const official = hit.omiZone && zones.some((z) => z.id === hit.omiZone) ? hit.omiZone : null;
-        setZoneId(official ?? zoneForPoint(hit.lat, hit.lng)?.id ?? "");
-        setZoneOfficial(Boolean(official));
+        // Fuori Milano non abbiamo ancora i confini delle zone: si parte da "tutta la città" e si chiede la zona.
+        if (city !== DEFAULT_CITY) {
+          setZoneId(zonesOfCity(city)[0]?.id ?? "");
+          setZoneOfficial(false);
+          setChangeZone(true);
+        } else {
+          const official = hit.omiZone && zones.some((z) => z.id === hit.omiZone) ? hit.omiZone : null;
+          setZoneId(official ?? zoneForPoint(hit.lat, hit.lng)?.id ?? "");
+          setZoneOfficial(Boolean(official));
+        }
         [1, 2, 3].forEach((n) => timers.push(window.setTimeout(() => setPhase(n), n * 550)));
       })
       .catch(() => {
-        if (queried.current === address) setGeo({ status: "error", error: "Sei offline. Controlla la connessione e riprova." });
+        if (queried.current === q) setGeo({ status: "error", error: "Sei offline. Controlla la connessione e riprova." });
       });
     return () => timers.forEach((t) => window.clearTimeout(t));
-  }, [step, address]);
+  }, [step, address, city]);
 
   const result = useMemo(
     () => estimate({ zoneId, sqm: Number(sqm), condition, floor, lift, extras, energy, sqmKind, outdoorSize, boxIncluded }),
@@ -546,6 +568,8 @@ export function Funnel({
     const f: Partial<Record<Field, true>> = {};
     if (d.indirizzo) {
       setAddress(d.indirizzo);
+      const c = cityIn(d.indirizzo);
+      if (c) setCity(c);
       f.address = true;
     }
     if (d.metri_quadri && d.metri_quadri >= 15 && d.metri_quadri <= 1000) {
@@ -1010,9 +1034,20 @@ export function Funnel({
               <h1 ref={titleRef} tabIndex={-1}>
                 Dov&apos;è la casa?
               </h1>
-              <p className="sub">Via e numero civico. Lo usiamo per trovare la zona e i prezzi delle case vicine.</p>
+              <p className="sub">Città, via e numero civico. Li usiamo per trovare la zona e i prezzi delle case vicine.</p>
               <div className="q-body field">
-                <label htmlFor="address">Indirizzo a Milano</label>
+                <label htmlFor="city">Città</label>
+                <select id="city" className="select" value={city} onChange={(e) => setCity(e.target.value)}>
+                  {cities.map((c) => (
+                    <option key={c.name} value={c.name}>
+                      {c.name} ({c.prov})
+                    </option>
+                  ))}
+                </select>
+                <p className="small muted">Per ora copriamo i comuni capoluogo di provincia.</p>
+              </div>
+              <div className="q-body field">
+                <label htmlFor="address">Indirizzo</label>
                 <div className="address-box">
                   <span className="address-pin" aria-hidden="true">
                     <Icon name="pin" size={22} />
@@ -1061,7 +1096,7 @@ export function Funnel({
                   <AnalysisRow
                     done={phase >= 2}
                     label="Zona"
-                    value={phase >= 2 && zone ? `${zone.id}, ${zone.name}` : "Individuo la zona"}
+                    value={phase >= 2 && zone ? (isMilano ? `${zone.id}, ${zone.name}` : zone.name) : "Individuo la zona"}
                   />
                   <AnalysisRow
                     done={phase >= 3}
@@ -1080,7 +1115,12 @@ export function Funnel({
 
               {(changeZone || geo.status === "error") && (
                 <div className="q-body field" style={{ marginTop: "1.5rem" }}>
-                  <label htmlFor="zone-pick">Zona OMI</label>
+                  <label htmlFor="zone-pick">{isMilano ? "Zona OMI" : `In che zona di ${city} è la casa?`}</label>
+                  {!isMilano && (
+                    <p className="small muted">
+                      Scegli il quartiere dall&apos;elenco delle zone OMI. Se non lo sai, lascia &quot;Tutta la città&quot;: la stima sarà più larga.
+                    </p>
+                  )}
                   <select
                     id="zone-pick"
                     className="select"
@@ -1088,9 +1128,9 @@ export function Funnel({
                     onChange={(e) => setZoneId(e.target.value)}
                   >
                     <option value="">Scegli la zona</option>
-                    {zones.map((z) => (
+                    {zonesOfCity(city).map((z) => (
                       <option key={z.id} value={z.id}>
-                        {z.id}, {z.name}
+                        {isMilano ? `${z.id}, ${z.name}` : z.id.endsWith("-tutta") ? z.name : `${z.name} (${z.areas.replace("Zona OMI ", "")})`}
                       </option>
                     ))}
                   </select>
@@ -1127,7 +1167,9 @@ export function Funnel({
                 <p className="small muted" style={{ marginTop: "1.5rem" }}>
                   {zoneOfficial
                     ? "Zona OMI ufficiale, dai confini dell'Agenzia delle Entrate (Comune di Milano, CC BY 4.0)."
-                    : "Zona stimata dalla posizione: controlla che sia giusta."}{" "}
+                    : isMilano
+                      ? "Zona stimata dalla posizione: controlla che sia giusta."
+                      : `Zona OMI di ${city} scelta da te. Quotazioni dell'Agenzia delle Entrate.`}{" "}
                   Indirizzi © OpenStreetMap.
                 </p>
               )}
@@ -1605,7 +1647,7 @@ export function Funnel({
               {!zoneSource.isSample && (
                 <p className="small muted" style={{ marginTop: "0.75rem" }}>
                   Fonte: quotazioni OMI dell&apos;Agenzia delle Entrate, {zoneSource.label.replace("Dati OMI ", "semestre ")}, abitazioni
-                  civili. Confini delle zone: Comune di Milano, CC BY 4.0. È una stima, non una perizia.
+                  civili.{isMilano ? " Confini delle zone: Comune di Milano, CC BY 4.0." : ""} È una stima, non una perizia.
                 </p>
               )}
               {zoneSource.isSample && (
