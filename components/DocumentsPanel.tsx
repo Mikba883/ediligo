@@ -1,11 +1,14 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
-import type { DocKind, DocKindId, DocStatus, HouseDoc } from "@/lib/documents";
+import type { DocFacts, DocKind, DocKindId, DocStatus, HouseDoc } from "@/lib/documents";
+import { semaforo } from "@/lib/semaforo";
 
-// Documenti della casa: per ognuno carichi un PDF o una foto, l'AI lo controlla e ti dice se è in regola.
-// Il file va dritto su Supabase Storage con un link firmato; poi chiediamo al server di verificarlo.
+// Documenti della casa: per ognuno carichi un PDF o una foto, l'AI lo legge ed estrae i dati,
+// il semaforo li incrocia. Il file va dritto su Supabase Storage con un link firmato; poi chiediamo al server di leggerlo.
+
+const lightLabel = { verde: "🟢", giallo: "🟡", rosso: "🔴", incompleto: "⚪" } as const;
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const ACCEPT = "application/pdf,image/jpeg,image/png,image/webp";
@@ -13,11 +16,11 @@ const ACCEPT = "application/pdf,image/jpeg,image/png,image/webp";
 const pill: Record<DocStatus | "vuoto", { text: string; tone: string }> = {
   vuoto: { text: "Da caricare", tone: "todo" },
   caricamento: { text: "Caricamento…", tone: "now" },
-  verifica: { text: "In verifica…", tone: "now" },
+  verifica: { text: "In lettura…", tone: "now" },
   ok: { text: "In regola", tone: "ok" },
   attenzione: { text: "Da sistemare", tone: "warn" },
   illeggibile: { text: "Non leggibile", tone: "bad" },
-  errore: { text: "Verifica non riuscita", tone: "bad" },
+  errore: { text: "Lettura non riuscita", tone: "bad" },
   caricato: { text: "Caricato", tone: "now" },
 };
 
@@ -88,6 +91,8 @@ export function DocumentsPanel({
     else setError(kind, "Non riusciamo a cancellare il file. Riprova tra poco.");
   }
 
+  const light = useMemo(() => semaforo(Object.values(docs).filter((d): d is HouseDoc => "id" in d)), [docs]);
+  const nameOf = (id: DocKindId) => kinds.find((k) => k.id === id)?.name ?? id;
   const okCount = kinds.filter((k) => docs[k.id]?.status === "ok").length;
   const fixCount = kinds.filter((k) => ["attenzione", "illeggibile", "errore"].includes(docs[k.id]?.status ?? "")).length;
   const loaded = kinds.filter((k) => docs[k.id]).length;
@@ -111,6 +116,37 @@ export function DocumentsPanel({
           </div>
         )}
       </div>
+
+      {unlocked && (
+        <div className={`semaforo is-${light.light}`} aria-live="polite">
+          <div className="semaforo-head">
+            <span className="semaforo-dot" aria-hidden="true">
+              {lightLabel[light.light]}
+            </span>
+            <strong>{light.title}</strong>
+          </div>
+          {light.items.length > 0 && (
+            <ul className="semaforo-items">
+              {light.items.map((x) => (
+                <li key={x.text} className={`is-${x.light}`}>
+                  <span aria-hidden="true">{lightLabel[x.light]}</span>
+                  <span>
+                    {x.text}
+                    {x.who && <small> · {x.who}</small>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {light.missing.length > 0 && light.missing.length < kinds.length && (
+            <p className="small">Per il semaforo completo mancano: {light.missing.map(nameOf).join(", ")}.</p>
+          )}
+          <p className="small muted">
+            L&apos;AI legge i documenti e incrocia i dati. Non firma e non certifica: la conferma resta a notaio, geometra e
+            certificatore.
+          </p>
+        </div>
+      )}
 
       <ul className="doc-rows">
         {kinds.map((k) => {
@@ -158,6 +194,19 @@ export function DocumentsPanel({
                       ))}
                     </ul>
                   )}
+                  {k.id === "pratiche" && (check.fatti as DocFacts["pratiche"] | undefined)?.elenco.length ? (
+                    <ol className="doc-pratiche">
+                      {[...(check.fatti as DocFacts["pratiche"]).elenco]
+                        .sort((a, b) => (a.data ?? "9999").localeCompare(b.data ?? "9999"))
+                        .map((x, n) => (
+                          <li key={n}>
+                            <strong>{x.tipo}</strong>
+                            {x.numero && ` n. ${x.numero}`}
+                            {x.data && ` · ${new Date(`${x.data}T12:00:00`).toLocaleDateString("it-IT")}`}
+                          </li>
+                        ))}
+                    </ol>
+                  ) : null}
                   {check.dati.length > 0 && (
                     <details>
                       <summary>Dati letti dal documento</summary>
@@ -174,7 +223,7 @@ export function DocumentsPanel({
                 </div>
               )}
               {saved?.status === "caricato" && (
-                <p className="doc-note small">Salvato. La verifica con l&apos;AI non è ancora attiva: lo controlliamo noi.</p>
+                <p className="doc-note small">Salvato. La lettura con l&apos;AI non è ancora attiva: lo controlliamo noi.</p>
               )}
 
               {!row && <p className="doc-where small">Dove lo trovi: {k.where}</p>}
@@ -222,7 +271,7 @@ export function DocumentsPanel({
       <p className="small muted">
         {unlocked
           ? `PDF o foto, fino a 10 MB. I file restano privati: li vedi solo tu e puoi cancellarli quando vuoi.${loaded ? "" : " Puoi caricarli anche in giorni diversi."}`
-          : "Con il piano Essenziale carichi qui i documenti: l'AI li controlla e ti dice cosa manca. Restano salvati e puoi aggiungerli anche in giorni diversi."}
+          : "Con il piano Essenziale carichi qui i documenti: l'AI li legge, incrocia i dati e ti dà il semaforo. Restano salvati e puoi aggiungerli anche in giorni diversi."}
       </p>
     </section>
   );

@@ -40,7 +40,7 @@ export const PHASES: Phase[] = [
     title: "Documenti in regola",
     short: "Documenti",
     icon: "doc",
-    text: "Visura, planimetria, conformità e APE: ti diciamo cosa manca prima che lo scopra chi compra. Se serve, il geometra va in Comune e il certificatore fa l'APE.",
+    text: "L'AI legge rogito, visura, planimetria, ipoteche, APE e pratiche del Comune, incrocia i dati e ti dà il semaforo. Se serve, il geometra va in Comune e il certificatore fa l'APE.",
     who: "Geometra",
     you: "Carichi i documenti",
     when: "1–2 settimane",
@@ -101,10 +101,10 @@ export const PHASE_GETS: Record<PhaseId, string[]> = {
     "Strategia di prezzo e tempi di vendita",
   ],
   documenti: [
-    "Carichi visura, planimetria, atto e APE: l'AI li legge e ti dice cosa manca",
-    "Controllo dei casi particolari: mutuo, eredità, più proprietari, inquilino",
-    "APE: ti diciamo se è ancora valido; nel piano Assistito fissiamo noi il sopralluogo del certificatore",
-    "La lista di cosa preparare per il rogito, già pronta per il notaio",
+    "L'AI legge rogito, visura, planimetria, ispezione ipotecaria, APE e pratiche del Comune",
+    "Incrocia i dati e ti dà il semaforo: tutto torna, da gestire o serve un professionista",
+    "Mutuo da chiudere, eredità, casa comprata da meno di 5 anni, APE in scadenza: te lo diciamo subito",
+    "Non firma e non certifica: la conferma resta a notaio, geometra e certificatore",
   ],
   annuncio: [
     "Annuncio scritto dall'AI per Immobiliare.it, Idealista e Casa.it",

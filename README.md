@@ -82,3 +82,23 @@ Dopo la valutazione, chi ha verificato il cellulare può caricare fino a 12 foto
 ## Pacchetti nell'area cliente
 
 Nelle fasi comprese in un pacchetto, `/casa/fase/...` mostra "Sblocca con Annuncio · 290 €" (o "Passa al Completo · 700 €" per chi ha già l'Annuncio). Dopo la conferma il pacchetto si attiva subito sulla casa, a prezzo intero (`/api/casa/[id]/pacchetto`), e le fasi comprese si sbloccano. Il pagamento online (Stripe) non c'è ancora: il pacchetto resta "da saldare" (`paid_at` vuoto) e il cliente viene contattato per il pagamento. Colonne nella migrazione `0007_packages.sql`, da applicare su Supabase.
+
+## Documenti: cosa fa l'AI
+
+L'AI di Ediligo legge i documenti, li incrocia, prepara le richieste e organizza. Non firma e non certifica nulla: quello resta ai professionisti.
+
+1. **Legge ed estrae i dati** (`lib/ai-documents.ts`, tipi in `lib/documents.ts`). Per ogni documento estrae dati fissi (`DocFacts`):
+   - rogito o successione: tipo di atto, data, proprietari e quote, se il venditore è tra loro, titoli edilizi citati, accettazione dell'eredità;
+   - visura: categoria, classe, vani, superficie, rendita, intestatari;
+   - planimetria: locali, bagni, disposizione, se torna con i dati del venditore;
+   - ispezione ipotecaria: ipoteche attive, pignoramenti, altre formalità;
+   - APE: classe, codice, rilascio, scadenza;
+   - pratiche del Comune: elenco in ordine di data e confronto del progetto approvato con la planimetria (l'AI riceve anche la planimetria, se è già caricata).
+   Nomi e codici fiscali non vengono estratti.
+2. **Incrocia e dà il semaforo** (`lib/semaforo.ts`, regole fisse, non un giudizio dell'AI):
+   - 🟢 tutto torna: venditore tra gli intestatari, nessuna ipoteca, APE valido, progetto e planimetria uguali;
+   - 🟡 da gestire: ipoteca (mutuo da chiudere), eredità o donazione, casa comprata da meno di 5 anni, APE scaduto o in scadenza entro 6 mesi, intestatari diversi tra Catasto e atto;
+   - 🔴 serve un professionista: intestatario diverso dal venditore, planimetria diversa dalla casa, lavori senza pratica, pignoramento.
+3. **Prepara richieste e documenti**: da fare (delega e accesso agli atti, rettifica catastale, proposta e preliminare, imposte e registrazione, schede per geometra e certificatore).
+
+I documenti letti prima di questa versione non hanno `fatti`: vanno ricaricati per entrare nel semaforo. I vecchi tipi "conformità" e "condominio" non compaiono più nel pannello.

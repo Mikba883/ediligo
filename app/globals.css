@@ -6761,3 +6761,65 @@ textarea.input {
     margin-left: 0;
   }
 }
+
+/* Semaforo dei documenti */
+.semaforo {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1rem 0 0.4rem;
+  padding: 1rem 1.1rem;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.semaforo.is-verde {
+  background: #f0fbf5;
+  border-color: #c9eed9;
+}
+.semaforo.is-giallo {
+  background: #fffaeb;
+  border-color: #f7e3a6;
+}
+.semaforo.is-rosso {
+  background: #fff3f5;
+  border-color: #f6c9d1;
+}
+.semaforo p {
+  margin: 0;
+}
+.semaforo-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.semaforo-head strong {
+  font-family: var(--display);
+  font-size: 1.15rem;
+}
+.semaforo-dot {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.semaforo-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.94rem;
+}
+.semaforo-items li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+.semaforo-items small {
+  color: var(--ink-3);
+  font-weight: 600;
+}
+.doc-pratiche {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.2rem;
+}
