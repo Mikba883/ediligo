@@ -45,7 +45,7 @@ Copia `.env.example` in `.env.local`:
 - `NEXT_PUBLIC_WHATSAPP_NUMBER`: mostra il pulsante WhatsApp nel modulo.
 - `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`: salvano i contatti nella tabella creata da `supabase/migrations/0001_leads.sql`. Senza queste variabili il modulo risponde che non è ancora collegato e non salva nulla.
 
-Prezzi dei pacchetti e acconto: `lib/site.ts`.
+Prezzi dei pacchetti: `lib/site.ts`.
 
 ## Indirizzi e verifica del cellulare
 
