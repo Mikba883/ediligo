@@ -59,3 +59,16 @@ Nomi descrittivi e non tecnici: dicono *quanto aiuto ricevi*, non che cosa compr
 ## Il report completo (v2)
 
 Preso dai report di valutazione professionali e dai servizi di valutazione online: oltre a valore, confronti, mercato e strategia ora ci sono la **pagella** della casa (8 voci da 1 a 10 rispetto alla zona), **tre scenari** di prezzo e tempi (veloce, mercato, ambizioso), il **quartiere** (trasporti, servizi, chi compra, cosa sta cambiando), l'**andamento OMI** della zona negli ultimi 10 anni, **quanto ti resta in tasca** con un'agenzia e con Ediligo, **cosa conviene fare** prima di vendere (costi e aumento di valore, anche quello che non conviene), la **bozza dell'annuncio** e i **documenti da preparare** per quella casa. Un indice in alto porta a ogni sezione. I report salvati prima di questa versione si vedono come prima, senza le sezioni nuove.
+
+## Panoramica v3: come Uber e Satispay
+
+| App | Schema | In Ediligo |
+| --- | --- | --- |
+| **Satispay** | In alto il saldo, grande, su una card scura; sotto 4 azioni rotonde (invia, ricevi, negozi, ricarica) | Card scura con il **valore della casa**, la casa attiva, il piano e 4 azioni: Report, Documenti, Nuova casa, Piani |
+| **Uber** | Durante una corsa, una sola card "viaggio in corso" con lo stato, la barra dei passaggi e un pulsante | Card **"Prossimo passo"** con la barra delle 7 fasi (fatte, adesso, bloccate) e un solo pulsante |
+| **Uber** | Pagina "Servizi": tessere tutte uguali, una per servizio, sempre visibili | **"I tuoi servizi"**: una tessera per fase con chi lo fa e lo stato: Fatto, Adesso, Incluso, oppure 🔒 con il nome del piano che lo sblocca |
+| **Uber One** | Abbonamento proposto con il risparmio in grande e un pulsante | Card del piano successivo: «Risparmi circa X € rispetto all'agenzia» e «Passa al piano …» |
+| **Satispay** | Lista dei movimenti in ordine di tempo | **Attività**: account creato, valutazione salvata, report pronto, piano attivato |
+| **Satispay / Uber** | Barra in basso con 4 voci fisse | Home, Percorso, Piani, Profilo |
+
+Ordine della pagina: saldo → prossimo passo → servizi → piano → attività e case. Una sola azione principale (il pulsante blu della card "Prossimo passo"); tutto il resto è secondario.
