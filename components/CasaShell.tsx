@@ -143,14 +143,14 @@ export function CasaShell({ d, section, children }: { d: CasaData; section: Casa
         </Link>
         <Link
           href={link(`/casa/fase/${current}`)}
-          aria-current={section !== "home" && section !== "profilo" && section !== "documenti" ? "page" : undefined}
+          aria-current={section !== "home" && section !== "profilo" && section !== "piani" ? "page" : undefined}
         >
           <Icon name="arrow" size={22} />
           Percorso
         </Link>
-        <Link href={link("/casa/fase/documenti")} aria-current={section === "documenti" ? "page" : undefined}>
-          <Icon name="doc" size={22} />
-          Documenti
+        <Link href={link("/casa/piani")} aria-current={section === "piani" ? "page" : undefined}>
+          <Icon name="euro" size={22} />
+          Piani
         </Link>
         <Link href="/casa/profilo" aria-current={section === "profilo" ? "page" : undefined}>
           <Icon name="user" size={22} />
