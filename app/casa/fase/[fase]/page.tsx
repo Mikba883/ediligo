@@ -9,40 +9,14 @@ import { day, loadCasa, valueText, withHouse } from "@/lib/casa-data";
 import { PHASES, PHASE_GETS, covers, isPhase, stateLabel } from "@/lib/phases";
 import { euro, packages, upgradeEuro } from "@/lib/site";
 import { UnlockButton } from "@/components/UnlockButton";
+import { DocumentsPanel } from "@/components/DocumentsPanel";
+import { DOC_KINDS, listDocs } from "@/lib/documents";
 
 export const metadata: Metadata = {
   title: "Il percorso — Ediligo",
   robots: { index: false },
 };
 export const dynamic = "force-dynamic";
-
-// I documenti che servono per vendere. Per ora mostriamo la lista; il caricamento arriva con il piano.
-const DOCS = [
-  {
-    name: "Visura catastale",
-    why: "Dice chi è il proprietario e com'è accatastata la casa.",
-  },
-  {
-    name: "Planimetria catastale",
-    why: "Deve corrispondere a com'è la casa oggi.",
-  },
-  {
-    name: "Atto di provenienza",
-    why: "Il rogito o la successione con cui hai avuto la casa.",
-  },
-  {
-    name: "Conformità urbanistica",
-    why: "I lavori fatti devono essere stati dichiarati in Comune.",
-  },
-  {
-    name: "APE",
-    why: "Attestato energetico: serve già per pubblicare l'annuncio.",
-  },
-  {
-    name: "Spese e regolamento di condominio",
-    why: "Chi compra chiede quanto si spende e se ci sono lavori in arrivo.",
-  },
-];
 
 export default async function FasePage({
   params,
@@ -69,6 +43,10 @@ export default async function FasePage({
   const prev = PHASES[i - 1];
   const next = PHASES[i + 1];
   const link = (href: string) => withHouse(href, d);
+  const docs =
+    fase === "documenti" && p && covers(p.package, ph)
+      ? await listDocs(d.account.id, p.id)
+      : [];
   const reports = p
     ? d.reports.filter(
         (r) => r.property_id === p.id && r.status === "done" && r.report,
@@ -163,26 +141,12 @@ export default async function FasePage({
         ))}
 
       {fase === "documenti" && (
-        <section className="phase-box" aria-labelledby="docs-title">
-          <h2 id="docs-title">Cosa ti serve</h2>
-          <ul className="need-docs">
-            {DOCS.map((doc) => (
-              <li key={doc.name}>
-                <Icon name="doc" size={20} />
-                <span>
-                  <strong>{doc.name}</strong>
-                  <small>{doc.why}</small>
-                </span>
-                <span className="state-pill todo">Da verificare</span>
-              </li>
-            ))}
-          </ul>
-          <p className="small muted">
-            Con il piano Essenziale carichi qui i documenti: l&apos;AI li
-            controlla e ti dice cosa manca. Restano salvati e puoi aggiungerli
-            anche in giorni diversi.
-          </p>
-        </section>
+        <DocumentsPanel
+          propertyId={p?.id ?? null}
+          kinds={DOC_KINDS}
+          initial={docs}
+          unlocked={Boolean(p && covers(p.package, ph))}
+        />
       )}
 
       {fase !== "valutazione" && p && covers(p.package, ph) && (
