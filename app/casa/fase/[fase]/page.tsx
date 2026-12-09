@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { CasaGate } from "@/components/CasaGate";
 import { CasaShell } from "@/components/CasaShell";
 import { PhaseChips } from "@/components/PhaseChips";
@@ -10,17 +10,38 @@ import { PHASES, PHASE_GETS, covers, isPhase, stateLabel } from "@/lib/phases";
 import { euro, packages, upgradeEuro } from "@/lib/site";
 import { UnlockButton } from "@/components/UnlockButton";
 
-export const metadata: Metadata = { title: "Il percorso — Ediligo", robots: { index: false } };
+export const metadata: Metadata = {
+  title: "Il percorso — Ediligo",
+  robots: { index: false },
+};
 export const dynamic = "force-dynamic";
 
 // I documenti che servono per vendere. Per ora mostriamo la lista; il caricamento arriva con il piano.
 const DOCS = [
-  { name: "Visura catastale", why: "Dice chi è il proprietario e com'è accatastata la casa." },
-  { name: "Planimetria catastale", why: "Deve corrispondere a com'è la casa oggi." },
-  { name: "Atto di provenienza", why: "Il rogito o la successione con cui hai avuto la casa." },
-  { name: "Conformità urbanistica", why: "I lavori fatti devono essere stati dichiarati in Comune." },
-  { name: "APE", why: "Attestato energetico: serve già per pubblicare l'annuncio." },
-  { name: "Spese e regolamento di condominio", why: "Chi compra chiede quanto si spende e se ci sono lavori in arrivo." },
+  {
+    name: "Visura catastale",
+    why: "Dice chi è il proprietario e com'è accatastata la casa.",
+  },
+  {
+    name: "Planimetria catastale",
+    why: "Deve corrispondere a com'è la casa oggi.",
+  },
+  {
+    name: "Atto di provenienza",
+    why: "Il rogito o la successione con cui hai avuto la casa.",
+  },
+  {
+    name: "Conformità urbanistica",
+    why: "I lavori fatti devono essere stati dichiarati in Comune.",
+  },
+  {
+    name: "APE",
+    why: "Attestato energetico: serve già per pubblicare l'annuncio.",
+  },
+  {
+    name: "Spese e regolamento di condominio",
+    why: "Chi compra chiede quanto si spende e se ci sono lavori in arrivo.",
+  },
 ];
 
 export default async function FasePage({
@@ -31,6 +52,7 @@ export default async function FasePage({
   searchParams: Promise<{ c?: string }>;
 }) {
   const { fase } = await params;
+  if (fase === "ape") redirect("/casa/fase/documenti");
   if (!isPhase(fase)) notFound();
   const d = await loadCasa((await searchParams).c);
   if (d === "off" || !d) return <CasaGate off={d === "off"} />;
@@ -40,20 +62,31 @@ export default async function FasePage({
   const st = d.prog?.states[fase] ?? "todo";
   const p = d.active;
   const pack = packages.find((x) => x.id === ph.pack)!;
-  const owned = p?.package ? packages.find((x) => x.id === p.package) : undefined;
+  const owned = p?.package
+    ? packages.find((x) => x.id === p.package)
+    : undefined;
   const upgrade = p?.package === "base" && ph.pack === "completo";
   const prev = PHASES[i - 1];
   const next = PHASES[i + 1];
   const link = (href: string) => withHouse(href, d);
-  const reports = p ? d.reports.filter((r) => r.property_id === p.id && r.status === "done" && r.report) : [];
+  const reports = p
+    ? d.reports.filter(
+        (r) => r.property_id === p.id && r.status === "done" && r.report,
+      )
+    : [];
 
   return (
     <CasaShell d={d} section={fase}>
-      <PhaseChips states={d.prog?.states ?? null} section={fase} query={link("")} />
+      <PhaseChips
+        states={d.prog?.states ?? null}
+        section={fase}
+        query={link("")}
+      />
 
       <header className="phase-head">
         <span className="phase-eyebrow">
-          Fase {i + 1} di 7 <span className={`state-pill ${st}`}>{stateLabel[st]}</span>
+          Fase {i + 1} di {PHASES.length}{" "}
+          <span className={`state-pill ${st}`}>{stateLabel[st]}</span>
           {ph.soon && <span className="state-pill soon">In arrivo</span>}
         </span>
         <h1>{ph.title}</h1>
@@ -79,13 +112,18 @@ export default async function FasePage({
         (p ? (
           <section className="phase-box">
             <div className="phase-value">
-              <span className="muted small">Valore stimato · salvato il {day(p.created_at)}</span>
+              <span className="muted small">
+                Valore stimato · salvato il {day(p.created_at)}
+              </span>
               <strong>{valueText(p)}</strong>
             </div>
             <div className="phase-actions">
               {reports[0] ? (
                 <>
-                  <Link href={`/casa/report/${reports[0].id}`} className="btn btn-blue">
+                  <Link
+                    href={`/casa/report/${reports[0].id}`}
+                    className="btn btn-blue"
+                  >
                     Apri il report
                   </Link>
                   <Link href={`/report?casa=${p.id}`} className="btn btn-soft">
@@ -107,7 +145,9 @@ export default async function FasePage({
                 {reports.slice(1).map((r, n) => (
                   <span key={r.id}>
                     {n > 0 && ", "}
-                    <Link href={`/casa/report/${r.id}`}>{day(r.created_at)}</Link>
+                    <Link href={`/casa/report/${r.id}`}>
+                      {day(r.created_at)}
+                    </Link>
                   </span>
                 ))}
               </p>
@@ -138,8 +178,9 @@ export default async function FasePage({
             ))}
           </ul>
           <p className="small muted">
-            Con il piano Essenziale carichi qui i documenti: l&apos;AI li controlla e ti dice cosa manca. Restano salvati e
-            puoi aggiungerli anche in giorni diversi.
+            Con il piano Essenziale carichi qui i documenti: l&apos;AI li
+            controlla e ti dice cosa manca. Restano salvati e puoi aggiungerli
+            anche in giorni diversi.
           </p>
         </section>
       )}
@@ -149,7 +190,8 @@ export default async function FasePage({
           <Icon name="check" size={22} />
           <div>
             <strong>
-              Piano {owned!.name} attivo{p.package_at ? ` dal ${day(p.package_at)}` : ""}
+              Piano {owned!.name} attivo
+              {p.package_at ? ` dal ${day(p.package_at)}` : ""}
             </strong>
             <p className="small">
               {p.paid_at
@@ -167,7 +209,9 @@ export default async function FasePage({
               <Icon name="lock" size={18} /> Fase da sbloccare
             </span>
             <h2 id="paywall-title">
-              {upgrade ? `Passa al piano ${pack.name}` : `Sblocca questa fase con il piano ${pack.name}`}
+              {upgrade
+                ? `Passa al piano ${pack.name}`
+                : `Sblocca questa fase con il piano ${pack.name}`}
             </h2>
             <ul className="paywall-list">
               {PHASE_GETS[fase].map((g) => (
@@ -178,7 +222,9 @@ export default async function FasePage({
             </ul>
             <p className="paywall-price">
               <strong>{euro(upgrade ? upgradeEuro : pack.price)}</strong>{" "}
-              {upgrade ? "di differenza, una volta sola" : "una volta sola · nessuna provvigione"}
+              {upgrade
+                ? "di differenza, una volta sola"
+                : "una volta sola · nessuna provvigione"}
             </p>
             <div className="unlock-cta">
               {p ? (
@@ -200,7 +246,8 @@ export default async function FasePage({
               </Link>
             </div>
             <p className="small muted">
-              Con un agente pagheresti in media il 3% + IVA del prezzo di vendita.
+              Con un agente pagheresti in media il 3% + IVA del prezzo di
+              vendita.
             </p>
           </div>
         </section>

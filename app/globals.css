@@ -6309,3 +6309,115 @@ textarea.input {
     print-color-adjust: exact;
   }
 }
+
+/* Panoramica v4: un solo pulsante nel box del valore, servizi in lista con "Sblocca" */
+.balance-cta {
+  margin-top: 1.4rem;
+  width: 100%;
+  justify-content: center;
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 1.05rem;
+  padding: 1rem 1.2rem;
+  border-radius: 16px;
+}
+.balance-cta:hover {
+  background: #fff;
+}
+.balance-link {
+  display: block;
+  margin-top: 0.7rem;
+  text-align: center;
+  color: #b8c2d3;
+  font-size: 0.9rem;
+}
+.svc-list {
+  list-style: none;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.svc {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.85rem 1rem;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+.svc-ico {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+}
+.svc-text {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.svc-text strong {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.svc-text small {
+  color: var(--ink-3);
+}
+.svc .btn {
+  white-space: nowrap;
+}
+.svc .service-soon {
+  position: static;
+}
+@media (max-width: 520px) {
+  .svc {
+    gap: 0.7rem;
+    padding: 0.75rem;
+  }
+  .svc-ico {
+    width: 40px;
+    height: 40px;
+  }
+  .svc .btn {
+    padding: 0.55rem 0.8rem;
+    font-size: 0.88rem;
+  }
+}
+/* Menu laterale: un'icona per fase al posto del numero */
+.phase-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink-2);
+}
+.phase-ico.now {
+  background: var(--blue);
+  color: #fff;
+}
+.phase-ico.ok {
+  background: var(--mint);
+  color: var(--mint-ink);
+}
+.phase-ico.locked {
+  color: var(--ink-3);
+}
+.svc-ico.tint-sky { background: var(--sky); color: var(--sky-ink); }
+.svc-ico.tint-lilac { background: var(--lilac); color: var(--lilac-ink); }
+.svc-ico.tint-butter { background: var(--butter); color: var(--butter-ink); }
+.svc-ico.tint-peach { background: var(--peach); color: var(--peach-ink); }
+.svc-ico.tint-mint { background: var(--mint); color: var(--mint-ink); }
+.svc-ico.tint-rose { background: var(--rose); color: var(--rose-ink); }
+.side-link[aria-current="page"] .phase-ico {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
