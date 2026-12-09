@@ -36,8 +36,34 @@ export async function sendCode(phone: string): Promise<{ ok: boolean; error?: st
     headers: { Authorization: twilioAuth(), "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ To: phone, Channel: "sms", Locale: "it" }),
   });
-  if (!res.ok) return { ok: false, error: "Non riusciamo a inviare l'SMS. Controlla il numero e riprova." };
+  if (!res.ok) {
+    // Twilio dice perché non ha inviato: lo traduciamo, e mostriamo il codice per capire dai log.
+    const err = (await res.json().catch(() => ({}))) as { code?: number; message?: string };
+    console.error("Twilio Verify:", res.status, err.code, err.message);
+    return { ok: false, error: `${twilioMessage(err.code)} (errore ${err.code ?? res.status})` };
+  }
   return { ok: true };
+}
+
+function twilioMessage(code?: number): string {
+  switch (code) {
+    case 60203:
+    case 60212:
+      return "Hai chiesto troppi codici per questo numero. Aspetta 10 minuti e riprova.";
+    case 60200:
+    case 21211:
+      return "Il numero non sembra valido. Controllalo e riprova.";
+    case 60205:
+      return "Questo numero non può ricevere SMS. Usa un cellulare.";
+    case 60410:
+    case 60605:
+      return "Per sicurezza non possiamo inviare SMS a questo numero ora. Riprova più tardi.";
+    case 20003:
+    case 20404:
+      return "Il servizio SMS non è configurato bene. Avvisaci e lo sistemiamo.";
+    default:
+      return "Non riusciamo a inviare l'SMS. Riprova tra qualche minuto.";
+  }
 }
 
 export async function checkCode(phone: string, code: string): Promise<boolean> {
