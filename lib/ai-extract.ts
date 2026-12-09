@@ -37,16 +37,21 @@ async function toSchema(content: Anthropic.Beta.BetaContentBlockParam[]): Promis
 const FIELDS =
   "indirizzo (via e civico), metri quadri e se sono commerciali o calpestabili, locali, bagni, piano, ascensore, stato, balconi/terrazzo/giardino con i m², cantina, box, classe energetica, anno, riscaldamento, spese condominiali, prezzo";
 
-// Annuncio: prima si apre la pagina con lo strumento web_fetch, poi si mette il testo nel formato.
+// Annuncio: prima si apre la pagina con web_fetch, poi si mette il testo nel formato.
+// Alcuni portali (Immobiliare.it) bloccano i lettori automatici con un captcha: allora si cerca
+// l'annuncio con web_search, che legge le pagine dall'indice del motore di ricerca.
 export async function extractFromListing(url: string): Promise<Extracted> {
   const messages: Anthropic.Beta.BetaMessageParam[] = [
     {
       role: "user",
-      content: `Apri questo annuncio immobiliare con web_fetch: ${url}
+      content: `Leggi questo annuncio immobiliare: ${url}
 
-Poi riporta, così come sono scritti nella pagina: ${FIELDS}, e la descrizione dell'annuncio.
+1. Aprilo con web_fetch.
+2. Se la pagina non si apre o è bloccata (captcha, accesso negato, pagina vuota), cerca lo stesso annuncio con web_search: usa il numero dell'annuncio che c'è nel link${listingId(url) ? ` (${listingId(url)})` : ""} e il nome del portale, poi la via e il prezzo se li trovi. Usa solo risultati che parlano di questo annuncio.
+
+Riporta, così come sono scritti: ${FIELDS}, e la descrizione dell'annuncio.
 Elenca anche i link diretti alle foto della casa, se ci sono (massimo 8, solo https).
-Se la pagina non si apre o non è un annuncio di una casa, scrivi solo: PAGINA NON LEGGIBILE.`,
+Se non trovi né la pagina né l'annuncio nei risultati, o non è un annuncio di una casa, scrivi solo: PAGINA NON LEGGIBILE.`,
     },
   ];
 
@@ -59,7 +64,10 @@ Se la pagina non si apre o non è un annuncio di una casa, scrivi solo: PAGINA N
       fallbacks: "default",
       output_config: { effort: "low" },
       system: SYSTEM,
-      tools: [{ type: "web_fetch_20260318", name: "web_fetch", max_uses: 2, allowed_domains: PORTALS }],
+      tools: [
+        { type: "web_fetch_20260318", name: "web_fetch", max_uses: 2, allowed_domains: PORTALS },
+        { type: "web_search_20260318", name: "web_search", max_uses: 3, allowed_domains: PORTALS },
+      ],
       messages,
     });
     if (response.stop_reason === "refusal") throw new ExtractRefusal("Lettura non riuscita.");
@@ -82,6 +90,11 @@ Se la pagina non si apre o non è un annuncio di una casa, scrivi solo: PAGINA N
       text: `Ecco il testo di un annuncio (${url}). Mettilo nel formato richiesto. tipo_metri: gli annunci riportano di solito metri commerciali.\n\n<annuncio>\n${text.slice(0, 30000)}\n</annuncio>`,
     },
   ]);
+}
+
+// Il numero dell'annuncio nel link, per cercarlo quando la pagina non si apre.
+function listingId(url: string): string | null {
+  return url.match(/(\d{6,})/)?.[1] ?? null;
 }
 
 export type DocFile = { mediaType: "application/pdf" | "image/jpeg" | "image/png" | "image/webp"; data: string };
