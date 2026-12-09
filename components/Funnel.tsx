@@ -415,6 +415,11 @@ export function Funnel({
           // Navigazione privata senza sessionStorage: il report con l'AI non sarà disponibile.
         }
       }
+      // Account creato e casa salvata: si entra nella propria area riservata.
+      if (json.account && typeof json.propertyId === "string") {
+        window.location.assign(`/casa?c=${json.propertyId}&benvenuto=1`);
+        return;
+      }
       next();
     } catch {
       setCodeError("Sei offline. Controlla la connessione e riprova.");
@@ -661,8 +666,8 @@ export function Funnel({
               </h1>
               <p className="sub">
                 {chosenPackage
-                  ? `Partiamo dalla valutazione, poi attiviamo il pacchetto ${chosenPackage.name}.`
-                  : "Tre strade, stesso risultato: il valore di casa tua in pochi minuti. Gratis e senza registrazione."}
+                  ? `Partiamo dalla valutazione, poi attiviamo il piano ${chosenPackage.name}.`
+                  : "Tre strade, stesso risultato: il valore di casa tua in pochi minuti. Gratis, con un account gratuito alla fine."}
               </p>
               <div className="q-body ways-grid">
                 {startWays.map((w) => (
@@ -1348,16 +1353,31 @@ export function Funnel({
                 La tua valutazione è pronta.
               </h1>
               <p className="sub">
-                Verifichiamo il cellulare con un codice SMS. Il numero diventa il tuo account, senza password: salviamo
-                casa e valutazione e puoi tornare quando vuoi a completare il resto.
+                Crea il tuo account gratuito con il cellulare per vederla. Niente password: ti mandiamo un codice SMS e
+                hai la tua area riservata con la valutazione salvata e il report completo.
               </p>
 
-              <div className="teaser" aria-hidden="true">
+              <div className="teaser account-teaser" aria-hidden="true">
                 <div className="label">Valore di mercato stimato</div>
                 <div className="teaser-value">000–000 mila €</div>
+                <ul className="teaser-list">
+                  <li>
+                    <Icon name="check" size={14} stroke={3} /> Prezzo d&apos;annuncio consigliato
+                  </li>
+                  <li>
+                    <Icon name="check" size={14} stroke={3} /> Report completo con l&apos;AI: case a confronto e mercato del
+                    quartiere
+                  </li>
+                  <li>
+                    <Icon name="check" size={14} stroke={3} /> Quanto ti resta in tasca, con e senza agenzia
+                  </li>
+                  <li>
+                    <Icon name="check" size={14} stroke={3} /> La tua area con le valutazioni salvate
+                  </li>
+                </ul>
                 <div className="teaser-lock">
                   <Icon name="lock" size={18} />
-                  Si sblocca dopo la verifica
+                  Crea un account gratuito per accedere al report completo
                 </div>
               </div>
 
@@ -1410,7 +1430,7 @@ export function Funnel({
                   <Icon name="back" />
                 </button>
                 <button type="submit" className="btn btn-blue btn-lg" disabled={busy}>
-                  {busy ? "Invio in corso" : "Mandami il codice"}
+                  {busy ? "Invio in corso" : "Crea account gratis"}
                 </button>
               </div>
               <p className="small muted" style={{ marginTop: "1rem" }}>
@@ -1465,7 +1485,7 @@ export function Funnel({
                   <Icon name="back" />
                 </button>
                 <button type="submit" className="btn btn-blue" disabled={busy || code.length !== 6}>
-                  {busy ? "Verifica in corso" : "Verifica e vedi il valore"}
+                  {busy ? "Creo il tuo account" : "Verifica e entra nella tua area"}
                 </button>
                 <button type="button" className="btn btn-soft" disabled={resendIn > 0 || busy} onClick={() => sendOtp(false)}>
                   {resendIn > 0 ? `Invia di nuovo tra ${resendIn}s` : "Invia di nuovo"}
@@ -1569,7 +1589,7 @@ export function Funnel({
                       <li key={n}>{n}</li>
                     ))}
                   </ul>
-                  <p className="small">Nel pacchetto Annuncio controlliamo tutti i documenti e ti diciamo cosa manca per il rogito.</p>
+                  <p className="small">Nel piano Essenziale controlliamo tutti i documenti e ti diciamo cosa manca per il rogito.</p>
                 </div>
               )}
               {zoneTrend(result.zone, 5) && (
@@ -1618,7 +1638,7 @@ export function Funnel({
                   <h2>Ti chiamiamo entro un giorno lavorativo.</h2>
                   <p>
                     {chosenPackage
-                      ? `Un nostro esperto ti chiama al ${fmtPhone(sentTo)} per attivare il pacchetto ${chosenPackage.name}.`
+                      ? `Un nostro esperto ti chiama al ${fmtPhone(sentTo)} per attivare il piano ${chosenPackage.name}.`
                       : `Un nostro esperto ti chiama al ${fmtPhone(sentTo)} con il report completo: compravendite vicine e prezzo d'annuncio ragionato. Gratis.`}
                   </p>
                 </div>
@@ -1626,7 +1646,7 @@ export function Funnel({
 
               <div className="next-grid">
                 <Link href="/#prezzi" className="btn btn-ink">
-                  Guarda i pacchetti
+                  Guarda i piani
                 </Link>
                 <Link href="/#provvigione" className="btn btn-soft">
                   Calcola quanto risparmi

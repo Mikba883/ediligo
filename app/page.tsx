@@ -16,7 +16,7 @@ const faqs = [
   },
   {
     q: "Chi paga?",
-    a: "Solo tu, e solo il pacchetto che scegli. Chi compra casa non paga niente a Ediligo.",
+    a: "Solo tu, e solo il piano che scegli. Chi compra casa non paga niente a Ediligo.",
   },
   {
     q: "La valutazione è affidabile?",
@@ -53,7 +53,7 @@ const pros = [
   },
   {
     title: "Certificatore APE",
-    text: "Sopralluogo e attestato energetico, fissati da noi. Nel pacchetto Completo.",
+    text: "Sopralluogo e attestato energetico, fissati da noi. Nel piano Assistito.",
     src: "/immagini/team/team-05-ingegneri-sopralluogo.jpg",
     alt: "Due tecnici durante un sopralluogo",
   },
@@ -201,7 +201,7 @@ export default function Home() {
               ))}
             </div>
             <p className="small muted" style={{ marginTop: "1rem" }}>
-              Hai già l&apos;Annuncio? Passi al Completo pagando solo la differenza: {euro(upgradeEuro)}. Prezzi IVA
+              Hai già l&apos;Essenziale? Passi all&apos;Assistito pagando solo la differenza: {euro(upgradeEuro)}. Prezzi IVA
               inclusa. Sanatorie e casi particolari (mutuo da chiudere, eredità, edilizia convenzionata…) hanno un preventivo a parte, sempre a prezzo fisso.
             </p>
           </div>

@@ -98,6 +98,37 @@ export const PHASES: Phase[] = [
   },
 ];
 
+// Cosa trovi in ogni fase quando è sbloccata: si mostra, sfocato, nelle fasi bloccate.
+export const PHASE_GETS: Record<PhaseId, string[]> = {
+  valutazione: ["Valore stimato con i dati OMI", "Report completo con l'AI", "Strategia di prezzo e tempi di vendita"],
+  documenti: [
+    "Carichi visura, planimetria, atto e APE: l'AI li legge e ti dice cosa manca",
+    "Controllo dei casi particolari: mutuo, eredità, più proprietari, inquilino",
+    "La lista di cosa preparare per il rogito, già pronta per il notaio",
+  ],
+  ape: [
+    "Ti diciamo se il tuo APE è ancora valido",
+    "Fissiamo noi il sopralluogo con un certificatore accreditato",
+    "Un geometra controlla che la casa sia in regola, con relazione scritta",
+  ],
+  annuncio: [
+    "Annuncio scritto dall'AI per Immobiliare.it, Idealista e Casa.it",
+    "Foto con luce e colori sistemati e arredamento virtuale, dichiarato",
+    "Pubblicazione guidata dal tuo account privato",
+  ],
+  visite: [
+    "La segretaria AI risponde ai contatti al posto tuo",
+    "Filtra chi ha budget e mutuo e fissa le visite negli orari che scegli",
+    "Calendario delle visite con promemoria",
+  ],
+  proposta: [
+    "Ti diciamo se l'offerta è buona e fin dove trattare",
+    "Proposta e compromesso su modelli controllati da un avvocato",
+    "Nel piano Assistito l'avvocato rilegge tutto prima della firma",
+  ],
+  rogito: ["Checklist completa per il notaio", "Promemoria di scadenze, utenze e consegna chiavi", "Nessuna provvigione: il ricavato resta a te"],
+};
+
 export const isPhase = (v: string): v is PhaseId => PHASES.some((p) => p.id === v);
 
 export type HouseProgress = {
@@ -131,6 +162,6 @@ export function progress(p: Property, reports: SavedReport[]): HouseProgress {
 export const stateLabel: Record<PhaseState, string> = {
   ok: "Fatto",
   now: "Adesso",
-  locked: "Serve un pacchetto",
+  locked: "Da sbloccare",
   todo: "Da fare",
 };
