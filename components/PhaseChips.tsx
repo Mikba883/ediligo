@@ -18,12 +18,13 @@ export function PhaseChips({
   useEffect(() => {
     const nav = ref.current;
     const el = nav?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (nav && el) nav.scrollLeft = el.offsetLeft - (nav.clientWidth - el.offsetWidth) / 2;
+    if (nav && el)
+      nav.scrollLeft = el.offsetLeft - (nav.clientWidth - el.offsetWidth) / 2;
   }, [section]);
 
   return (
     <nav className="phase-chips" aria-label="Fasi" ref={ref}>
-      {PHASES.map((ph, i) => {
+      {PHASES.map((ph) => {
         const st = states?.[ph.id] ?? "todo";
         return (
           <Link
@@ -32,7 +33,7 @@ export function PhaseChips({
             className={`phase-chip ${st}`}
             aria-current={section === ph.id ? "page" : undefined}
           >
-            <i className={`phase-dot ${st}`} aria-hidden="true" /> {i + 1}. {ph.short}
+            <i className={`phase-dot ${st}`} aria-hidden="true" /> {ph.short}
           </Link>
         );
       })}

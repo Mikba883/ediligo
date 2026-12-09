@@ -6,11 +6,23 @@ import { Icon } from "./Icon";
 import { Logo } from "./Logo";
 import { Stepper } from "./Stepper";
 import { REPORT_KEY } from "@/lib/report-key";
-import type { Building, Heating, Light, Report, View, Works } from "@/lib/report-schema";
+import type {
+  Building,
+  Heating,
+  Light,
+  Report,
+  View,
+  Works,
+} from "@/lib/report-schema";
 import { agencyRate, euro, packages, vatRate } from "@/lib/site";
 import { type ValuationInput, estimate, zoneTrend } from "@/lib/valuation";
 
-export type House = ValuationInput & { address: string; photoUrls?: string[]; listingPrice?: number | null; [k: string]: unknown };
+export type House = ValuationInput & {
+  address: string;
+  photoUrls?: string[];
+  listingPrice?: number | null;
+  [k: string]: unknown;
+};
 type Stored = { token: string; input: House; propertyId?: string | null };
 type Photo = { id: string; name: string; dataUrl: string };
 type Phase =
@@ -20,7 +32,14 @@ type Phase =
   | { at: "working"; step: "search" | "write" }
   | { at: "done"; report: Report; house: House; date: Date }
   | { at: "error"; message: string; retry: boolean };
-type More = { building: Building; light: Light; view: View; heating: Heating; condoFees: string; works: Works };
+type More = {
+  building: Building;
+  light: Light;
+  view: View;
+  heating: Heating;
+  condoFees: string;
+  works: Works;
+};
 
 const MAX_PHOTOS = 12;
 const MAX_SIDE = 1280;
@@ -64,9 +83,14 @@ async function shrink(file: File): Promise<string> {
 }
 
 async function post<T>(url: string, body: unknown): Promise<T> {
-  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
   const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(json.error ?? "Qualcosa non ha funzionato. Riprova.");
+  if (!res.ok)
+    throw new Error(json.error ?? "Qualcosa non ha funzionato. Riprova.");
   return json as T;
 }
 
@@ -76,7 +100,14 @@ export function ReportFlow() {
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [listingPhotos, setListingPhotos] = useState<string[]>([]);
   const [notes, setNotes] = useState("");
-  const [more, setMore] = useState<More>({ building: "non-so", light: "non-so", view: "non-so", heating: "non-so", condoFees: "", works: "non-so" });
+  const [more, setMore] = useState<More>({
+    building: "non-so",
+    light: "non-so",
+    view: "non-so",
+    heating: "non-so",
+    condoFees: "",
+    works: "non-so",
+  });
   const [photoError, setPhotoError] = useState("");
   const [adding, setAdding] = useState(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -85,7 +116,11 @@ export function ReportFlow() {
     const begin = (parsed: Stored) => {
       const i = parsed.input;
       setStored(parsed);
-      setListingPhotos(Array.isArray(i.photoUrls) ? i.photoUrls.filter((u) => typeof u === "string").slice(0, 8) : []);
+      setListingPhotos(
+        Array.isArray(i.photoUrls)
+          ? i.photoUrls.filter((u) => typeof u === "string").slice(0, 8)
+          : [],
+      );
       setMore((m) => ({
         ...m,
         building: (i.building as Building) ?? "non-so",
@@ -99,10 +134,19 @@ export function ReportFlow() {
     if (casa) {
       fetch(`/api/casa/${encodeURIComponent(casa)}`)
         .then((r) => (r.ok ? r.json() : Promise.reject()))
-        .then((json: { property: { id: string; house: House }; reportToken: string | null }) => {
-          if (!json.reportToken) throw new Error();
-          begin({ token: json.reportToken, input: json.property.house, propertyId: json.property.id });
-        })
+        .then(
+          (json: {
+            property: { id: string; house: House };
+            reportToken: string | null;
+          }) => {
+            if (!json.reportToken) throw new Error();
+            begin({
+              token: json.reportToken,
+              input: json.property.house,
+              propertyId: json.property.id,
+            });
+          },
+        )
         .catch(() => setPhase({ at: "missing" }));
       return;
     }
@@ -126,20 +170,29 @@ export function ReportFlow() {
     if (!files?.length) return;
     setPhotoError("");
     const room = MAX_PHOTOS - totalPhotos;
-    if (room <= 0) return setPhotoError(`Puoi usare al massimo ${MAX_PHOTOS} foto.`);
+    if (room <= 0)
+      return setPhotoError(`Puoi usare al massimo ${MAX_PHOTOS} foto.`);
     setAdding(true);
     const added: Photo[] = [];
     let failed = 0;
     for (const file of Array.from(files).slice(0, room)) {
       try {
-        added.push({ id: crypto.randomUUID(), name: file.name, dataUrl: await shrink(file) });
+        added.push({
+          id: crypto.randomUUID(),
+          name: file.name,
+          dataUrl: await shrink(file),
+        });
       } catch {
         failed++;
       }
     }
     setPhotos((p) => [...p, ...added]);
-    if (failed) setPhotoError(`${failed} foto non si sono potute leggere. Usa foto JPG o PNG.`);
-    else if (files.length > room) setPhotoError(`Abbiamo tenuto le prime ${MAX_PHOTOS} foto.`);
+    if (failed)
+      setPhotoError(
+        `${failed} foto non si sono potute leggere. Usa foto JPG o PNG.`,
+      );
+    else if (files.length > room)
+      setPhotoError(`Abbiamo tenuto le prime ${MAX_PHOTOS} foto.`);
     setAdding(false);
   }
 
@@ -154,22 +207,35 @@ export function ReportFlow() {
     };
     try {
       setPhase({ at: "working", step: "search" });
-      const found = await post<{ id: string; comparables: string }>("/api/report/comparables", {
-        token: stored.token,
-        input: house,
-        propertyId: stored.propertyId ?? undefined,
-      });
+      const found = await post<{ id: string; comparables: string }>(
+        "/api/report/comparables",
+        {
+          token: stored.token,
+          input: house,
+          propertyId: stored.propertyId ?? undefined,
+        },
+      );
       setPhase({ at: "working", step: "write" });
-      const { report } = await post<{ report: Report }>("/api/report/generate", {
-        token: stored.token,
-        id: found.id,
-        input: house,
-        comparables: found.comparables,
-        photos: photos.map((p) => ({ mediaType: "image/jpeg", data: p.dataUrl.split(",")[1] })),
-      });
+      const { report } = await post<{ report: Report }>(
+        "/api/report/generate",
+        {
+          token: stored.token,
+          id: found.id,
+          input: house,
+          comparables: found.comparables,
+          photos: photos.map((p) => ({
+            mediaType: "image/jpeg",
+            data: p.dataUrl.split(",")[1],
+          })),
+        },
+      );
       setPhase({ at: "done", report, house, date: new Date() });
     } catch (e) {
-      setPhase({ at: "error", message: e instanceof Error ? e.message : "Qualcosa non ha funzionato.", retry: true });
+      setPhase({
+        at: "error",
+        message: e instanceof Error ? e.message : "Qualcosa non ha funzionato.",
+        retry: true,
+      });
     }
   }
 
@@ -179,12 +245,24 @@ export function ReportFlow() {
         <Link href="/" aria-label="Ediligo, torna alla home" className="logo">
           <Logo />
         </Link>
-        {phase.at === "photos" || phase.at === "working" || phase.at === "done" ? (
+        {phase.at === "photos" ||
+        phase.at === "working" ||
+        phase.at === "done" ? (
           <Stepper
             current={phase.at === "photos" ? 0 : phase.at === "working" ? 1 : 2}
             phases={[
               { label: "Le foto", progress: phase.at === "photos" ? 0.5 : 1 },
-              { label: "L'analisi", progress: phase.at === "working" ? (phase.step === "search" ? 0.35 : 0.75) : phase.at === "done" ? 1 : 0 },
+              {
+                label: "L'analisi",
+                progress:
+                  phase.at === "working"
+                    ? phase.step === "search"
+                      ? 0.35
+                      : 0.75
+                    : phase.at === "done"
+                      ? 1
+                      : 0,
+              },
               { label: "Il report", progress: phase.at === "done" ? 1 : 0 },
             ]}
           />
@@ -198,7 +276,9 @@ export function ReportFlow() {
 
       <main className="flow-body" id="contenuto">
         <div className={`q${phase.at === "done" ? " report-doc" : ""}`}>
-          {phase.at === "loading" && <span className="spinner" aria-label="Caricamento" />}
+          {phase.at === "loading" && (
+            <span className="spinner" aria-label="Caricamento" />
+          )}
 
           {phase.at === "missing" && (
             <>
@@ -206,8 +286,8 @@ export function ReportFlow() {
                 Prima facciamo la valutazione.
               </h1>
               <p className="sub">
-                Il report con l&apos;AI parte dai dati della valutazione e dal tuo cellulare verificato. Ci vogliono 2
-                minuti.
+                Il report con l&apos;AI parte dai dati della valutazione e dal
+                tuo cellulare verificato. Ci vogliono 2 minuti.
               </p>
               <div className="q-actions">
                 <Link href="/valuta" className="btn btn-blue btn-lg">
@@ -223,7 +303,9 @@ export function ReportFlow() {
           {phase.at === "photos" && (
             <>
               <h1 ref={titleRef} tabIndex={-1}>
-                {listingPhotos.length ? "Le foto ci sono già." : "Carica le foto di casa tua."}
+                {listingPhotos.length
+                  ? "Le foto ci sono già."
+                  : "Carica le foto di casa tua."}
               </h1>
               <p className="sub">
                 {listingPhotos.length
@@ -244,7 +326,13 @@ export function ReportFlow() {
                     disabled={adding || totalPhotos >= MAX_PHOTOS}
                   />
                   <Icon name="spark" size={22} />
-                  <strong>{adding ? "Preparo le foto…" : totalPhotos ? "Aggiungi altre foto" : "Scegli le foto"}</strong>
+                  <strong>
+                    {adding
+                      ? "Preparo le foto…"
+                      : totalPhotos
+                        ? "Aggiungi altre foto"
+                        : "Scegli le foto"}
+                  </strong>
                   <span>
                     {totalPhotos} di {MAX_PHOTOS}
                   </span>
@@ -260,13 +348,21 @@ export function ReportFlow() {
                     {listingPhotos.map((url, i) => (
                       <li key={url}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={url} alt={`Foto ${i + 1} dell'annuncio`} referrerPolicy="no-referrer" />
+                        <img
+                          src={url}
+                          alt={`Foto ${i + 1} dell'annuncio`}
+                          referrerPolicy="no-referrer"
+                        />
                         <span className="photo-src">Annuncio</span>
                         <button
                           type="button"
                           className="photo-remove"
                           aria-label={`Togli la foto ${i + 1} dell'annuncio`}
-                          onClick={() => setListingPhotos((ps) => ps.filter((x) => x !== url))}
+                          onClick={() =>
+                            setListingPhotos((ps) =>
+                              ps.filter((x) => x !== url),
+                            )
+                          }
                         >
                           <Icon name="close" size={14} />
                         </button>
@@ -280,7 +376,9 @@ export function ReportFlow() {
                           type="button"
                           className="photo-remove"
                           aria-label={`Togli ${p.name}`}
-                          onClick={() => setPhotos((ps) => ps.filter((x) => x.id !== p.id))}
+                          onClick={() =>
+                            setPhotos((ps) => ps.filter((x) => x.id !== p.id))
+                          }
                         >
                           <Icon name="close" size={14} />
                         </button>
@@ -293,16 +391,44 @@ export function ReportFlow() {
                   <summary>
                     <span>
                       <strong>Altri dettagli</strong>
-                      <span>Facoltativi, un click ciascuno. Rendono più precisi i confronti.</span>
+                      <span>
+                        Facoltativi, un click ciascuno. Rendono più precisi i
+                        confronti.
+                      </span>
                     </span>
                     <Icon name="arrow" size={18} />
                   </summary>
                   <div className="more-grid">
-                    <ChipGroup label="Il palazzo" options={buildingOptions} value={more.building} onChange={(v) => setMore({ ...more, building: v })} />
-                    <ChipGroup label="La luce" options={lightOptions} value={more.light} onChange={(v) => setMore({ ...more, light: v })} />
-                    <ChipGroup label="L'affaccio" options={viewOptions} value={more.view} onChange={(v) => setMore({ ...more, view: v })} />
-                    <ChipGroup label="Riscaldamento" options={heatingOptions} value={more.heating} onChange={(v) => setMore({ ...more, heating: v })} />
-                    <ChipGroup label="Lavori condominiali in arrivo?" options={worksOptions} value={more.works} onChange={(v) => setMore({ ...more, works: v })} />
+                    <ChipGroup
+                      label="Il palazzo"
+                      options={buildingOptions}
+                      value={more.building}
+                      onChange={(v) => setMore({ ...more, building: v })}
+                    />
+                    <ChipGroup
+                      label="La luce"
+                      options={lightOptions}
+                      value={more.light}
+                      onChange={(v) => setMore({ ...more, light: v })}
+                    />
+                    <ChipGroup
+                      label="L'affaccio"
+                      options={viewOptions}
+                      value={more.view}
+                      onChange={(v) => setMore({ ...more, view: v })}
+                    />
+                    <ChipGroup
+                      label="Riscaldamento"
+                      options={heatingOptions}
+                      value={more.heating}
+                      onChange={(v) => setMore({ ...more, heating: v })}
+                    />
+                    <ChipGroup
+                      label="Lavori condominiali in arrivo?"
+                      options={worksOptions}
+                      value={more.works}
+                      onChange={(v) => setMore({ ...more, works: v })}
+                    />
                     <div className="field">
                       <label htmlFor="r-fees">Spese condominiali al mese</label>
                       <div className="review-inline">
@@ -312,7 +438,14 @@ export function ReportFlow() {
                           inputMode="numeric"
                           placeholder="150"
                           value={more.condoFees}
-                          onChange={(e) => setMore({ ...more, condoFees: e.target.value.replace(/\D/g, "").slice(0, 4) })}
+                          onChange={(e) =>
+                            setMore({
+                              ...more,
+                              condoFees: e.target.value
+                                .replace(/\D/g, "")
+                                .slice(0, 4),
+                            })
+                          }
                         />
                         <span className="unit-sm">€</span>
                       </div>
@@ -321,7 +454,9 @@ export function ReportFlow() {
                 </details>
 
                 <div className="field" style={{ marginTop: "1.25rem" }}>
-                  <label htmlFor="r-notes">Qualcosa che le foto non mostrano? (facoltativo)</label>
+                  <label htmlFor="r-notes">
+                    Qualcosa che le foto non mostrano? (facoltativo)
+                  </label>
                   <textarea
                     id="r-notes"
                     className="input"
@@ -334,19 +469,25 @@ export function ReportFlow() {
                 </div>
 
                 <p className="small muted" style={{ marginTop: "1rem" }}>
-                  Le foto servono solo a scrivere il report: non le salviamo e non le pubblichiamo. Ci vogliono circa 2–4
-                  minuti.
+                  Le foto servono solo a scrivere il report: non le salviamo e
+                  non le pubblichiamo. Ci vogliono circa 2–4 minuti.
                 </p>
               </div>
 
               <div className="q-actions">
-                <button type="button" className="btn btn-blue btn-lg" onClick={run} disabled={adding}>
+                <button
+                  type="button"
+                  className="btn btn-blue btn-lg"
+                  onClick={run}
+                  disabled={adding}
+                >
                   {totalPhotos ? "Scrivi il mio report" : "Continua senza foto"}
                 </button>
               </div>
               {totalPhotos === 0 && (
                 <p className="small muted" style={{ marginTop: "0.75rem" }}>
-                  Senza foto la stima è meno precisa: l&apos;AI non può vedere lo stato della casa.
+                  Senza foto la stima è meno precisa: l&apos;AI non può vedere
+                  lo stato della casa.
                 </p>
               )}
             </>
@@ -357,11 +498,23 @@ export function ReportFlow() {
               <h1 ref={titleRef} tabIndex={-1}>
                 Sto preparando il tuo report.
               </h1>
-              <p className="sub">Non chiudere la pagina: ci vogliono un paio di minuti.</p>
+              <p className="sub">
+                Non chiudere la pagina: ci vogliono un paio di minuti.
+              </p>
               <ul className="analysis q-body" aria-live="polite">
-                <WorkRow done={phase.step === "write"} label="Cerco case simili in vendita nella tua zona" />
-                <WorkRow done={phase.step === "write"} label="Raccolgo tempi di vendita e prezzi del quartiere" />
-                <WorkRow done={false} pending={phase.step === "search"} label="Guardo le foto, faccio i confronti e scrivo il report" />
+                <WorkRow
+                  done={phase.step === "write"}
+                  label="Cerco case simili in vendita nella tua zona"
+                />
+                <WorkRow
+                  done={phase.step === "write"}
+                  label="Raccolgo tempi di vendita e prezzi del quartiere"
+                />
+                <WorkRow
+                  done={false}
+                  pending={phase.step === "search"}
+                  label="Guardo le foto, faccio i confronti e scrivo il report"
+                />
               </ul>
             </>
           )}
@@ -374,7 +527,11 @@ export function ReportFlow() {
               <p className="sub">{phase.message}</p>
               <div className="q-actions">
                 {phase.retry && (
-                  <button type="button" className="btn btn-blue" onClick={() => setPhase({ at: "photos" })}>
+                  <button
+                    type="button"
+                    className="btn btn-blue"
+                    onClick={() => setPhase({ at: "photos" })}
+                  >
                     Riprova
                   </button>
                 )}
@@ -385,7 +542,14 @@ export function ReportFlow() {
             </>
           )}
 
-          {phase.at === "done" && <ReportView report={phase.report} house={phase.house} date={phase.date} titleRef={titleRef} />}
+          {phase.at === "done" && (
+            <ReportView
+              report={phase.report}
+              house={phase.house}
+              date={phase.date}
+              titleRef={titleRef}
+            />
+          )}
         </div>
       </main>
     </div>
@@ -408,7 +572,14 @@ function ChipGroup<T extends string>({
       <span className="q-label-sm">{label}</span>
       <div className="chips chips-sm" role="radiogroup" aria-label={label}>
         {options.map(([v, text]) => (
-          <button key={v} type="button" role="radio" aria-checked={value === v} className="chip" onClick={() => onChange(value === v ? ("non-so" as T) : v)}>
+          <button
+            key={v}
+            type="button"
+            role="radio"
+            aria-checked={value === v}
+            className="chip"
+            onClick={() => onChange(value === v ? ("non-so" as T) : v)}
+          >
             {text}
           </button>
         ))}
@@ -417,11 +588,25 @@ function ChipGroup<T extends string>({
   );
 }
 
-function WorkRow({ done, pending, label }: { done: boolean; pending?: boolean; label: string }) {
+function WorkRow({
+  done,
+  pending,
+  label,
+}: {
+  done: boolean;
+  pending?: boolean;
+  label: string;
+}) {
   return (
     <li className={done ? "done" : undefined}>
       <span className="analysis-ico" aria-hidden="true">
-        {done ? <Icon name="check" size={16} stroke={3} /> : pending ? <span className="dot" /> : <span className="spinner" />}
+        {done ? (
+          <Icon name="check" size={16} stroke={3} />
+        ) : pending ? (
+          <span className="dot" />
+        ) : (
+          <span className="spinner" />
+        )}
       </span>
       <span>
         <strong>{label}</strong>
@@ -449,13 +634,20 @@ const demandText: Record<Report["mercato_zona"]["domanda"], string> = {
   non_disponibile: "Domanda: dato non disponibile",
 };
 
-const months = (a: number, b: number) => (a === b ? `${fmt(a)} mesi` : `${fmt(a)}–${fmt(b)} mesi`);
-const fmt = (n: number) => n.toLocaleString("it-IT", { maximumFractionDigits: 1 });
-const k = (n: number) => `${Math.round(n / 1000).toLocaleString("it-IT")} mila €`;
-const pct = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${fmt(Math.abs(n))}%`;
+const months = (a: number, b: number) =>
+  a === b ? `${fmt(a)} mesi` : `${fmt(a)}–${fmt(b)} mesi`;
+const fmt = (n: number) =>
+  n.toLocaleString("it-IT", { maximumFractionDigits: 1 });
+const k = (n: number) =>
+  `${Math.round(n / 1000).toLocaleString("it-IT")} mila €`;
+const pct = (n: number) =>
+  `${n > 0 ? "+" : n < 0 ? "−" : ""}${fmt(Math.abs(n))}%`;
 const safeUrl = (u: string | null) => (u && /^https:\/\//.test(u) ? u : null);
 
-const scoreName: Record<NonNullable<Report["pagella"]>[number]["voce"], string> = {
+const scoreName: Record<
+  NonNullable<Report["pagella"]>[number]["voce"],
+  string
+> = {
   posizione: "Posizione",
   stato: "Stato della casa",
   luminosita: "Luce",
@@ -465,12 +657,19 @@ const scoreName: Record<NonNullable<Report["pagella"]>[number]["voce"], string> 
   servizi_e_trasporti: "Servizi e trasporti",
   condominio: "Condominio",
 };
-const scenarioName: Record<NonNullable<Report["scenari"]>[number]["nome"], { title: string; tone: string }> = {
+const scenarioName: Record<
+  NonNullable<Report["scenari"]>[number]["nome"],
+  { title: string; tone: string }
+> = {
   veloce: { title: "Vendere in fretta", tone: "tone-peach" },
   mercato: { title: "Prezzo di mercato", tone: "tone-mint" },
   ambizioso: { title: "Puntare in alto", tone: "tone-lilac" },
 };
-const priorityText = { alta: "Subito", media: "Prima delle visite", bassa: "Prima del rogito" } as const;
+const priorityText = {
+  alta: "Subito",
+  media: "Prima delle visite",
+  bassa: "Prima del rogito",
+} as const;
 
 const TOC = [
   ["pagella", "Pagella"],
@@ -509,7 +708,14 @@ export function ReportView({
     <article className="report">
       <div className="print-cover" aria-hidden="true">
         <Logo />
-        <span>Report di valutazione · {date.toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" })}</span>
+        <span>
+          Report di valutazione ·{" "}
+          {date.toLocaleDateString("it-IT", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+          })}
+        </span>
       </div>
       <header className="report-head">
         <div className="report-top-actions">
@@ -519,12 +725,34 @@ export function ReportView({
           Il report di casa tua.
         </h1>
         <p className="report-where">
-          {/milano/i.test(house.address) ? house.address : `${house.address}, Milano`}. {area} m² commerciali. Preparato il{" "}
-          {date.toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" })}.
+          {/milano/i.test(house.address)
+            ? house.address
+            : `${house.address}, Milano`}
+          . {area} m² commerciali. Preparato il{" "}
+          {date.toLocaleDateString("it-IT", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+          })}
+          .
         </p>
         <p className="sub">{report.sintesi}</p>
         <nav className="report-toc" aria-label="Sezioni del report">
-          {TOC.filter(([id]) => (id === "pagella" ? report.pagella?.length : id === "scenari" ? report.scenari?.length : id === "quartiere" ? report.quartiere : id === "interventi" ? report.interventi?.length : id === "annuncio" ? report.annuncio : id === "documenti" ? report.documenti?.length : true)).map(([id, label]) => (
+          {TOC.filter(([id]) =>
+            id === "pagella"
+              ? report.pagella?.length
+              : id === "scenari"
+                ? report.scenari?.length
+                : id === "quartiere"
+                  ? report.quartiere
+                  : id === "interventi"
+                    ? report.interventi?.length
+                    : id === "annuncio"
+                      ? report.annuncio
+                      : id === "documenti"
+                        ? report.documenti?.length
+                        : true,
+          ).map(([id, label]) => (
             <a key={id} href={`#r-${id}`}>
               {label}
             </a>
@@ -536,10 +764,12 @@ export function ReportView({
         <div className="report-hero-main">
           <span className="report-hero-label">Valore di mercato</span>
           <strong className="result-value">
-            {Math.round(p.valore_min / 1000)}–{Math.round(p.valore_max / 1000)} mila €
+            {Math.round(p.valore_min / 1000)}–{Math.round(p.valore_max / 1000)}{" "}
+            mila €
           </strong>
           <span className={`report-badge r-${report.affidabilita}`}>
-            {reliability[report.affidabilita]}, margine ±{fmt(p.margine_errore_pct)}%
+            {reliability[report.affidabilita]}, margine ±
+            {fmt(p.margine_errore_pct)}%
           </span>
         </div>
         <dl className="report-kpis">
@@ -575,7 +805,13 @@ export function ReportView({
       </section>
 
       {report.pagella?.length ? (
-        <Section icon="star" tone="butter" id="pagella" title="La pagella di casa tua" lead="Voti da 1 a 10 rispetto alle case in vendita nella tua zona. 6 è la media.">
+        <Section
+          icon="star"
+          tone="butter"
+          id="pagella"
+          title="La pagella di casa tua"
+          lead="Voti da 1 a 10 rispetto alle case in vendita nella tua zona. 6 è la media."
+        >
           <ul className="scores">
             {report.pagella.map((v) => {
               const vote = Math.max(1, Math.min(10, Math.round(v.voto)));
@@ -585,21 +821,46 @@ export function ReportView({
                     <strong>{scoreName[v.voce]}</strong>
                     <span className="score-num">{vote}/10</span>
                   </div>
-                  <div className="score-bar" role="img" aria-label={`${scoreName[v.voce]}: ${vote} su 10`}>
+                  <div
+                    className="score-bar"
+                    role="img"
+                    aria-label={`${scoreName[v.voce]}: ${vote} su 10`}
+                  >
                     <i style={{ width: `${vote * 10}%` }} />
-                    <b className="score-avg" style={{ left: "60%" }} title="Media della zona" />
+                    <b
+                      className="score-avg"
+                      style={{ left: "60%" }}
+                      title="Media della zona"
+                    />
                   </div>
                   <p>{v.commento}</p>
                 </li>
               );
             })}
           </ul>
-          <p className="small muted">La tacca grigia sulla barra è la media della zona.</p>
+          <p className="small muted">
+            La tacca grigia sulla barra è la media della zona.
+          </p>
         </Section>
       ) : null}
 
-      <Section icon="scale" tone="sky" id="prezzo" title="Come arriviamo al prezzo">
-        {base && <PriceRuler report={report} base={base} area={area} box={box} listingPrice={typeof house.listingPrice === "number" ? house.listingPrice : null} />}
+      <Section
+        icon="scale"
+        tone="sky"
+        id="prezzo"
+        title="Come arriviamo al prezzo"
+      >
+        {base && (
+          <PriceRuler
+            report={report}
+            base={base}
+            area={area}
+            box={box}
+            listingPrice={
+              typeof house.listingPrice === "number" ? house.listingPrice : null
+            }
+          />
+        )}
         <p className="report-text">{p.ragionamento}</p>
         {base && (
           <table className="area-table">
@@ -609,7 +870,9 @@ export function ReportView({
                 <tr key={r.label}>
                   <th scope="row">{r.label}</th>
                   <td>{r.sqm} m²</td>
-                  <td>{r.weight < 1 ? `al ${Math.round(r.weight * 100)}%` : ""}</td>
+                  <td>
+                    {r.weight < 1 ? `al ${Math.round(r.weight * 100)}%` : ""}
+                  </td>
                 </tr>
               ))}
               <tr className="total">
@@ -630,10 +893,19 @@ export function ReportView({
       </Section>
 
       {report.scenari?.length ? (
-        <Section icon="target" tone="lilac" id="scenari" title="Tre prezzi, tre strade" lead="Lo stesso appartamento si può vendere in modi diversi. Scegli in base a quanto hai fretta.">
+        <Section
+          icon="target"
+          tone="lilac"
+          id="scenari"
+          title="Tre prezzi, tre strade"
+          lead="Lo stesso appartamento si può vendere in modi diversi. Scegli in base a quanto hai fretta."
+        >
           <div className="scenarios">
             {report.scenari.map((sc) => (
-              <div key={sc.nome} className={`scenario ${scenarioName[sc.nome].tone} ${sc.nome === "mercato" ? "is-main" : ""}`}>
+              <div
+                key={sc.nome}
+                className={`scenario ${scenarioName[sc.nome].tone} ${sc.nome === "mercato" ? "is-main" : ""}`}
+              >
                 <span className="scenario-name">
                   {scenarioName[sc.nome].title}
                   {sc.nome === "mercato" && <em>Consigliato</em>}
@@ -662,7 +934,10 @@ export function ReportView({
       <div className="report-two">
         <section className="report-card tone-mint">
           <h2 className="card-head">
-            <span className="sec-ico sm t-mint"><Icon name="up" size={16} /></span>Punti di forza
+            <span className="sec-ico sm t-mint">
+              <Icon name="up" size={16} />
+            </span>
+            Punti di forza
           </h2>
           <ul>
             {report.punti_di_forza.map((x) => (
@@ -672,7 +947,10 @@ export function ReportView({
         </section>
         <section className="report-card tone-peach">
           <h2 className="card-head">
-            <span className="sec-ico sm t-peach"><Icon name="alert" size={16} /></span>Criticità
+            <span className="sec-ico sm t-peach">
+              <Icon name="alert" size={16} />
+            </span>
+            Criticità
           </h2>
           <ul>
             {report.criticita.map((x) => (
@@ -684,14 +962,27 @@ export function ReportView({
 
       <Section icon="camera" tone="peach" title="Cosa si vede dalle foto">
         <p className="report-text">{report.stato_dalle_foto.commento}</p>
-        {!report.stato_dalle_foto.coerente_con_dichiarato && report.stato_dalle_foto.giudizio !== "non-valutabile" && (
-          <p className="notice">Dalle foto lo stato sembra diverso da quello che hai indicato: ne abbiamo tenuto conto.</p>
-        )}
+        {!report.stato_dalle_foto.coerente_con_dichiarato &&
+          report.stato_dalle_foto.giudizio !== "non-valutabile" && (
+            <p className="notice">
+              Dalle foto lo stato sembra diverso da quello che hai indicato: ne
+              abbiamo tenuto conto.
+            </p>
+          )}
       </Section>
 
-      <Section icon="list" tone="sky" id="confronti" title="Le case a confronto" lead="Prezzo al m² di ogni annuncio, corretto per renderlo paragonabile a casa tua e tolto lo sconto di trattativa.">
+      <Section
+        icon="list"
+        tone="sky"
+        id="confronti"
+        title="Le case a confronto"
+        lead="Prezzo al m² di ogni annuncio, corretto per renderlo paragonabile a casa tua e tolto lo sconto di trattativa."
+      >
         {report.confronti.length === 0 ? (
-          <p className="report-text">Non abbiamo trovato annunci abbastanza simili: la stima si basa soprattutto sui dati OMI e sulle foto.</p>
+          <p className="report-text">
+            Non abbiamo trovato annunci abbastanza simili: la stima si basa
+            soprattutto sui dati OMI e sulle foto.
+          </p>
         ) : (
           <ol className="comps">
             {report.confronti.map((c, i) => {
@@ -701,17 +992,24 @@ export function ReportView({
                   <div className="comp-main">
                     <div className="comp-title">
                       <strong>{c.descrizione}</strong>
-                      <span className={`comp-type t-${c.tipo}`}>{compType[c.tipo]}</span>
+                      <span className={`comp-type t-${c.tipo}`}>
+                        {compType[c.tipo]}
+                      </span>
                     </div>
                     <p className="comp-meta">
                       {c.indirizzo_o_zona}
                       {c.metri_quadri !== null && `, ${c.metri_quadri} m²`}
                       {c.prezzo !== null && `, ${euro(c.prezzo)}`}
-                      {c.prezzo_al_mq !== null && ` (${euro(c.prezzo_al_mq)} al m²)`}
+                      {c.prezzo_al_mq !== null &&
+                        ` (${euro(c.prezzo_al_mq)} al m²)`}
                       {url && (
                         <>
                           {". "}
-                          <a href={url} target="_blank" rel="noopener noreferrer nofollow">
+                          <a
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer nofollow"
+                          >
                             Vedi l&apos;annuncio
                           </a>
                         </>
@@ -720,7 +1018,10 @@ export function ReportView({
                     {c.correzioni.length > 0 && (
                       <ul className="comp-adj" aria-label="Correzioni">
                         {c.correzioni.map((a) => (
-                          <li key={a.fattore} className={a.percentuale >= 0 ? "up" : "down"}>
+                          <li
+                            key={a.fattore}
+                            className={a.percentuale >= 0 ? "up" : "down"}
+                          >
                             {a.fattore} {pct(a.percentuale)}
                           </li>
                         ))}
@@ -729,7 +1030,11 @@ export function ReportView({
                   </div>
                   <div className="comp-value">
                     <span>Corretto</span>
-                    <strong>{c.prezzo_al_mq_corretto !== null ? euro(c.prezzo_al_mq_corretto) : "n.d."}</strong>
+                    <strong>
+                      {c.prezzo_al_mq_corretto !== null
+                        ? euro(c.prezzo_al_mq_corretto)
+                        : "n.d."}
+                    </strong>
                     <span>al m², somiglianza {c.somiglianza}</span>
                   </div>
                 </li>
@@ -739,44 +1044,79 @@ export function ReportView({
         )}
       </Section>
 
-      <Section icon="chart" tone="mint" id="mercato" title="Il mercato nel tuo quartiere">
-        {base?.zone.history && base.zone.history.length > 3 && <OmiTrend history={base.zone.history} zoneName={base.zone.id} />}
+      <Section
+        icon="chart"
+        tone="mint"
+        id="mercato"
+        title="Il mercato nel tuo quartiere"
+      >
+        {base?.zone.history && base.zone.history.length > 3 && (
+          <OmiTrend history={base.zone.history} zoneName={base.zone.id} />
+        )}
         {base && <TrendChips zone={base.zone} />}
         <dl className="market">
           <div>
             <dt>
-              <span className="kpi-ico"><Icon name="tag" size={16} /></span>
+              <span className="kpi-ico">
+                <Icon name="tag" size={16} />
+              </span>
               Prezzo medio richiesto
             </dt>
-            <dd>{m.prezzo_medio_mq_zona !== null ? `${euro(m.prezzo_medio_mq_zona)}/m²` : "n.d."}</dd>
+            <dd>
+              {m.prezzo_medio_mq_zona !== null
+                ? `${euro(m.prezzo_medio_mq_zona)}/m²`
+                : "n.d."}
+            </dd>
           </div>
           <div>
             <dt>
-              <span className="kpi-ico"><Icon name="clock" size={16} /></span>
+              <span className="kpi-ico">
+                <Icon name="clock" size={16} />
+              </span>
               Tempo medio di vendita
             </dt>
-            <dd>{m.tempo_medio_vendita_mesi !== null ? `${fmt(m.tempo_medio_vendita_mesi)} mesi` : "n.d."}</dd>
+            <dd>
+              {m.tempo_medio_vendita_mesi !== null
+                ? `${fmt(m.tempo_medio_vendita_mesi)} mesi`
+                : "n.d."}
+            </dd>
           </div>
           <div>
             <dt>
-              <span className="kpi-ico"><Icon name="percent" size={16} /></span>
+              <span className="kpi-ico">
+                <Icon name="percent" size={16} />
+              </span>
               Sconto medio in trattativa
             </dt>
-            <dd>{m.sconto_medio_trattativa_pct !== null ? `${fmt(m.sconto_medio_trattativa_pct)}%` : "n.d."}</dd>
+            <dd>
+              {m.sconto_medio_trattativa_pct !== null
+                ? `${fmt(m.sconto_medio_trattativa_pct)}%`
+                : "n.d."}
+            </dd>
           </div>
           <div>
             <dt>
-              <span className="kpi-ico"><Icon name="home" size={16} /></span>
+              <span className="kpi-ico">
+                <Icon name="home" size={16} />
+              </span>
               Case simili in vendita
             </dt>
-            <dd>{m.annunci_simili_in_vendita !== null ? `circa ${m.annunci_simili_in_vendita}` : "n.d."}</dd>
+            <dd>
+              {m.annunci_simili_in_vendita !== null
+                ? `circa ${m.annunci_simili_in_vendita}`
+                : "n.d."}
+            </dd>
           </div>
         </dl>
         <p className="report-text">
-          <span className={`demand d-${m.domanda}`}>{demandText[m.domanda]}</span> {m.andamento} {m.commento}
+          <span className={`demand d-${m.domanda}`}>
+            {demandText[m.domanda]}
+          </span>{" "}
+          {m.andamento} {m.commento}
         </p>
         <p className="report-text">
-          <strong>Casa tua: {months(t.mesi_min, t.mesi_max)}.</strong> {t.motivazione}
+          <strong>Casa tua: {months(t.mesi_min, t.mesi_max)}.</strong>{" "}
+          {t.motivazione}
         </p>
         {m.fonti.length > 0 && (
           <p className="report-sources">
@@ -787,7 +1127,11 @@ export function ReportView({
                 <span key={f.nome + i}>
                   {i > 0 && ", "}
                   {url ? (
-                    <a href={url} target="_blank" rel="noopener noreferrer nofollow">
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                    >
                       {f.nome}
                     </a>
                   ) : (
@@ -830,16 +1174,29 @@ export function ReportView({
             <strong>Chi compra qui.</strong> {report.quartiere.compratore_tipo}
           </p>
           {report.quartiere.novita && (
-            <p className="notice" style={{ background: "var(--mint)", color: "var(--mint-ink)" }}>
+            <p
+              className="notice"
+              style={{ background: "var(--mint)", color: "var(--mint-ink)" }}
+            >
               <strong>Cosa sta cambiando.</strong> {report.quartiere.novita}
             </p>
           )}
         </Section>
       )}
 
-      <InPocket price={report.scenari?.find((x) => x.nome === "mercato")?.prezzo_atteso ?? Math.round((p.valore_min + p.valore_max) / 2)} />
+      <InPocket
+        price={
+          report.scenari?.find((x) => x.nome === "mercato")?.prezzo_atteso ??
+          Math.round((p.valore_min + p.valore_max) / 2)
+        }
+      />
 
-      <Section icon="key" tone="butter" id="strategia" title="La strategia di vendita">
+      <Section
+        icon="key"
+        tone="butter"
+        id="strategia"
+        title="La strategia di vendita"
+      >
         <div className="strategy-prices">
           <div>
             <span>Pubblica a</span>
@@ -887,16 +1244,27 @@ export function ReportView({
       </Section>
 
       {report.interventi?.length ? (
-        <Section icon="tool" tone="peach" id="interventi" title="Cosa conviene fare prima di vendere" lead="Costi indicativi a Milano e quanto può salire il prezzo. Non tutto conviene.">
+        <Section
+          icon="tool"
+          tone="peach"
+          id="interventi"
+          title="Cosa conviene fare prima di vendere"
+          lead="Costi indicativi a Milano e quanto può salire il prezzo. Non tutto conviene."
+        >
           <ul className="works">
             {report.interventi.map((w) => (
               <li key={w.intervento} className={w.conviene ? "yes" : "no"}>
                 <div className="works-head">
                   <strong>{w.intervento}</strong>
-                  <span className={`state-pill ${w.conviene ? "ok" : "locked"}`}>{w.conviene ? "Conviene" : "Non conviene"}</span>
+                  <span
+                    className={`state-pill ${w.conviene ? "ok" : "locked"}`}
+                  >
+                    {w.conviene ? "Conviene" : "Non conviene"}
+                  </span>
                 </div>
                 <p className="works-nums">
-                  Costo {euro(w.costo_min)}–{euro(w.costo_max)} · valore {pct(w.aumento_valore_pct)}
+                  Costo {euro(w.costo_min)}–{euro(w.costo_max)} · valore{" "}
+                  {pct(w.aumento_valore_pct)}
                 </p>
                 <p>{w.commento}</p>
               </li>
@@ -906,7 +1274,13 @@ export function ReportView({
       ) : null}
 
       {report.annuncio && (
-        <Section icon="megaphone" tone="rose" id="annuncio" title="La bozza del tuo annuncio" lead="L'inizio dell'annuncio, scritto sui punti forti veri di casa tua.">
+        <Section
+          icon="megaphone"
+          tone="rose"
+          id="annuncio"
+          title="La bozza del tuo annuncio"
+          lead="L'inizio dell'annuncio, scritto sui punti forti veri di casa tua."
+        >
           <div className="ad-draft">
             <strong>{report.annuncio.titolo}</strong>
             <p>{report.annuncio.apertura}</p>
@@ -920,14 +1294,19 @@ export function ReportView({
             </p>
           )}
           <p className="small muted">
-            Annuncio completo per Immobiliare.it, Idealista e Casa.it e foto migliorate: nel piano{" "}
-            {packages.find((x) => x.id === "base")!.name}.
+            Annuncio completo per Immobiliare.it, Idealista e Casa.it e foto
+            migliorate: nel piano {packages.find((x) => x.id === "base")!.name}.
           </p>
         </Section>
       )}
 
       {report.documenti?.length ? (
-        <Section icon="doc" tone="sky" id="documenti" title="I documenti da preparare">
+        <Section
+          icon="doc"
+          tone="sky"
+          id="documenti"
+          title="I documenti da preparare"
+        >
           <ul className="checklist docs-list">
             {report.documenti.map((x) => (
               <li key={x.documento}>
@@ -935,7 +1314,10 @@ export function ReportView({
                   <Icon name="doc" size={13} stroke={2.5} />
                 </span>
                 <span>
-                  <strong>{x.documento}</strong> <span className={`prio p-${x.priorita}`}>{priorityText[x.priorita]}</span>
+                  <strong>{x.documento}</strong>{" "}
+                  <span className={`prio p-${x.priorita}`}>
+                    {priorityText[x.priorita]}
+                  </span>
                   <br />
                   <small>{x.perche}</small>
                 </span>
@@ -943,7 +1325,8 @@ export function ReportView({
             ))}
           </ul>
           <p className="small muted">
-            Nel piano {packages.find((x) => x.id === "base")!.name} carichi i documenti e l&apos;AI ti dice cosa manca.
+            Nel piano {packages.find((x) => x.id === "base")!.name} carichi i
+            documenti e l&apos;AI ti dice cosa manca.
           </p>
         </Section>
       ) : null}
@@ -952,7 +1335,8 @@ export function ReportView({
         <Section icon="home" tone="mint" title="E se la affittassi?">
           <p className="report-text">
             <strong>
-              {euro(report.affitto.mensile_min)}–{euro(report.affitto.mensile_max)} al mese
+              {euro(report.affitto.mensile_min)}–
+              {euro(report.affitto.mensile_max)} al mese
             </strong>{" "}
             a canone libero, indicativo. {report.affitto.commento}
           </p>
@@ -961,8 +1345,9 @@ export function ReportView({
 
       <footer className="report-foot">
         <p>
-          {report.limiti} Report scritto con l&apos;AI a partire da quotazioni OMI dell&apos;Agenzia delle Entrate, annunci
-          pubblici e le tue foto. È una stima, non una perizia.
+          {report.limiti} Report scritto con l&apos;AI a partire da quotazioni
+          OMI dell&apos;Agenzia delle Entrate, annunci pubblici e le tue foto. È
+          una stima, non una perizia.
         </p>
       </footer>
 
@@ -1036,10 +1421,25 @@ function PriceRuler({
   const omiO = [zone.ottimoMin ?? zone.max, zone.ottimoMax ?? zone.max * 1.15];
   const comps = report.confronti
     .map((c) => ({ v: c.prezzo_al_mq_corretto ?? c.prezzo_al_mq, c }))
-    .filter((x): x is { v: number; c: Report["confronti"][number] } => typeof x.v === "number" && x.v > 0);
+    .filter(
+      (x): x is { v: number; c: Report["confronti"][number] } =>
+        typeof x.v === "number" && x.v > 0,
+    );
 
-  const all = [...ours, ad, ...omiN, ...omiO, ...comps.map((x) => x.v), ...(current ? [current] : [])];
-  const step = Math.max(...all) - Math.min(...all) > 6000 ? 2000 : Math.max(...all) - Math.min(...all) > 2500 ? 1000 : 500;
+  const all = [
+    ...ours,
+    ad,
+    ...omiN,
+    ...omiO,
+    ...comps.map((x) => x.v),
+    ...(current ? [current] : []),
+  ];
+  const step =
+    Math.max(...all) - Math.min(...all) > 6000
+      ? 2000
+      : Math.max(...all) - Math.min(...all) > 2500
+        ? 1000
+        : 500;
   const lo = Math.floor((Math.min(...all) * 0.96) / step) * step;
   const hi = Math.ceil((Math.max(...all) * 1.03) / step) * step;
   const x = (v: number) => `${((v - lo) / (hi - lo)) * 100}%`;
@@ -1055,22 +1455,41 @@ function PriceRuler({
         <div className="ruler-lane">
           <span className="ruler-name">Quotazioni OMI</span>
           <div className="ruler-track">
-            <i className="band omi" style={{ left: x(omiN[0]), width: w(omiN[0], omiN[1]) }} title={`OMI stato normale: ${euro(omiN[0])}–${euro(omiN[1])}`} />
-            <i className="band omi-top" style={{ left: x(omiO[0]), width: w(omiO[0], Math.max(omiO[0], omiO[1])) }} title={`OMI stato ottimo: ${euro(omiO[0])}–${euro(omiO[1])}`} />
+            <i
+              className="band omi"
+              style={{ left: x(omiN[0]), width: w(omiN[0], omiN[1]) }}
+              title={`OMI stato normale: ${euro(omiN[0])}–${euro(omiN[1])}`}
+            />
+            <i
+              className="band omi-top"
+              style={{
+                left: x(omiO[0]),
+                width: w(omiO[0], Math.max(omiO[0], omiO[1])),
+              }}
+              title={`OMI stato ottimo: ${euro(omiO[0])}–${euro(omiO[1])}`}
+            />
           </div>
         </div>
         <div className="ruler-lane">
           <span className="ruler-name">Annunci simili</span>
           <div className="ruler-track">
             {comps.map(({ v, c }, i) => (
-              <i key={i} className={`dot t-${c.tipo} s-${c.somiglianza}`} style={{ left: x(v) }} title={`${c.descrizione}: ${euro(v)} al m² corretto`} />
+              <i
+                key={i}
+                className={`dot t-${c.tipo} s-${c.somiglianza}`}
+                style={{ left: x(v) }}
+                title={`${c.descrizione}: ${euro(v)} al m² corretto`}
+              />
             ))}
           </div>
         </div>
         <div className="ruler-lane ours">
           <span className="ruler-name">Casa tua</span>
           <div className="ruler-track">
-            <i className="band value" style={{ left: x(ours[0]), width: w(ours[0], ours[1]) }} />
+            <i
+              className="band value"
+              style={{ left: x(ours[0]), width: w(ours[0], ours[1]) }}
+            />
             <i className="pin ad" style={{ left: x(ad) }}>
               <b>Annuncio</b>
             </i>
@@ -1093,10 +1512,12 @@ function PriceRuler({
         </div>
       </div>
       <figcaption>
-        Euro al m² commerciale{box > 0 ? ", box escluso" : ""}. In verde il valore di casa tua, la tacca blu è il prezzo
-        d&apos;annuncio consigliato{current ? ", quella grigia il prezzo del tuo annuncio di oggi" : ""}. Pallini: grigi in
-        vendita, arancioni ribassati, verdi venduti; più chiari se meno simili. Valore totale:{" "}
-        {k(p.valore_min)}–{k(p.valore_max)}.
+        Euro al m² commerciale{box > 0 ? ", box escluso" : ""}. In verde il
+        valore di casa tua, la tacca blu è il prezzo d&apos;annuncio consigliato
+        {current ? ", quella grigia il prezzo del tuo annuncio di oggi" : ""}.
+        Pallini: grigi in vendita, arancioni ribassati, verdi venduti; più
+        chiari se meno simili. Valore totale: {k(p.valore_min)}–
+        {k(p.valore_max)}.
       </figcaption>
     </figure>
   );
@@ -1108,9 +1529,17 @@ function InPocket({ price }: { price: number }) {
   const base = packages.find((x) => x.id === "base")!;
   const full = packages.find((x) => x.id === "completo")!;
   const rows = [
-    { name: "Con un'agenzia", cost: agency, note: `provvigione ${Math.round(agencyRate * 100)}% + IVA` },
+    {
+      name: "Con un'agenzia",
+      cost: agency,
+      note: `provvigione ${Math.round(agencyRate * 100)}% + IVA`,
+    },
     { name: `Ediligo ${base.name}`, cost: base.price, note: "prezzo fisso" },
-    { name: `Ediligo ${full.name}`, cost: full.price, note: "prezzo fisso, con i professionisti" },
+    {
+      name: `Ediligo ${full.name}`,
+      cost: full.price,
+      note: "prezzo fisso, con i professionisti",
+    },
   ];
   return (
     <section className="report-sec" id="r-tasca">
@@ -1120,7 +1549,9 @@ function InPocket({ price }: { price: number }) {
         </span>
         <h2>Quanto ti resta in tasca</h2>
       </div>
-      <p className="report-lead">Su una vendita a {euro(price)}, il prezzo probabile dopo la trattativa.</p>
+      <p className="report-lead">
+        Su una vendita a {euro(price)}, il prezzo probabile dopo la trattativa.
+      </p>
       <table className="pocket">
         <thead>
           <tr>
@@ -1145,17 +1576,25 @@ function InPocket({ price }: { price: number }) {
         </tbody>
       </table>
       <p className="pocket-save">
-        Con Ediligo risparmi da <strong>{euro(agency - full.price)}</strong> a <strong>{euro(agency - base.price)}</strong>.
+        Con Ediligo risparmi da <strong>{euro(agency - full.price)}</strong> a{" "}
+        <strong>{euro(agency - base.price)}</strong>.
       </p>
       <p className="small muted">
-        Esclusi in tutti i casi notaio (lo paga chi compra), tasse ed eventuale estinzione del mutuo.
+        Esclusi in tutti i casi notaio (lo paga chi compra), tasse ed eventuale
+        estinzione del mutuo.
       </p>
     </section>
   );
 }
 
 // Andamento dei prezzi OMI della zona: una linea sola, centro della forchetta per semestre.
-function OmiTrend({ history, zoneName }: { history: { p: string; mid: number }[]; zoneName: string }) {
+function OmiTrend({
+  history,
+  zoneName,
+}: {
+  history: { p: string; mid: number }[];
+  zoneName: string;
+}) {
   const h = history.slice(-20);
   const W = 640;
   const H = 160;
@@ -1168,15 +1607,33 @@ function OmiTrend({ history, zoneName }: { history: { p: string; mid: number }[]
   const first = h[0];
   const last = h[h.length - 1];
   const change = Math.round(((last.mid - first.mid) / first.mid) * 100);
-  const d = h.map((x, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(x.mid).toFixed(1)}`).join(" ");
+  const d = h
+    .map((x, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(x.mid).toFixed(1)}`)
+    .join(" ");
   return (
     <figure className="omi-trend">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Prezzi OMI della zona ${zoneName} dal ${first.p} al ${last.p}: da ${euro(first.mid)} a ${euro(last.mid)} al m², ${change >= 0 ? "+" : ""}${change}%.`}>
-        <line x1={pad.l} x2={W - pad.r} y1={H - pad.b} y2={H - pad.b} className="omi-base" />
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-label={`Prezzi OMI della zona ${zoneName} dal ${first.p} al ${last.p}: da ${euro(first.mid)} a ${euro(last.mid)} al m², ${change >= 0 ? "+" : ""}${change}%.`}
+      >
+        <line
+          x1={pad.l}
+          x2={W - pad.r}
+          y1={H - pad.b}
+          y2={H - pad.b}
+          className="omi-base"
+        />
         <path d={d} className="omi-line" />
         {h.map((x, i) => (
           <g key={x.p} className="omi-pt">
-            <rect x={X(i) - W / h.length / 2} y={0} width={W / h.length} height={H} fill="transparent">
+            <rect
+              x={X(i) - W / h.length / 2}
+              y={0}
+              width={W / h.length}
+              height={H}
+              fill="transparent"
+            >
               <title>{`${x.p}: ${euro(x.mid)} al m²`}</title>
             </rect>
             <circle cx={X(i)} cy={Y(x.mid)} r={i === h.length - 1 ? 5 : 0} />
@@ -1188,12 +1645,18 @@ function OmiTrend({ history, zoneName }: { history: { p: string; mid: number }[]
         <text x={W - pad.r} y={H - 6} textAnchor="end" className="omi-label">
           {last.p}
         </text>
-        <text x={X(h.length - 1) - 10} y={Y(last.mid) - 10} textAnchor="end" className="omi-value">
+        <text
+          x={X(h.length - 1) - 10}
+          y={Y(last.mid) - 10}
+          textAnchor="end"
+          className="omi-value"
+        >
           {euro(last.mid)}/m²
         </text>
       </svg>
       <figcaption>
-        Quotazioni OMI della zona {zoneName}, centro della forchetta, ultimi {h.length / 2} anni: {change >= 0 ? "+" : ""}
+        Quotazioni OMI della zona {zoneName}, centro della forchetta, ultimi{" "}
+        {h.length / 2} anni: {change >= 0 ? "+" : ""}
         {change}%. Passa sopra la linea per vedere ogni semestre.
       </figcaption>
     </figure>
@@ -1201,23 +1664,37 @@ function OmiTrend({ history, zoneName }: { history: { p: string; mid: number }[]
 }
 
 // Scarica il report in PDF con la stampa del browser: apre le risposte nascoste e dà al file un nome leggibile.
-function DownloadPdf({ address, className }: { address: string; className: string }) {
-  function download() {
-    const details = Array.from(document.querySelectorAll<HTMLDetailsElement>(".report details"));
-    const closed = details.filter((d) => !d.open);
-    closed.forEach((d) => (d.open = true));
-    const title = document.title;
-    document.title = `Report Ediligo - ${address.split(",")[0]}`;
-    const restore = () => {
-      closed.forEach((d) => (d.open = false));
-      document.title = title;
-      window.removeEventListener("afterprint", restore);
-    };
-    window.addEventListener("afterprint", restore);
-    window.print();
-  }
+// Stampa il report come PDF: apre le parti chiuse e dà al file un nome leggibile.
+export function printReport(address: string) {
+  const details = Array.from(
+    document.querySelectorAll<HTMLDetailsElement>(".report details"),
+  );
+  const closed = details.filter((d) => !d.open);
+  closed.forEach((d) => (d.open = true));
+  const title = document.title;
+  document.title = `Report Ediligo - ${address.split(",")[0]}`;
+  const restore = () => {
+    closed.forEach((d) => (d.open = false));
+    document.title = title;
+    window.removeEventListener("afterprint", restore);
+  };
+  window.addEventListener("afterprint", restore);
+  window.print();
+}
+
+function DownloadPdf({
+  address,
+  className,
+}: {
+  address: string;
+  className: string;
+}) {
   return (
-    <button type="button" className={className} onClick={download}>
+    <button
+      type="button"
+      className={className}
+      onClick={() => printReport(address)}
+    >
       <Icon name="doc" size={18} /> Scarica il PDF
     </button>
   );
@@ -1232,7 +1709,10 @@ function TrendChips({ zone }: { zone: Parameters<typeof zoneTrend>[0] }) {
   ].filter((x) => x.t);
   if (!items.length) return null;
   return (
-    <ul className="trend-chips" aria-label="Andamento dei prezzi OMI della zona">
+    <ul
+      className="trend-chips"
+      aria-label="Andamento dei prezzi OMI della zona"
+    >
       {items.map(({ label, t }) => {
         const pct = t!.pct * 100;
         const dir = pct > 0.5 ? "up" : pct < -0.5 ? "down" : "flat";
