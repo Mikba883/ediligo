@@ -13,6 +13,8 @@ export type Package = {
   price: number; // euro, IVA inclusa
   summary: string;
   includes: string[];
+  // Versione breve, per la pagina dei piani: pochi punti da leggere in un colpo d'occhio.
+  points: string[];
   cta: string;
 };
 
@@ -34,6 +36,7 @@ export const packages: Package[] = [
       "Valutazioni e report salvati nella tua area",
       "La lista dei documenti che servono per vendere",
     ],
+    points: [],
     cta: "Calcola il valore",
   },
   {
@@ -52,6 +55,13 @@ export const packages: Package[] = [
       "Segretaria AI: risponde ai contatti, filtra i compratori e fissa le visite negli orari che scegli tu",
       "Proposta d'acquisto e compromesso preparati su modelli controllati da un avvocato",
     ],
+    points: [
+      "Documenti controllati: sai cosa ti manca",
+      "Annuncio scritto e foto migliorate",
+      "Pubblichi tu sui portali, ti guidiamo noi",
+      "Segretaria AI che fissa le visite",
+      "Proposta e compromesso pronti",
+    ],
     cta: "Scegli Essenziale",
   },
   {
@@ -66,6 +76,13 @@ export const packages: Package[] = [
       "Verifica in Comune e relazione scritta",
       "L'avvocato controlla la tua proposta e il tuo compromesso prima della firma",
       "Una persona di Ediligo con te fino alla proposta",
+    ],
+    points: [
+      "Tutto l'Essenziale",
+      "APE fatto da un certificatore",
+      "Geometra: casa in regola, verificata in Comune",
+      "Avvocato che controlla proposta e compromesso",
+      "Una persona di Ediligo con te",
     ],
     cta: "Scegli Assistito",
   },

@@ -1,4 +1,5 @@
 import zoneData from "@/data/zone-milano.json";
+import italiaData from "@/data/zone-italia.json";
 
 export type Zone = {
   id: string;
@@ -11,9 +12,23 @@ export type Zone = {
   lat?: number;
   lng?: number;
   history?: { p: string; mid: number }[];
+  city?: string; // assente = Milano
 };
 
-export const zones: Zone[] = zoneData.zones as Zone[];
+export const DEFAULT_CITY = "Milano";
+
+// Milano ha confini e storico; gli altri capoluoghi di provincia solo le zone OMI dell'ultimo semestre.
+const milano: Zone[] = (zoneData.zones as Zone[]).map((z) => ({ ...z, city: DEFAULT_CITY }));
+const altre: Zone[] = italiaData.cities.flatMap((c) => c.zones as Zone[]);
+export const zones: Zone[] = [...milano, ...altre];
+
+export type City = { name: string; prov: string; region: string };
+export const cities: City[] = [
+  { name: DEFAULT_CITY, prov: "MI", region: "Lombardia" },
+  ...italiaData.cities.map((c) => ({ name: c.name, prov: c.prov, region: c.region })),
+];
+export const cityOfZone = (zoneId: string): string => zones.find((z) => z.id === zoneId)?.city ?? DEFAULT_CITY;
+export const zonesOfCity = (city: string): Zone[] => zones.filter((z) => z.city === city);
 export const zoneSource = {
   isSample: zoneData.source === "esempio",
   label: zoneData.source === "esempio" ? "Dati di esempio" : `Dati OMI ${zoneData.period ?? ""}`.trim(),
@@ -25,7 +40,7 @@ export function zoneForPoint(lat: number, lng: number): Zone | null {
   let best: Zone | null = null;
   let bestD = Infinity;
   const kx = Math.cos((lat * Math.PI) / 180);
-  for (const z of zones) {
+  for (const z of milano) {
     if (z.lat === undefined || z.lng === undefined) continue;
     const d = ((z.lng - lng) * kx) ** 2 + (z.lat - lat) ** 2;
     if (d < bestD) {

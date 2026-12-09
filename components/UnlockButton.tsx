@@ -54,28 +54,24 @@ export function UnlockButton({
 
   return (
     <div className="unlock-confirm" role="group" aria-label={`Conferma il piano ${name}`}>
-      <p className="small">
-        {upgrade ? (
-          <>
-            Passi al piano <strong>{name}</strong> pagando solo la differenza: <strong>{euro(price)}</strong>.
-          </>
-        ) : (
-          <>
-            Attivi il piano <strong>{name}</strong> a <strong>{euro(price)}</strong>, prezzo fisso, una volta sola.
-          </>
-        )}{" "}
-        Il pagamento online non è ancora attivo: le fasi si sbloccano subito e ti contattiamo noi per il pagamento.
+      <p className="unlock-title">Attivi il piano {name}?</p>
+      <p className="unlock-price">
+        <strong>{euro(price)}</strong>
+        <span>{upgrade ? "solo la differenza, una volta sola" : "una volta sola, niente percentuali"}</span>
+      </p>
+      <p className="small unlock-note">
+        Il piano si attiva subito. Il pagamento online arriva a breve: per ora ti contattiamo noi per pagare.
       </p>
       <div className="unlock-actions">
         <button type="button" className="btn btn-blue" onClick={confirm} disabled={busy}>
-          {busy ? "Attivo…" : "Conferma e sblocca"}
+          {busy ? "Attivo…" : `Sì, attiva ${name}`}
         </button>
-        <button type="button" className="btn btn-soft" onClick={() => setAsk(false)} disabled={busy}>
+        <button type="button" className="unlock-cancel" onClick={() => setAsk(false)} disabled={busy}>
           Annulla
         </button>
       </div>
       {error && (
-        <p className="small" role="alert">
+        <p className="small unlock-error" role="alert">
           {error}
         </p>
       )}
