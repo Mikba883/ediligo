@@ -6197,3 +6197,115 @@ textarea.input {
   margin: 0;
   font-size: clamp(1.25rem, 3vw, 1.5rem);
 }
+
+/* Report v3: icone di sezione, KPI con icona, chip di andamento (stile report di mercato) */
+.sec-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.sec-head h2 {
+  margin: 0;
+}
+.sec-ico {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 12px;
+}
+.sec-ico.sm {
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 9px;
+}
+.t-mint { background: var(--mint); color: var(--mint-ink); }
+.t-lilac { background: var(--lilac); color: var(--lilac-ink); }
+.t-peach { background: var(--peach); color: var(--peach-ink); }
+.t-sky { background: var(--sky); color: var(--sky-ink); }
+.t-butter { background: var(--butter); color: var(--butter-ink); }
+.t-rose { background: var(--rose); color: var(--rose-ink); }
+.report-card .card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.report-card .card-head .sec-ico {
+  background: white;
+}
+.report-kpis dt {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.report-kpis dt svg {
+  color: var(--lime);
+}
+.market dt {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.kpi-ico {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.trend-chips {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 1.1rem 0 0;
+  padding: 0;
+}
+.trend-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.9rem 0.55rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: white;
+}
+.trend-chip strong {
+  display: block;
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.trend-chip small {
+  color: var(--ink-3);
+  font-size: 0.75rem;
+}
+.trend-ico {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+}
+.trend-chip.up .trend-ico { background: var(--mint); color: var(--mint-ink); }
+.trend-chip.up strong { color: var(--mint-ink); }
+.trend-chip.down .trend-ico { background: var(--rose); color: var(--rose-ink); }
+.trend-chip.down strong { color: var(--rose-ink); }
+.trend-chip.flat .trend-ico { background: var(--surface); color: var(--ink-3); }
+.trend-src {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--ink-3);
+  font-size: 0.78rem;
+}
+@media print {
+  .sec-ico, .kpi-ico, .trend-ico {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
