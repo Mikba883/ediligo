@@ -71,8 +71,6 @@ export const packages: Package[] = [
   },
 ];
 
-// Acconto rimborsabile per prenotare un pacchetto (test di disponibilità a pagare).
-export const depositEuro = 39;
 
 // Provvigione tipica di un'agenzia a carico del venditore a Milano.
 export const agencyRate = 0.03;

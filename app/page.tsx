@@ -7,7 +7,7 @@ import { SidePromo } from "@/components/SidePromo";
 import { Timeline } from "@/components/Timeline";
 import { CommissionCalc } from "@/components/CommissionCalc";
 import { Footer, TopBar } from "@/components/Site";
-import { depositEuro, euro, packages, upgradeEuro } from "@/lib/site";
+import { agencyRate, euro, packages, upgradeEuro, vatRate } from "@/lib/site";
 
 const faqs = [
   {
@@ -151,8 +151,8 @@ export default function Home() {
                 <dd>2 minuti</dd>
               </div>
               <div>
-                <dt>di Milano con i prezzi OMI ufficiali</dt>
-                <dd>42 zone</dd>
+                <dt>che ti restano in tasca su una casa da 450.000 € rispetto all&apos;agenzia</dt>
+                <dd>{euro(Math.round((450000 * agencyRate * (1 + vatRate) - packages.find((p) => p.id === "base")!.price) / 500) * 500)}</dd>
               </div>
             </dl>
           </div>
@@ -171,7 +171,7 @@ export default function Home() {
             <div className="head">
               <h2 id="prezzi-title">Un prezzo fisso. Niente percentuali.</h2>
               <p className="sub">
-                Prenoti con un acconto di {euro(depositEuro)}, rimborsabile. Paghi il resto solo quando partiamo.
+                Valuti casa gratis. Scegli un piano solo quando ti serve, e lo paghi una volta sola.
               </p>
             </div>
             <div className="prices">
