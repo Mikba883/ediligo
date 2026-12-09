@@ -73,6 +73,7 @@ export async function createProperty(
   accountId: string,
   house: Record<string, unknown>,
   valuation: Record<string, unknown> | null,
+  mode?: string,
 ): Promise<string | null> {
   const c = db();
   if (!c) return null;
@@ -82,7 +83,7 @@ export async function createProperty(
     body: JSON.stringify({
       account_id: accountId,
       address: typeof house.address === "string" ? house.address.slice(0, 200) : null,
-      mode: typeof valuation?.mode === "string" ? valuation.mode : null,
+      mode: mode ?? (typeof valuation?.mode === "string" ? valuation.mode : null),
       house,
       valuation,
     }),

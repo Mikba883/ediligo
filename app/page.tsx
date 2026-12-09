@@ -1,47 +1,58 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
-import { PhoneHero } from "@/components/PhoneHero";
 import { SlideCta } from "@/components/SlideCta";
-import { SidePromo } from "@/components/SidePromo";
-import { Timeline } from "@/components/Timeline";
 import { CommissionCalc } from "@/components/CommissionCalc";
 import { Footer, TopBar } from "@/components/Site";
-import { agencyRate, euro, packages, upgradeEuro, vatRate } from "@/lib/site";
+import { euro, packages, upgradeEuro } from "@/lib/site";
 
-const faqs = [
+// Variante B della home, più semplice: una sola azione, la consulenza gratuita.
+// La variante A (con la valutazione) è in app/v1/page.tsx e resta online per i test A/B.
+
+const CONSULENZA = { href: "/consulenza", label: "Consulenza gratuita", short: "Consulenza" };
+
+const does = [
   {
-    q: "Ediligo è un'agenzia?",
-    a: "No. Non cerchiamo acquirenti al posto tuo, non trattiamo il prezzo e non prendiamo percentuali. Ti diamo un'app e dei professionisti, a prezzo fisso. La vendita resta tua.",
+    icon: "doc",
+    title: "Legge i documenti",
+    text: "Rogito o successione, visura, planimetria, ipoteche, APE e pratiche del Comune: ne estrae i dati che contano.",
   },
   {
-    q: "Chi paga?",
-    a: "Solo tu, e solo il piano che scegli. Chi compra casa non paga niente a Ediligo.",
+    icon: "target",
+    title: "Li incrocia",
+    text: "Confronta intestatari, ipoteche, planimetria e progetto approvato, e ti dà il semaforo.",
   },
   {
-    q: "La valutazione è affidabile?",
-    a: "Partiamo dalle quotazioni OMI dell'Agenzia delle Entrate per la tua zona e le correggiamo con le caratteristiche della casa. Ti mostriamo ogni passaggio. È una stima, non una perizia: se ti serve una perizia firmata, la fa un tecnico del network.",
+    icon: "list",
+    title: "Prepara le richieste",
+    text: "Delega per il Comune, accesso agli atti, rettifica catastale, proposta e preliminare già compilati.",
   },
   {
-    q: "E se i documenti non sono in regola?",
-    a: "Meglio saperlo adesso che davanti al notaio. Il geometra ti spiega cosa non torna e quanto costa sistemarlo, con un preventivo scritto. Decidi tu.",
-  },
-  {
-    q: "Le foto con l'AI non ingannano chi compra?",
-    a: "Miglioriamo luce, colori e prospettiva. L'arredo virtuale è sempre dichiarato nell'annuncio. Non nascondiamo difetti e non cambiamo le misure: chi visita trova la casa delle foto.",
-  },
-  {
-    q: "Devo dare a qualcuno le chiavi di casa?",
-    a: "No. Le visite le fai tu, quando vuoi tu. La segretaria AI ti manda solo persone già filtrate e prenota negli orari che hai scelto.",
+    icon: "calendar",
+    title: "Organizza",
+    text: "Documenti in ordine e schede pronte per geometra, certificatore e notaio. Tu sai sempre cosa viene dopo.",
   },
 ];
 
-const portals = [
-  // Versioni monocromatiche, tutte dello stesso colore; altezza scelta perché pesino uguale a colpo d'occhio
-  { name: "Immobiliare.it", src: "/immagini/loghi/logo-immobiliare-it-mono.png", w: 423, h: 70, show: 24 },
-  { name: "Idealista", src: "/immagini/loghi/logo-idealista-mono.png", w: 580, h: 108, show: 25 },
-  { name: "Casa.it", src: "/immagini/loghi/logo-casa-it-mono.png", w: 430, h: 145, show: 34 },
-  { name: "Subito", src: "/immagini/loghi/logo-subito-mono.png", w: 658, h: 156, show: 29 },
+const lights = [
+  {
+    light: "verde",
+    dot: "🟢",
+    title: "Tutto torna",
+    text: "Intestatari giusti, nessuna ipoteca, APE valido. Puoi andare avanti.",
+  },
+  {
+    light: "giallo",
+    dot: "🟡",
+    title: "Da gestire",
+    text: "Mutuo da chiudere, eredità da controllare, casa comprata da meno di 5 anni, APE vicino alla scadenza. Ti diciamo cosa fare.",
+  },
+  {
+    light: "rosso",
+    dot: "🔴",
+    title: "Serve un professionista",
+    text: "Intestatario diverso dal venditore, planimetria diversa dalla casa, lavori senza pratica. Ti mettiamo in contatto con chi lo sistema.",
+  },
 ];
 
 const pros = [
@@ -53,25 +64,47 @@ const pros = [
   },
   {
     title: "Certificatore APE",
-    text: "Sopralluogo e attestato energetico, fissati da noi. Nel piano Assistito.",
+    text: "Sopralluogo e attestato energetico, fissati da noi.",
     src: "/immagini/team/team-05-ingegneri-sopralluogo.jpg",
     alt: "Due tecnici durante un sopralluogo",
   },
   {
     title: "Avvocato",
-    text: "Rilegge proposta e compromesso prima che tu firmi. Niente sorprese dal notaio.",
+    text: "Rilegge proposta e compromesso prima che tu firmi.",
     src: "/immagini/team/team-06-firma-contratto.jpg",
     alt: "Firma di un contratto su una scrivania",
   },
 ];
 
+const faqs = [
+  {
+    q: "Cos'è la consulenza gratuita?",
+    a: "Rispondi a qualche domanda sulla casa (2 minuti), poi ti chiamiamo noi. Ti diciamo cosa ti serve per vendere e cosa potrebbe bloccarti. Non paghi niente e non ti impegni a niente.",
+  },
+  {
+    q: "Ediligo è un'agenzia?",
+    a: "No. Non cerchiamo acquirenti al posto tuo, non trattiamo il prezzo e non prendiamo percentuali. Ti diamo uno strumento e dei professionisti, a prezzo fisso.",
+  },
+  {
+    q: "L'AI firma o certifica i documenti?",
+    a: "No. L'AI legge, incrocia, prepara e organizza. Le firme e le certificazioni restano a notaio, geometra, certificatore e avvocato.",
+  },
+  {
+    q: "E se i documenti non sono in regola?",
+    a: "Meglio saperlo adesso che davanti al notaio. Il semaforo ti dice cosa non torna; il geometra ti spiega quanto costa sistemarlo, con un preventivo scritto. Decidi tu.",
+  },
+  {
+    q: "Chi paga?",
+    a: "Solo tu, e solo il piano che scegli. La consulenza è gratis, chi compra non paga niente a Ediligo.",
+  },
+];
 
 export default function Home() {
+  const paid = packages.filter((p) => p.id !== "gratis");
   return (
     <>
-      <TopBar promo />
+      <TopBar cta={CONSULENZA} account="/area" />
       <main id="contenuto">
-        {/* Apertura: poche parole, un gesto */}
         <section className="hero">
           <div className="wrap hero-grid">
             <div>
@@ -79,45 +112,95 @@ export default function Home() {
                 Vendi casa da privato.
                 <span className="soft">Senza stress.</span>
               </h1>
-              <p className="sub">Valutazione, documenti, annuncio e visite in un&apos;app. La provvigione resta a te.</p>
+              <p className="sub">
+                Controlliamo i documenti, prepariamo le richieste e ti affianchiamo i professionisti. La provvigione resta a
+                te.
+              </p>
               <div className="hero-slide">
-                <SlideCta />
+                <SlideCta href={CONSULENZA.href} label="Scorri per la consulenza gratuita" />
                 <p className="hero-alt">
-                  Gratis, in 2 minuti. Parti da dove vuoi: <Link href="/valuta?da=link">link dell&apos;annuncio</Link>,{" "}
-                  <Link href="/valuta?da=documenti">visura</Link> o <Link href="/valuta">qualche domanda</Link>.
+                  Gratis. Qualche domanda sulla casa, poi ti chiamiamo noi. <Link href="/consulenza">Inizia ora</Link>
                 </p>
               </div>
             </div>
-            <PhoneHero />
+            <div className="hero-check" aria-label="Esempio di semaforo dei documenti" role="img">
+              <div className="semaforo is-giallo" aria-hidden="true">
+                <div className="semaforo-head">
+                  <span className="semaforo-dot">🟡</span>
+                  <strong>Da gestire</strong>
+                </div>
+                <ul className="semaforo-items">
+                  <li>
+                    <span>🟡</span>
+                    <span>
+                      C&apos;è un&apos;ipoteca: il mutuo va chiuso al rogito. <small>· Banca</small>
+                    </span>
+                  </li>
+                  <li>
+                    <span>🟢</span>
+                    <span>Il venditore è tra gli intestatari.</span>
+                  </li>
+                  <li>
+                    <span>🟢</span>
+                    <span>APE valido fino al 3 marzo 2031.</span>
+                  </li>
+                  <li>
+                    <span>🟢</span>
+                    <span>Progetto approvato e planimetria corrispondono.</span>
+                  </li>
+                </ul>
+                <p className="small muted">Letti dall&apos;AI: rogito, visura, planimetria, ipoteche, APE, pratiche.</p>
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* Portali */}
-        <section className="portals" aria-labelledby="portali-title">
-          <div className="wrap portals-row">
-            <p id="portali-title">Pubblichi tu, come privato, dove cercano tutti</p>
-            <ul>
-              {portals.map((p) => (
-                <li key={p.name}>
-                  <Image src={p.src} alt={p.name} width={p.w} height={p.h} style={{ height: p.show }} />
+        <section className="section" id="servizi" aria-labelledby="servizi-title">
+          <div className="wrap">
+            <div className="head head-center">
+              <h2 id="servizi-title">Quattro cose fatte bene.</h2>
+              <p className="sub">
+                L&apos;AI di Ediligo legge, incrocia, prepara e organizza. Non firma e non certifica nulla: quello resta ai
+                professionisti.
+              </p>
+            </div>
+            <ol className="does">
+              {does.map((d, i) => (
+                <li key={d.title}>
+                  <span className="does-ico" aria-hidden="true">
+                    <Icon name={d.icon} size={22} />
+                  </span>
+                  <small>{i + 1}</small>
+                  <h3>{d.title}</h3>
+                  <p>{d.text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className="section section-tight" aria-labelledby="semaforo-title">
+          <div className="wrap">
+            <div className="head">
+              <h2 id="semaforo-title">Il semaforo dei documenti.</h2>
+              <p className="sub">Sai subito se puoi vendere tranquillo o cosa va sistemato prima.</p>
+            </div>
+            <ul className="lights">
+              {lights.map((l) => (
+                <li key={l.light} className={`semaforo is-${l.light}`}>
+                  <div className="semaforo-head">
+                    <span className="semaforo-dot" aria-hidden="true">
+                      {l.dot}
+                    </span>
+                    <strong>{l.title}</strong>
+                  </div>
+                  <p>{l.text}</p>
                 </li>
               ))}
             </ul>
           </div>
         </section>
 
-        {/* Servizi: il percorso in 7 passi */}
-        <section className="section" id="servizi" aria-labelledby="servizi-title">
-          <div className="wrap">
-            <div className="head head-center">
-              <h2 id="servizi-title">Tutto quello che fa un&apos;agenzia. Tranne la provvigione.</h2>
-              <p className="sub">Sette passi dalla valutazione al rogito: cosa succede, quanto ci vuole, chi ti aiuta e cosa fai tu.</p>
-            </div>
-            <Timeline />
-          </div>
-        </section>
-
-        {/* Professionisti */}
         <section className="section section-tight" aria-labelledby="pro-title">
           <div className="wrap">
             <div className="head">
@@ -138,51 +221,27 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Numeri */}
-        <section className="section section-tight" aria-label="Ediligo in numeri">
-          <div className="wrap">
-            <dl className="numbers">
-              <div>
-                <dt>di provvigione sulla vendita</dt>
-                <dd>0%</dd>
-              </div>
-              <div>
-                <dt>per sapere quanto vale</dt>
-                <dd>2 minuti</dd>
-              </div>
-              <div>
-                <dt>che ti restano in tasca su una casa da 450.000 € rispetto all&apos;agenzia</dt>
-                <dd>{euro(Math.round((450000 * agencyRate * (1 + vatRate) - packages.find((p) => p.id === "base")!.price) / 500) * 500)}</dd>
-              </div>
-            </dl>
-          </div>
-        </section>
-
-        {/* Calcolo della provvigione */}
         <section className="section section-tight" aria-label="Calcolo della provvigione">
           <div className="wrap">
-            <CommissionCalc />
+            <CommissionCalc cta={{ href: "/consulenza", label: "Chiedi la consulenza gratuita" }} />
           </div>
         </section>
 
-        {/* Prezzi */}
         <section className="section section-tight" id="prezzi" aria-labelledby="prezzi-title">
           <div className="wrap">
             <div className="head">
-              <h2 id="prezzi-title">Un prezzo fisso. Niente percentuali.</h2>
-              <p className="sub">
-                Valuti casa gratis. Scegli un piano solo quando ti serve, e lo paghi una volta sola.
-              </p>
+              <h2 id="prezzi-title">La consulenza è gratis. Poi un prezzo fisso.</h2>
+              <p className="sub">Scegli un piano solo quando ti serve, e lo paghi una volta sola.</p>
             </div>
-            <div className="prices">
-              {packages.map((p) => (
+            <div className="prices prices-two">
+              {paid.map((p) => (
                 <div key={p.id} className={`price-card${p.id === "completo" ? " hot" : ""}`}>
                   {p.id === "completo" && <span className="pill">Consigliato</span>}
                   <h3>{p.name}</h3>
-                  <div className="amount">{p.price === 0 ? "Gratis" : euro(p.price)}</div>
+                  <div className="amount">{euro(p.price)}</div>
                   <p style={{ opacity: 0.85 }}>{p.summary}</p>
                   <ul>
-                    {p.includes.map((i) => (
+                    {p.points.map((i) => (
                       <li key={i}>
                         <span className="tick">
                           <Icon name="check" size={13} stroke={3} />
@@ -191,23 +250,19 @@ export default function Home() {
                       </li>
                     ))}
                   </ul>
-                  <Link
-                    href={p.id === "gratis" ? "/valuta" : `/valuta?pacchetto=${p.id}`}
-                    className={`btn ${p.id === "completo" ? "btn-white" : "btn-ink"}`}
-                  >
-                    {p.id === "gratis" ? "Valuta casa gratis" : `Inizia con ${p.name}`}
+                  <Link href={CONSULENZA.href} className={`btn ${p.id === "completo" ? "btn-white" : "btn-ink"}`}>
+                    Parti dalla consulenza gratuita
                   </Link>
                 </div>
               ))}
             </div>
             <p className="small muted" style={{ marginTop: "1rem" }}>
               Hai già l&apos;Essenziale? Passi all&apos;Assistito pagando solo la differenza: {euro(upgradeEuro)}. Prezzi IVA
-              inclusa. Sanatorie e casi particolari (mutuo da chiudere, eredità, edilizia convenzionata…) hanno un preventivo a parte, sempre a prezzo fisso.
+              inclusa. Sanatorie e casi particolari hanno un preventivo a parte, sempre a prezzo fisso.
             </p>
           </div>
         </section>
 
-        {/* Domande */}
         <section className="section section-tight" id="domande" aria-labelledby="faq-title">
           <div className="wrap faq-grid">
             <div>
@@ -224,16 +279,21 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Chiusura */}
         <section className="section section-tight">
           <div className="wrap">
             <div className="closing closing-photo">
-              <Image src="/immagini/team/team-09-consegna-chiavi.jpg" alt="" fill sizes="(max-width: 1200px) 100vw, 1180px" className="closing-bg" />
+              <Image
+                src="/immagini/team/team-09-consegna-chiavi.jpg"
+                alt=""
+                fill
+                sizes="(max-width: 1200px) 100vw, 1180px"
+                className="closing-bg"
+              />
               <div className="closing-inner">
-                <h2>Quanto vale casa tua? Scoprilo in 2 minuti.</h2>
-                <p className="sub">Link dell&apos;annuncio, visura o qualche domanda: scegli tu da dove partire.</p>
+                <h2>Prima di vendere, una chiacchierata gratis.</h2>
+                <p className="sub">Qualche domanda sulla casa, poi ti chiamiamo noi e ti diciamo da dove partire.</p>
                 <div className="closing-form">
-                  <SlideCta dark />
+                  <SlideCta dark href={CONSULENZA.href} label="Scorri per la consulenza gratuita" />
                 </div>
               </div>
             </div>
@@ -241,7 +301,6 @@ export default function Home() {
         </section>
       </main>
       <Footer />
-      <SidePromo />
     </>
   );
 }

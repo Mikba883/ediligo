@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 // Accesso con il cellulare: niente password, arriva un codice via SMS.
-export function AccountLogin() {
+// signup: dove nasce l'account (valutazione nella home A, consulenza nella home B).
+export function AccountLogin({ signup = "valuta" }: { signup?: "valuta" | "consulenza" } = {}) {
   const router = useRouter();
   const [phone, setPhone] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -131,7 +132,16 @@ export function AccountLogin() {
       )}
 
       <p className="small muted login-new">
-        Non hai ancora un account? <Link href="/valuta">Fai la valutazione gratis</Link>: l&apos;account nasce lì.
+        Non hai ancora un account?{" "}
+        {signup === "consulenza" ? (
+          <>
+            <Link href="/consulenza">Chiedi la consulenza gratuita</Link>: l&apos;account nasce lì.
+          </>
+        ) : (
+          <>
+            <Link href="/valuta">Fai la valutazione gratis</Link>: l&apos;account nasce lì.
+          </>
+        )}
       </p>
     </div>
   );

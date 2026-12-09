@@ -6,7 +6,10 @@ Servizi per chi vende casa da privato a Milano: quotazione con dati OMI, control
 
 | Percorso | Contenuto |
 |---|---|
-| `/` | Landing page: "Vendi casa da privato. Senza stress.", campo indirizzo come CTA principale, telefono con l'app, griglia dei servizi, calcolatore della provvigione (venditore e acquirente), tre passi, prezzi, domande, barra CTA fissa su telefono |
+| `/` | Home B (attuale): "Vendi casa da privato. Senza stress.", una sola azione: la consulenza gratuita. Le quattro cose che fa l'AI, il semaforo, professionisti, calcolatore, prezzi, domande |
+| `/consulenza` | Questionario della consulenza (indirizzo + 8 domande, poi nome e cellulare). Niente codice SMS: crea account e casa e porta all'area riservata |
+| `/area` | Area riservata semplificata: 1 consulenza (con un primo semaforo dalle risposte), 2 documenti letti e incrociati, 3 richieste e moduli (in arrivo), 4 professionisti |
+| `/v1` | Home A (la precedente, per i test A/B): "Vendi casa da privato. Senza stress.", campo indirizzo come CTA principale, telefono con l'app, griglia dei servizi, calcolatore della provvigione (venditore e acquirente), tre passi, prezzi, domande, barra CTA fissa su telefono |
 | `/valuta` | "Scopri quanto vale casa tua": indirizzo (o link dell'annuncio) → analisi dell'indirizzo → domande, una per schermata → nome e cellulare → codice SMS → valutazione. Si può aprire già con l'indirizzo: `/valuta?indirizzo=Via...` |
 | `/brand` | Studio grafico v2 (logo, colori, tinte dei servizi, caratteri) |
 | `/privacy` | Bozza di informativa, da validare con un legale |
@@ -102,3 +105,10 @@ L'AI di Ediligo legge i documenti, li incrocia, prepara le richieste e organizza
 3. **Prepara richieste e documenti**: da fare (delega e accesso agli atti, rettifica catastale, proposta e preliminare, imposte e registrazione, schede per geometra e certificatore).
 
 I documenti letti prima di questa versione non hanno `fatti`: vanno ricaricati per entrare nel semaforo. I vecchi tipi "conformità" e "condominio" non compaiono più nel pannello.
+
+## Home B: consulenza gratuita senza SMS
+
+- `/api/consulenza` salva il contatto (`leads`, `need = "Consulenza gratuita"`, risposte in `survey`, migrazione `0010_consulenza.sql`; senza la migrazione si salva senza risposte) e, se il numero è nuovo, crea account e casa (`mode = "consulenza"`, risposte in `house.survey`) e apre la sessione.
+- Se il numero ha già un account la sessione **non** si apre: chiunque potrebbe scrivere il numero di un altro. Il contatto si salva lo stesso e per entrare serve il codice SMS.
+- Chi ha solo case della consulenza e apre `/casa` viene mandato a `/area`.
+- Domande e primo semaforo dalle risposte: `lib/consulenza.ts`.
