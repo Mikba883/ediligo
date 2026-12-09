@@ -63,7 +63,17 @@ export const saveComparables = (id: string, phone: string, comparables: string) 
   update(id, phone, { comparables, status: "searched" });
 export const saveReport = (id: string, phone: string, report: Report, photoCount: number) =>
   update(id, phone, { report, photo_count: photoCount, status: "done" });
-export const markFailed = (id: string, phone: string) => update(id, phone, { status: "failed" });
+export const markFailed = (id: string, phone: string, error?: unknown) =>
+  update(id, phone, { status: "failed", error: errorText(error) });
+
+// Testo breve dell'errore, per capire dal database perché un report non è riuscito.
+function errorText(e: unknown): string | null {
+  if (e == null) return null;
+  const parts = [e instanceof Error ? `${e.name}: ${e.message}` : String(e)];
+  const status = (e as { status?: unknown }).status;
+  if (status) parts.unshift(`HTTP ${status}`);
+  return parts.join(" · ").slice(0, 2000);
+}
 
 // Legge la richiesta salvata al passaggio 1 (dati della casa e annunci trovati), solo se è dello stesso telefono.
 export async function loadStarted(

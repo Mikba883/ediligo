@@ -59,7 +59,7 @@ export async function POST(req: Request) {
     await saveReport(body.id, phone, report, photos.length + input.photoUrls.length);
     return NextResponse.json({ report });
   } catch (e) {
-    await markFailed(body.id, phone);
+    await markFailed(body.id, phone, e);
     console.error("report/generate", e);
     const msg =
       e instanceof AiRefusal ? "Non siamo riusciti a scrivere il report per questa casa." : "Il report non è riuscito. Riprova tra poco.";

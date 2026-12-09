@@ -41,7 +41,7 @@ export async function POST(req: Request) {
     await saveComparables(id, phone, text);
     return NextResponse.json({ id, comparables: text, searches });
   } catch (e) {
-    await markFailed(id, phone);
+    await markFailed(id, phone, e);
     console.error("report/comparables", e);
     const msg =
       e instanceof AiRefusal
