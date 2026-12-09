@@ -5788,3 +5788,52 @@ textarea.input {
     align-items: flex-start;
   }
 }
+
+/* Report: scarica in PDF */
+.report-top-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.5rem;
+}
+.print-cover {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 12mm;
+  }
+  .report-top-actions,
+  .old-report {
+    display: none !important;
+  }
+  .print-cover {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 0.6rem;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid var(--ink);
+    font-size: 9pt;
+    color: var(--ink-2);
+  }
+  .report h2,
+  .report h3 {
+    break-after: avoid;
+  }
+  .report-lead,
+  .report-sec > h2 + * {
+    break-before: avoid;
+  }
+  .scenarios,
+  .pocket,
+  .omi-trend,
+  .report-two,
+  .objections details,
+  .checklist li {
+    break-inside: avoid;
+  }
+  .objections details > summary {
+    list-style: none;
+  }
+}

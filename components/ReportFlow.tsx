@@ -507,7 +507,14 @@ export function ReportView({
 
   return (
     <article className="report">
+      <div className="print-cover" aria-hidden="true">
+        <Logo />
+        <span>Report di valutazione · {date.toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" })}</span>
+      </div>
       <header className="report-head">
+        <div className="report-top-actions">
+          <DownloadPdf address={house.address} className="btn btn-soft" />
+        </div>
         <h1 ref={titleRef} tabIndex={-1}>
           Il report di casa tua.
         </h1>
@@ -931,9 +938,7 @@ export function ReportView({
       </footer>
 
       <div className="next-grid report-actions">
-        <button type="button" className="btn btn-ink" onClick={() => window.print()}>
-          Salva in PDF
-        </button>
+        <DownloadPdf address={house.address} className="btn btn-ink" />
         <Link href="/casa" className="btn btn-soft">
           Vai a La mia casa
         </Link>
@@ -1135,5 +1140,28 @@ function OmiTrend({ history, zoneName }: { history: { p: string; mid: number }[]
         {change}%. Passa sopra la linea per vedere ogni semestre.
       </figcaption>
     </figure>
+  );
+}
+
+// Scarica il report in PDF con la stampa del browser: apre le risposte nascoste e dà al file un nome leggibile.
+function DownloadPdf({ address, className }: { address: string; className: string }) {
+  function download() {
+    const details = Array.from(document.querySelectorAll<HTMLDetailsElement>(".report details"));
+    const closed = details.filter((d) => !d.open);
+    closed.forEach((d) => (d.open = true));
+    const title = document.title;
+    document.title = `Report Ediligo - ${address.split(",")[0]}`;
+    const restore = () => {
+      closed.forEach((d) => (d.open = false));
+      document.title = title;
+      window.removeEventListener("afterprint", restore);
+    };
+    window.addEventListener("afterprint", restore);
+    window.print();
+  }
+  return (
+    <button type="button" className={className} onClick={download}>
+      <Icon name="doc" size={18} /> Scarica il PDF
+    </button>
   );
 }
