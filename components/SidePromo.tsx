@@ -6,9 +6,11 @@ import { useEffect, useState } from "react";
 import { Icon } from "./Icon";
 
 // Banner laterale: compare dopo un po' di scorrimento. Chiuso con la X non torna più (resta salvato nel browser).
-const KEY = "ediligo-banner-chiuso";
+// variant: valutazione (home A) o consulenza gratuita (home B). Ognuna ha la sua chiave: chiuderne una non nasconde l'altra.
+const KEYS = { valuta: "ediligo-banner-chiuso", consulenza: "ediligo-banner-consulenza-chiuso" };
 
-export function SidePromo() {
+export function SidePromo({ variant = "valuta" }: { variant?: "valuta" | "consulenza" }) {
+  const KEY = KEYS[variant];
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -25,7 +27,7 @@ export function SidePromo() {
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [KEY]);
 
   function close() {
     setShow(false);
@@ -35,6 +37,36 @@ export function SidePromo() {
   }
 
   if (!show) return null;
+  if (variant === "consulenza")
+    return (
+      <aside className="side-promo" aria-label="Consulenza gratuita">
+        <button type="button" className="side-promo-x" onClick={close} aria-label="Chiudi e non mostrare più">
+          <Icon name="close" size={18} />
+        </button>
+        <div className="side-promo-media">
+          <Image src="/immagini/team/team-01-professionista.jpg" alt="" fill sizes="300px" />
+          <span className="side-promo-value">
+            <small>Consulenza</small>
+            Gratis, ti chiamiamo noi
+          </span>
+        </div>
+        <p className="side-promo-title">
+          Vuoi vendere casa? <span>Parliamone gratis.</span>
+        </p>
+        <div className="side-promo-row">
+          <span>
+            Provvigione
+            <br />
+            sulla vendita
+          </span>
+          <strong>0%</strong>
+          <small>con un&apos;agenzia di solito 3% + IVA</small>
+        </div>
+        <Link href="/consulenza" className="btn btn-blue side-promo-btn" onClick={close}>
+          Prenota la consulenza
+        </Link>
+      </aside>
+    );
   return (
     <aside className="side-promo" aria-label="Valutazione gratuita">
       <button type="button" className="side-promo-x" onClick={close} aria-label="Chiudi e non mostrare più">
