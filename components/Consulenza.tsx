@@ -64,7 +64,8 @@ export function Consulenza() {
     if (name.trim().length < 2) return setError("Scrivi il tuo nome.");
     if (!/^3\d{8,9}$/.test(phone.replace(/[\s.\-()]/g, "").replace(/^(\+39|0039)/, "")))
       return setError("Scrivi un numero di cellulare italiano, per esempio 347 123 4567.");
-    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError("L'email non sembra giusta.");
+    if (!email.trim()) return setError("Scrivi la tua email.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError("L'email non sembra giusta.");
     if (!privacy) return setError("Per richiamarti ci serve il consenso privacy.");
     setBusy(true);
     setError("");
@@ -254,12 +255,14 @@ export function Consulenza() {
                   </div>
                 </div>
                 <div className="field full">
-                  <label htmlFor="s-email">Email (facoltativa)</label>
+                  <label htmlFor="s-email">Email</label>
                   <input
                     id="s-email"
                     className="input"
                     type="email"
                     autoComplete="email"
+                    required
+                    placeholder="nome@email.it"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     maxLength={200}
@@ -305,12 +308,11 @@ export function Consulenza() {
                 Richiesta ricevuta.
               </h1>
               <p className="sub">
-                Ti chiamiamo noi per la consulenza. Questo numero ha già un&apos;area riservata: per entrare ti mandiamo un
-                codice via SMS.
+                Ti chiamiamo noi per la consulenza. Questo numero è già registrato: abbiamo aggiunto la tua richiesta.
               </p>
               <div className="q-actions">
-                <Link href="/area" className="btn btn-blue btn-lg">
-                  Entra nella tua area <Icon name="arrow" size={18} />
+                <Link href="/" className="btn btn-blue btn-lg">
+                  Torna alla home <Icon name="arrow" size={18} />
                 </Link>
               </div>
             </>
