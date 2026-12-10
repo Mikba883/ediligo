@@ -1,0 +1,82 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { AdminChat } from "@/components/admin/AdminChat";
+import { AdminShell } from "@/components/admin/AdminShell";
+import { DocViewer, type AdminDocRow } from "@/components/admin/DocViewer";
+import { Icon } from "@/components/Icon";
+import { requireAdmin } from "@/lib/admin";
+import { adminDocs, loadClient } from "@/lib/admin-db";
+import { fmtPhone } from "@/lib/area";
+import { listChat } from "@/lib/chat-db";
+import { DOC_KINDS } from "@/lib/documents";
+
+export const dynamic = "force-dynamic";
+
+export default async function AdminCliente({ params }: { params: Promise<{ id: string }> }) {
+  const phone = await requireAdmin();
+  const { id } = await params;
+  const c = await loadClient(id);
+  if (!c) notFound();
+  const { property: p, account: a, email } = c;
+  const [docs, chat] = await Promise.all([adminDocs(p.id), listChat(a.id, 500)]);
+
+  const seen = new Set<string>();
+  const rows: AdminDocRow[] = docs
+    .map((d) => {
+      const kind = DOC_KINDS.find((k) => k.id === d.kind);
+      const latest = !seen.has(d.kind);
+      seen.add(d.kind);
+      return {
+        id: d.id,
+        kind: d.kind,
+        kindName: kind?.name ?? d.kind,
+        required: kind?.required ?? false,
+        filename: d.filename,
+        mime: d.mime,
+        size: d.size,
+        status: d.status,
+        created_at: d.created_at,
+        latest,
+        summary: d.check?.sintesi ?? null,
+      };
+    })
+    .sort((x, y) => DOC_KINDS.findIndex((k) => k.id === x.kind) - DOC_KINDS.findIndex((k) => k.id === y.kind));
+  const missing = DOC_KINDS.filter((k) => !seen.has(k.id)).map((k) => ({ name: k.name, required: k.required }));
+
+  return (
+    <AdminShell section="clienti" phone={phone}>
+      <Link href="/admin/clienti" className="adm-back">
+        <Icon name="back" size={16} /> Tutti i clienti
+      </Link>
+      <header className="adm-head adm-head-row">
+        <div>
+          <h1>{a.name || "Senza nome"}</h1>
+          <p>
+            {p.address ?? "Casa senza indirizzo"} · <a href={`tel:${a.phone}`}>{fmtPhone(a.phone)}</a>
+            {email && (
+              <>
+                {" "}
+                · <a href={`mailto:${email}`}>{email}</a>
+              </>
+            )}
+          </p>
+        </div>
+        <Link href={`/admin/lead/${a.id}`} className="btn btn-sm">
+          Scheda CRM e note <Icon name="arrow" size={14} />
+        </Link>
+      </header>
+
+      <section className="adm-card">
+        <h2>
+          Documenti <small className="adm-sub">{seen.size}/{DOC_KINDS.length} caricati</small>
+        </h2>
+        <DocViewer docs={rows} missing={missing} />
+      </section>
+
+      <section className="adm-card">
+        <h2>Chat</h2>
+        <AdminChat accountId={a.id} propertyId={p.id} initial={chat} />
+      </section>
+    </AdminShell>
+  );
+}

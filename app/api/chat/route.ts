@@ -2,37 +2,85 @@ import { NextResponse } from "next/server";
 import { getAccount, listProperties } from "@/lib/accounts";
 import { chatReply, type ChatTurn } from "@/lib/ai-chat";
 import { isPremium, planLabel } from "@/lib/area";
+import { addChat, listChat, type ChatRow } from "@/lib/chat-db";
 import { DOC_KINDS, listDocs } from "@/lib/documents";
 import { saveLead } from "@/lib/leads";
 import { sessionPhone } from "@/lib/session";
 
 // Chat dell'area riservata. Solo per chi è dentro l'area (sessione).
-// Se l'assistente passa la conversazione a un operatore, la salviamo come contatto (leads) con tutta la chat.
+// La conversazione si salva sul server (migrazione 0011): così l'admin la legge e può rispondere.
+// Se un operatore ha scritto nelle ultime 24 ore, l'assistente tace e risponde la persona.
+// Se l'assistente passa la conversazione a un operatore, la salviamo anche come contatto (leads).
 export const maxDuration = 60;
 
 const MAX_TURNS = 20;
 const MAX_CHARS = 1000;
+const HUMAN_MS = 24 * 60 * 60 * 1000;
+const HANDOFF_TEXT = "Conversazione passata a un operatore: ti risponde qui o ti chiama entro un giorno lavorativo.";
 
-export async function POST(req: Request) {
+async function me() {
   const phone = await sessionPhone();
   const account = phone ? await getAccount(phone) : null;
-  if (!account || !phone) return NextResponse.json({ error: "Accedi alla tua area." }, { status: 401 });
+  return account && phone ? { phone, account } : null;
+}
 
-  const body = (await req.json().catch(() => null)) as { houseId?: unknown; messages?: unknown } | null;
-  const raw = Array.isArray(body?.messages) ? body.messages : [];
-  const turns: ChatTurn[] = raw
-    .filter(
-      (m): m is { role: "user" | "assistant"; text: string } =>
-        Boolean(m) && (m.role === "user" || m.role === "assistant") && typeof m.text === "string" && m.text.trim() !== "",
-    )
-    .slice(-MAX_TURNS)
-    .map((m) => ({ role: m.role, text: m.text.slice(0, MAX_CHARS) }));
+const publicRow = (r: ChatRow) => ({ id: r.id, role: r.role, text: r.text, at: r.created_at });
+
+export async function GET() {
+  const s = await me();
+  if (!s) return NextResponse.json({ error: "Accedi alla tua area." }, { status: 401 });
+  const rows = await listChat(s.account.id);
+  return NextResponse.json({ messages: rows ? rows.map(publicRow) : null });
+}
+
+function toTurns(rows: ChatRow[]): ChatTurn[] {
+  return rows
+    .filter((r) => r.role !== "system")
+    .map((r) => ({
+      role: r.role === "user" ? ("user" as const) : ("assistant" as const),
+      text: (r.role === "operator" ? "(Risposta di un operatore Ediligo) " : "") + r.text.slice(0, MAX_CHARS),
+    }))
+    .slice(-MAX_TURNS);
+}
+
+export async function POST(req: Request) {
+  const s = await me();
+  if (!s) return NextResponse.json({ error: "Accedi alla tua area." }, { status: 401 });
+  const { phone, account } = s;
+
+  const body = (await req.json().catch(() => null)) as { houseId?: unknown; text?: unknown; messages?: unknown } | null;
+  const properties = await listProperties(account.id);
+  const house = properties.find((p) => p.id === body?.houseId) ?? properties[0] ?? null;
+  const text = typeof body?.text === "string" ? body.text.trim().slice(0, MAX_CHARS) : "";
+
+  // Con la tabella della chat: salviamo il messaggio e prendiamo la storia dal server.
+  let turns: ChatTurn[] = [];
+  let stored = false;
+  if (text) {
+    const saved = await addChat(account.id, house?.id ?? null, [{ role: "user", text }]);
+    if (saved) {
+      stored = true;
+      const rows = (await listChat(account.id, 60)) ?? [];
+      const human = rows.some((r) => r.role === "operator" && Date.now() - Date.parse(r.created_at) < HUMAN_MS);
+      if (human) return NextResponse.json({ reply: null, human: true });
+      turns = toTurns(rows);
+    }
+  }
+  // Senza tabella: la storia arriva dal browser, come prima.
+  if (!stored) {
+    const raw = Array.isArray(body?.messages) ? body.messages : [];
+    turns = raw
+      .filter(
+        (m): m is { role: "user" | "assistant"; text: string } =>
+          Boolean(m) && (m.role === "user" || m.role === "assistant") && typeof m.text === "string" && m.text.trim() !== "",
+      )
+      .slice(-MAX_TURNS)
+      .map((m) => ({ role: m.role, text: m.text.slice(0, MAX_CHARS) }));
+  }
   if (!turns.length || turns[turns.length - 1].role !== "user") {
     return NextResponse.json({ error: "Messaggio vuoto." }, { status: 400 });
   }
 
-  const properties = await listProperties(account.id);
-  const house = properties.find((p) => p.id === body?.houseId) ?? properties[0] ?? null;
   const docs = house && isPremium(house) ? await listDocs(account.id, house.id) : [];
   const context = [
     `Nome: ${account.name ?? "non indicato"}`,
@@ -46,6 +94,13 @@ export async function POST(req: Request) {
   ].join("\n");
 
   const out = await chatReply(turns, context);
+
+  if (stored) {
+    await addChat(account.id, house?.id ?? null, [
+      { role: "bot", text: out.reply },
+      ...(out.handoff ? [{ role: "system" as const, text: HANDOFF_TEXT }] : []),
+    ]);
+  }
 
   if (out.handoff) {
     await saveLead(
