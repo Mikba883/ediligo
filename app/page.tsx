@@ -141,8 +141,8 @@ const faqs = [
     a: "Meglio saperlo adesso che davanti al notaio. Il semaforo ti dice cosa non torna; ti diciamo quale servizio extra serve e quanto costa, con un preventivo scritto prima di iniziare. Decidi tu.",
   },
   {
-    q: "Chi paga?",
-    a: `Solo tu: ${euro(unico.price)} una volta sola, IVA inclusa, per il piano ${unico.name}. Gli extra solo se servono, con preventivo. La consulenza è gratis e chi compra non paga niente a Ediligo.`,
+    q: "Quanto costa?",
+    a: `Un solo pacchetto, tutto incluso: ${euro(unico.price)} una volta sola, IVA inclusa. Niente provvigione, niente abbonamento, niente costi nascosti. La consulenza è gratis. Se la tua casa ha bisogno di un professionista (geometra, certificatore, avvocato) te lo diciamo prima, con un preventivo scritto.`,
   },
 ];
 
@@ -241,12 +241,12 @@ export default function Home() {
         <section className="section section-tight" id="prezzi" aria-labelledby="prezzi-title">
           <div className="wrap">
             <div className="head head-center">
-              <h2 id="prezzi-title">Un piano. E mai da solo.</h2>
-              <p className="sub">La consulenza è gratis. Poi un solo piano, pagato una volta sola. Niente provvigione.</p>
+              <h2 id="prezzi-title">Quanto costa.</h2>
+              <p className="sub">Un solo pacchetto, tutto incluso, pagato una volta sola. Niente provvigione. La consulenza è gratis.</p>
             </div>
             <div className="plan">
               <div className="plan-price">
-                <p className="plan-name">{unico.name}</p>
+                <p className="plan-name">Tutto incluso</p>
                 <div className="plan-amount">{euro(unico.price)}</div>
                 <p className="plan-once">una volta sola · IVA inclusa</p>
                 <p className="plan-summary">{unico.summary}</p>

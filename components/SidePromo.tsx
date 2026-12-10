@@ -5,27 +5,20 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Icon } from "./Icon";
 
-// Banner laterale: compare dopo un po' di scorrimento. Chiuso con la X non torna più (resta salvato nel browser).
-// variant: valutazione (home A) o consulenza gratuita (home B). Ognuna ha la sua chiave: chiuderne una non nasconde l'altra.
-const KEYS = {
-  valuta: "ediligo-banner-chiuso",
-  consulenza: "ediligo-banner-consulenza-chiuso",
-};
+// Banner laterale: compare dopo un po' di scorrimento. Chiuso con la X sparisce per questa visita:
+// ricaricando la pagina torna, come il banner in alto.
+// variant: valutazione (home A) o consulenza gratuita (home B).
 
 export function SidePromo({
   variant = "valuta",
 }: {
   variant?: "valuta" | "consulenza";
 }) {
-  const KEY = KEYS[variant];
   const [show, setShow] = useState(false);
+  const [closed, setClosed] = useState(false);
 
   useEffect(() => {
-    try {
-      if (localStorage.getItem(KEY)) return;
-    } catch {
-      return;
-    }
+    if (closed) return;
     const onScroll = () => {
       // Home B: a metà pagina. Home A (valutazione): dopo il primo schermo, come prima.
       const doc = document.documentElement;
@@ -40,13 +33,11 @@ export function SidePromo({
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [KEY, variant]);
+  }, [closed, variant]);
 
   function close() {
     setShow(false);
-    try {
-      localStorage.setItem(KEY, "1");
-    } catch {}
+    setClosed(true);
   }
 
   if (!show) return null;
@@ -57,7 +48,7 @@ export function SidePromo({
           type="button"
           className="side-promo-x"
           onClick={close}
-          aria-label="Chiudi e non mostrare più"
+          aria-label="Chiudi"
         >
           <Icon name="close" size={18} />
         </button>
@@ -100,7 +91,7 @@ export function SidePromo({
         type="button"
         className="side-promo-x"
         onClick={close}
-        aria-label="Chiudi e non mostrare più"
+        aria-label="Chiudi"
       >
         <Icon name="close" size={18} />
       </button>

@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
+import { PromoBar } from "./PromoBar";
 
 type Cta = { href: string; label: string; short?: string };
 const VALUTA: Cta = { href: "/valuta", label: "Valuta casa gratis" };
 
-// Il banner in alto: valutazione (home A) o consulenza gratuita (home B). Con il banner, il pulsante del menu non c'è.
+// Il banner in alto: valutazione (home A) o consulenza gratuita (home B), si chiude con la X (torna ricaricando).
+// Con il banner, il pulsante del menu non c'è.
 type Promo = "valuta" | "consulenza";
 
 // cta: il pulsante in alto a destra. account: dove porta "La mia casa" (area completa o area semplificata).
@@ -27,41 +29,37 @@ export function TopBar({
         Vai al contenuto
       </a>
       {banner === "consulenza" && (
-        <div className="promo-bar">
-          <div className="wrap promo-bar-in">
-            <span className="promo-chip" aria-hidden="true">
-              <span>Consulenza</span>
-              <strong>Gratis</strong>
-            </span>
-            <p>
-              <strong>Vuoi vendere casa da privato?</strong>{" "}
-              <span className="promo-sub">Consulenza gratuita, ti chiamiamo noi. </span>
-              <span className="promo-sub">Provvigione </span>
-              <span className="promo-zero">0%</span>
-            </p>
-            <Link href="/consulenza" className="btn btn-blue promo-btn">
-              Richiedi la consulenza
-            </Link>
-          </div>
-        </div>
+        <PromoBar>
+          <span className="promo-chip" aria-hidden="true">
+            <span>Consulenza</span>
+            <strong>Gratis</strong>
+          </span>
+          <p>
+            <strong>Vuoi vendere casa da privato?</strong>{" "}
+            <span className="promo-sub">Consulenza gratuita, ti chiamiamo noi. </span>
+            <span className="promo-sub">Provvigione </span>
+            <span className="promo-zero">0%</span>
+          </p>
+          <Link href="/consulenza" className="btn btn-blue promo-btn">
+            Richiedi la consulenza
+          </Link>
+        </PromoBar>
       )}
       {banner === "valuta" && (
-        <div className="promo-bar">
-          <div className="wrap promo-bar-in">
-            <span className="promo-chip" aria-hidden="true">
-              <span>Valore</span>
-              <strong>440–470k</strong>
-            </span>
-            <p>
-              <strong>Quanto vale casa tua?</strong> <span className="promo-sub">Valutazione gratis in 2 minuti, </span>
-              <span className="promo-sub">provvigione </span>
-              <span className="promo-zero">0%</span>
-            </p>
-            <Link href="/valuta" className="btn btn-blue promo-btn">
-              Scoprilo ora
-            </Link>
-          </div>
-        </div>
+        <PromoBar>
+          <span className="promo-chip" aria-hidden="true">
+            <span>Valore</span>
+            <strong>440–470k</strong>
+          </span>
+          <p>
+            <strong>Quanto vale casa tua?</strong> <span className="promo-sub">Valutazione gratis in 2 minuti, </span>
+            <span className="promo-sub">provvigione </span>
+            <span className="promo-zero">0%</span>
+          </p>
+          <Link href="/valuta" className="btn btn-blue promo-btn">
+            Scoprilo ora
+          </Link>
+        </PromoBar>
       )}
       <div className="wrap">
         <Link href="/" className="logo" aria-label="Ediligo, home">
