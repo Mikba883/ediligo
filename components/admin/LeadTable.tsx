@@ -1,93 +1,134 @@
 "use client";
 
-import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
-import { TAG_LABEL, sourceLabel } from "@/lib/admin-labels";
+import { TAG_LABEL } from "@/lib/admin-labels";
 
-// Elenco dei contatti con filtri: testo, tag, origine, piano, data di registrazione, da richiamare.
+// Elenco dei contatti. Filtri: testo, tag (tendina a scelta multipla), piano, date di registrazione, da richiamare.
+// Il tag si cambia dalla tabella; cliccando la riga si apre la scheda.
+type Tag = keyof typeof TAG_LABEL;
 export type LeadRow = {
   id: string;
   name: string;
   phone: string | null;
   email: string | null;
   created_at: string;
-  source: string | null;
   premium: boolean;
   plan: string;
   address: string | null;
-  tag: "da_lavorare" | "da_ricontattare" | "win" | "lost";
+  tag: Tag;
   recall_at: string | null;
   notes: number;
+  chat: "attesa" | "si" | null;
 };
 
+const TAGS = Object.keys(TAG_LABEL) as Tag[];
 const dmy = (d: string) => new Date(d).toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", year: "2-digit" });
 const phoneTxt = (p: string) => p.replace(/^\+39(\d{3})(\d{3})(\d+)$/, "$1 $2 $3");
 
-export function LeadTable({ rows }: { rows: LeadRow[] }) {
+function TagFilter({ value, onChange, counts }: { value: Tag[]; onChange: (v: Tag[]) => void; counts: Record<Tag, number> }) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  // Si chiude cliccando fuori.
+  useEffect(() => {
+    const close = (e: MouseEvent) => {
+      if (ref.current?.open && !ref.current.contains(e.target as Node)) ref.current.open = false;
+    };
+    document.addEventListener("click", close);
+    return () => document.removeEventListener("click", close);
+  }, []);
+  const label = !value.length ? "Tutti i tag" : value.length === 1 ? TAG_LABEL[value[0]] : `${value.length} tag`;
+  return (
+    <details className="adm-multi" ref={ref}>
+      <summary>
+        {label} <Icon name="down" size={14} />
+      </summary>
+      <div className="adm-multi-menu">
+        {TAGS.map((t) => (
+          <label key={t}>
+            <input
+              type="checkbox"
+              checked={value.includes(t)}
+              onChange={(e) => onChange(e.target.checked ? [...value, t] : value.filter((x) => x !== t))}
+            />
+            <span className={`adm-tag tag-${t}`}>{TAG_LABEL[t]}</span>
+            <b>{counts[t]}</b>
+          </label>
+        ))}
+        {value.length > 0 && (
+          <button type="button" className="adm-textbtn" onClick={() => onChange([])}>
+            Tutti i tag
+          </button>
+        )}
+      </div>
+    </details>
+  );
+}
+
+export function LeadTable({ rows: initial }: { rows: LeadRow[] }) {
+  const router = useRouter();
+  const [rows, setRows] = useState(initial);
   const [text, setText] = useState("");
-  const [tag, setTag] = useState<string>("tutti");
-  const [source, setSource] = useState("tutte");
+  const [tags, setTags] = useState<Tag[]>([]);
   const [plan, setPlan] = useState("tutti");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [recall, setRecall] = useState(false);
+  const [error, setError] = useState("");
 
-  const sources = useMemo(() => [...new Set(rows.map((r) => r.source ?? ""))].filter(Boolean), [rows]);
+  useEffect(() => setRows(initial), [initial]);
+
   const endOfToday = new Date();
   endOfToday.setHours(23, 59, 59, 999);
+  const due = (r: LeadRow) => Boolean(r.recall_at && new Date(r.recall_at) <= endOfToday);
 
   const shown = rows.filter((r) => {
-    if (tag !== "tutti" && r.tag !== tag) return false;
-    if (source !== "tutte" && r.source !== source) return false;
+    if (tags.length && !tags.includes(r.tag)) return false;
     if (plan === "premium" && !r.premium) return false;
     if (plan === "free" && r.premium) return false;
     if (from && r.created_at.slice(0, 10) < from) return false;
     if (to && r.created_at.slice(0, 10) > to) return false;
-    if (recall && !(r.recall_at && new Date(r.recall_at) <= endOfToday)) return false;
-    const t = text.trim().toLowerCase();
-    if (t) {
-      const hay = [r.name, r.phone, r.email, r.address].join(" ").toLowerCase().replace(/\s/g, "");
-      if (!hay.includes(t.replace(/\s/g, ""))) return false;
-    }
+    if (recall && !due(r)) return false;
+    const t = text.trim().toLowerCase().replace(/\s/g, "");
+    if (t && ![r.name, r.phone, r.email, r.address].join(" ").toLowerCase().replace(/\s/g, "").includes(t)) return false;
     return true;
   });
+  const counts = Object.fromEntries(TAGS.map((t) => [t, rows.filter((r) => r.tag === t).length])) as Record<Tag, number>;
+  const filtered = text || tags.length || plan !== "tutti" || from || to || recall;
 
-  const count = (id: string) => rows.filter((r) => r.tag === id).length;
-  const dueToday = rows.filter((r) => r.recall_at && new Date(r.recall_at) <= endOfToday).length;
+  async function setTag(id: string, tag: Tag) {
+    const prev = rows.find((r) => r.id === id)?.tag;
+    setRows((all) => all.map((r) => (r.id === id ? { ...r, tag } : r)));
+    setError("");
+    const res = await fetch(`/api/admin/contatti/${id}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tag }),
+    }).catch(() => null);
+    if (!res?.ok) {
+      setRows((all) => all.map((r) => (r.id === id && prev ? { ...r, tag: prev } : r)));
+      setError("Tag non salvato. Riprova.");
+    }
+  }
+
+  // Click sulla riga = apri la scheda, tranne su link, tendine e bottoni.
+  const open = (e: React.MouseEvent, id: string) => {
+    if ((e.target as HTMLElement).closest("a, select, button, input, label")) return;
+    if (e.metaKey || e.ctrlKey) window.open(`/admin/lead/${id}`, "_blank");
+    else router.push(`/admin/lead/${id}`);
+  };
 
   return (
     <div className="adm-stack">
-      <div className="adm-chips" role="group" aria-label="Filtra per tag">
-        <button type="button" className="adm-chip" aria-pressed={tag === "tutti"} onClick={() => setTag("tutti")}>
-          Tutti <b>{rows.length}</b>
-        </button>
-        {(Object.keys(TAG_LABEL) as (keyof typeof TAG_LABEL)[]).map((id) => (
-          <button key={id} type="button" className={`adm-chip tag-${id}`} aria-pressed={tag === id} onClick={() => setTag(id)}>
-            {TAG_LABEL[id]} <b>{count(id)}</b>
-          </button>
-        ))}
-        <button type="button" className="adm-chip tag-recall" aria-pressed={recall} onClick={() => setRecall((v) => !v)}>
-          <Icon name="phone" size={14} /> Da richiamare oggi <b>{dueToday}</b>
-        </button>
-      </div>
-
       <div className="adm-filters">
         <label className="adm-search">
           <Icon name="target" size={16} />
           <input placeholder="Cerca nome, telefono, email, indirizzo" value={text} onChange={(e) => setText(e.target.value)} />
         </label>
-        <label>
-          Origine
-          <select value={source} onChange={(e) => setSource(e.target.value)}>
-            <option value="tutte">Tutte</option>
-            {sources.map((s) => (
-              <option key={s} value={s}>
-                {sourceLabel(s)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="adm-filter">
+          <span>Tag</span>
+          <TagFilter value={tags} onChange={setTags} counts={counts} />
+        </div>
         <label>
           Piano
           <select value={plan} onChange={(e) => setPlan(e.target.value)}>
@@ -104,14 +145,17 @@ export function LeadTable({ rows }: { rows: LeadRow[] }) {
           al
           <input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
         </label>
-        {(text || tag !== "tutti" || source !== "tutte" || plan !== "tutti" || from || to || recall) && (
+        <label className="adm-check">
+          <input type="checkbox" checked={recall} onChange={(e) => setRecall(e.target.checked)} />
+          Da richiamare oggi ({rows.filter(due).length})
+        </label>
+        {filtered && (
           <button
             type="button"
             className="adm-textbtn"
             onClick={() => {
               setText("");
-              setTag("tutti");
-              setSource("tutte");
+              setTags([]);
               setPlan("tutti");
               setFrom("");
               setTo("");
@@ -125,43 +169,69 @@ export function LeadTable({ rows }: { rows: LeadRow[] }) {
 
       <p className="adm-count">
         {shown.length} {shown.length === 1 ? "contatto" : "contatti"}
+        {error && <span className="err"> · {error}</span>}
       </p>
 
       <div className="adm-table-wrap">
-        <table className="adm-table">
+        <table className="adm-table adm-table-click">
           <thead>
             <tr>
               <th>Nome</th>
               <th>Telefono</th>
               <th>Email</th>
               <th>Registrato</th>
-              <th>Origine</th>
               <th>Piano</th>
               <th>Tag</th>
+              <th>Chat</th>
               <th>Richiamare</th>
             </tr>
           </thead>
           <tbody>
             {shown.map((r) => (
-              <tr key={r.id}>
+              <tr key={r.id} onClick={(e) => open(e, r.id)}>
                 <td>
-                  <Link href={`/admin/lead/${r.id}`} className="adm-name">
-                    {r.name}
-                  </Link>
+                  <span className="adm-name">{r.name}</span>
                   {r.address && <small className="adm-sub">{r.address}</small>}
                 </td>
                 <td>{r.phone ? <a href={`tel:${r.phone}`}>{phoneTxt(r.phone)}</a> : "—"}</td>
                 <td className="adm-ellipsis">{r.email ? <a href={`mailto:${r.email}`}>{r.email}</a> : "—"}</td>
                 <td>{dmy(r.created_at)}</td>
-                <td>{sourceLabel(r.source)}</td>
                 <td>
                   <span className={`adm-plan ${r.premium ? "is-premium" : ""}`}>{r.plan}</span>
                 </td>
                 <td>
-                  <span className={`adm-tag tag-${r.tag}`}>{TAG_LABEL[r.tag]}</span>
+                  {r.premium ? (
+                    <span className="adm-tag tag-win" title="È Premium: Win in automatico">
+                      Win
+                    </span>
+                  ) : (
+                    <select
+                      className={`adm-tag-select tag-${r.tag}`}
+                      value={r.tag}
+                      aria-label={`Tag di ${r.name}`}
+                      onChange={(e) => setTag(r.id, e.target.value as Tag)}
+                    >
+                      {TAGS.map((t) => (
+                        <option key={t} value={t}>
+                          {TAG_LABEL[t]}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                   {r.notes > 0 && <small className="adm-sub">{r.notes} note</small>}
                 </td>
-                <td>{r.recall_at ? dmy(r.recall_at) : ""}</td>
+                <td>
+                  {r.chat === "attesa" ? (
+                    <span className="adm-wait">
+                      <Icon name="chat" size={14} /> Aspetta risposta
+                    </span>
+                  ) : r.chat ? (
+                    <span className="adm-sub">Sì</span>
+                  ) : (
+                    ""
+                  )}
+                </td>
+                <td>{r.recall_at ? <span className={due(r) ? "adm-wait" : ""}>{dmy(r.recall_at)}</span> : ""}</td>
               </tr>
             ))}
             {!shown.length && (

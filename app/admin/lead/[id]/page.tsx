@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { AdminChat } from "@/components/admin/AdminChat";
 import { ContactPanel } from "@/components/admin/ContactPanel";
 import { Icon } from "@/components/Icon";
 import { requireAdmin } from "@/lib/admin";
 import { listNotes, loadContact } from "@/lib/admin-db";
 import { sourceLabel } from "@/lib/admin-labels";
 import { fmtPhone } from "@/lib/area";
+import { listChat } from "@/lib/chat-db";
 import { QUESTIONS, labelOf } from "@/lib/consulenza";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +30,7 @@ export default async function AdminContact({ params }: { params: Promise<{ id: s
   const { id } = await params;
   const c = await loadContact(id);
   if (!c) notFound();
-  const notes = await listNotes(c.id);
+  const [notes, chat] = await Promise.all([listNotes(c.id), c.kind === "account" ? listChat(c.id, 500) : Promise.resolve(null)]);
   const survey = c.properties.find((p) => p.house?.survey)?.house?.survey ?? c.leads.find((l) => l.survey)?.survey;
   const answers = answersOf(survey);
 
@@ -40,7 +42,7 @@ export default async function AdminContact({ params }: { params: Promise<{ id: s
       <header className="adm-head">
         <h1>{c.name}</h1>
         <p>
-          Registrato il {when(c.created_at)} · {sourceLabel(c.source)} ·{" "}
+          Registrato il {when(c.created_at)} ·{" "}
           <span className={`adm-plan ${c.premium ? "is-premium" : ""}`}>{c.plan}</span>
         </p>
       </header>
@@ -73,6 +75,13 @@ export default async function AdminContact({ params }: { params: Promise<{ id: s
               <dd>{c.kind === "account" ? "Ha l'area riservata" : "Solo contatto (senza area)"}</dd>
             </dl>
           </section>
+
+          {c.kind === "account" && (
+            <section className="adm-card" id="chat">
+              <h2>Chat</h2>
+              <AdminChat accountId={c.id} propertyId={c.properties[0]?.id ?? null} clientName={c.name} initial={chat} />
+            </section>
+          )}
 
           {c.properties.length > 0 && (
             <section className="adm-card">

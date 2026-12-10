@@ -35,7 +35,7 @@ export async function listChat(accountId: string, limit = 200): Promise<ChatRow[
 export async function addChat(
   accountId: string,
   propertyId: string | null,
-  rows: { role: ChatRole; text: string }[],
+  rows: { role: ChatRole; text: string; at?: string }[],
 ): Promise<ChatRow[] | null> {
   const c = conn();
   if (!c || !rows.length) return null;
@@ -50,7 +50,7 @@ export async function addChat(
         property_id: propertyId,
         role: r.role,
         text: r.text.slice(0, 4000),
-        created_at: new Date(t + i).toISOString(),
+        created_at: r.at ?? new Date(t + i).toISOString(),
       })),
     ),
   });
