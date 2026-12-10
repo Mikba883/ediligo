@@ -8736,3 +8736,37 @@ label.prop-check {
     margin-left: 0;
   }
 }
+
+/* Piano: un'etichetta piccola accanto a "La tua casa", al posto del riquadro */
+.side-house-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.plan-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.plan-pill.is-premium {
+  background: var(--mint);
+  color: var(--mint-ink);
+}
+.plan-pill.is-free {
+  background: #fff;
+  color: var(--ink-3);
+  border: 1px solid var(--line);
+}
+.side-house button.side-plan-cta {
+  justify-self: start;
+  margin-top: 0.3rem;
+  font-size: 0.8rem;
+}
