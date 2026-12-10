@@ -43,15 +43,42 @@ function toTurns(rows: ChatRow[]): ChatTurn[] {
     .slice(-MAX_TURNS);
 }
 
+const IMPORT_ROLE = { me: "user", lei: "bot", op: "operator", sistema: "system" } as const;
+
+function importable(raw: unknown): { role: ChatRow["role"]; text: string; at: string }[] {
+  if (!Array.isArray(raw)) return [];
+  const now = Date.now();
+  return raw
+    .slice(-60)
+    .filter(
+      (m): m is { from: keyof typeof IMPORT_ROLE; text: string; at: number } =>
+        Boolean(m) && typeof m.text === "string" && m.text.trim() !== "" && m.from in IMPORT_ROLE && typeof m.at === "number",
+    )
+    // Orari non nel futuro e in ordine: il saluto o la vecchia chat stanno prima del nuovo messaggio.
+    .map((m, i, all) => ({
+      role: IMPORT_ROLE[m.from],
+      text: m.text.slice(0, MAX_CHARS),
+      at: new Date(Math.min(m.at, now - (all.length - i) * 10)).toISOString(),
+    }));
+}
+
 export async function POST(req: Request) {
   const s = await me();
   if (!s) return NextResponse.json({ error: "Accedi alla tua area." }, { status: 401 });
   const { phone, account } = s;
 
-  const body = (await req.json().catch(() => null)) as { houseId?: unknown; text?: unknown; messages?: unknown } | null;
+  const body = (await req.json().catch(() => null)) as { houseId?: unknown; text?: unknown; messages?: unknown; history?: unknown } | null;
   const properties = await listProperties(account.id);
   const house = properties.find((p) => p.id === body?.houseId) ?? properties[0] ?? null;
   const text = typeof body?.text === "string" ? body.text.trim().slice(0, MAX_CHARS) : "";
+
+  // Storia che finora era solo nel browser (o il saluto iniziale): la salviamo, ma solo se sul server non c'è ancora niente.
+  const history = importable(body?.history);
+  if (history.length) {
+    const existing = await listChat(account.id, 1);
+    if (existing && !existing.length) await addChat(account.id, house?.id ?? null, history);
+    if (!text) return NextResponse.json({ ok: true });
+  }
 
   // Con la tabella della chat: salviamo il messaggio e prendiamo la storia dal server.
   let turns: ChatTurn[] = [];

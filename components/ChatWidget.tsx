@@ -48,6 +48,8 @@ export function ChatWidget({ userName, houseId }: { userName: string | null; hou
   // null finché non sappiamo; true = conversazione sul server; false = solo nel browser.
   const [server, setServer] = useState<boolean | null>(null);
   const seen = useRef(0);
+  // Messaggi mostrati ma non ancora sul server (il saluto iniziale): partono con il primo messaggio.
+  const pending = useRef<Msg[] | null>(null);
 
   // Carica la conversazione: dal server se c'è, altrimenti da questo browser.
   // Alla prima visita c'è il saluto (non salvato) e il pallino rosso sul bottone.
@@ -65,10 +67,36 @@ export function ChatWidget({ userName, houseId }: { userName: string | null; hou
         if (!first && rows.length > seen.current && rows.slice(seen.current).some((m) => m.from === "op")) {
           if (!document.querySelector(".chat-panel")) setUnread(true);
         }
+        if (first && !rows.length) {
+          // Niente sul server: se questo browser ha una vecchia chat, la portiamo sul server (così la vede anche l'operatore).
+          let old: Msg[] | null = null;
+          try {
+            old = JSON.parse(localStorage.getItem(key) ?? "null") as Msg[] | null;
+          } catch {}
+          if (old?.length) {
+            seen.current = old.length;
+            setMsgs(old);
+            pending.current = null;
+            await fetch("/api/chat", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ houseId, history: old }),
+            }).catch(() => null);
+            localStorage.removeItem(key);
+            return;
+          }
+          // Il saluto si salva insieme al primo messaggio del cliente.
+          const h = hello(userName);
+          pending.current = [h];
+          seen.current = 0;
+          setMsgs([h]);
+          setUnread(true);
+          return;
+        }
         if (first || rows.length !== seen.current) {
           seen.current = rows.length;
+          if (rows.length) pending.current = null;
           setMsgs(rows.length ? rows : [hello(userName)]);
-          if (first && !rows.length) setUnread(true);
         }
         return;
       }
@@ -87,7 +115,7 @@ export function ChatWidget({ userName, houseId }: { userName: string | null; hou
       stop = true;
       clearInterval(t);
     };
-  }, [key, userName]);
+  }, [key, userName, houseId]);
 
   useEffect(() => {
     if (msgs.length && server === false) localStorage.setItem(key, JSON.stringify(msgs.slice(-60)));
@@ -119,6 +147,7 @@ export function ChatWidget({ userName, houseId }: { userName: string | null; hou
       body: JSON.stringify({
         houseId,
         text: t,
+        history: pending.current ?? undefined,
         messages: history.filter((m) => m.from !== "sistema").map((m) => ({ role: m.from === "me" ? "user" : "assistant", text: m.text })),
       }),
     }).catch(() => null);
@@ -126,7 +155,8 @@ export function ChatWidget({ userName, houseId }: { userName: string | null; hou
     // Sta seguendo un operatore: l'assistente non risponde, il messaggio resta per la persona.
     if (data?.human) {
       setTyping(false);
-      seen.current += 1;
+      seen.current += 1 + (pending.current?.length ?? 0);
+      pending.current = null;
       busy.current = false;
       return;
     }
@@ -147,7 +177,8 @@ export function ChatWidget({ userName, houseId }: { userName: string | null; hou
       });
     }
     setMsgs((all) => [...all, ...next]);
-    seen.current += 1 + next.length;
+    seen.current += 1 + next.length + (pending.current?.length ?? 0);
+    pending.current = null;
     if (!document.querySelector(".chat-panel")) setUnread(true);
     busy.current = false;
   }

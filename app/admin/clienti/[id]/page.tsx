@@ -73,9 +73,9 @@ export default async function AdminCliente({ params }: { params: Promise<{ id: s
         <DocViewer docs={rows} missing={missing} />
       </section>
 
-      <section className="adm-card">
+      <section className="adm-card" id="chat">
         <h2>Chat</h2>
-        <AdminChat accountId={a.id} propertyId={p.id} initial={chat} />
+        <AdminChat accountId={a.id} propertyId={p.id} clientName={a.name || "Cliente"} initial={chat} />
       </section>
     </AdminShell>
   );

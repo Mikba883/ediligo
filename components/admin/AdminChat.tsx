@@ -1,16 +1,36 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AGENT } from "@/components/ChatWidget";
 import { Icon } from "@/components/Icon";
 
-// Chat del cliente vista dall'admin: messaggi del cliente, dell'assistente, dell'operatore.
-// Si aggiorna ogni 15 secondi. Quando l'operatore scrive, l'assistente automatico tace per 24 ore.
+// La chat del cliente vista dall'admin: la stessa conversazione, con lo stesso aspetto che vede il cliente
+// (i suoi messaggi a destra in verde; Giulia e l'operatore a sinistra), più chi ha scritto cosa.
+// Si aggiorna ogni 8 secondi. Quando l'operatore scrive, l'assistente automatico tace per 24 ore.
 type Row = { id: string; created_at: string; role: "user" | "bot" | "operator" | "system"; text: string };
 
-const WHO = { user: "Cliente", bot: "Giulia (assistente)", operator: "Tu", system: "" } as const;
-const when = (d: string) => new Date(d).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const hhmm = (d: string) => new Date(d).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+const dayKey = (d: string) => new Date(d).toDateString();
+function dayLabel(d: string) {
+  const t = new Date(d);
+  const today = new Date();
+  const y = new Date(Date.now() - 86_400_000);
+  if (t.toDateString() === today.toDateString()) return "Oggi";
+  if (t.toDateString() === y.toDateString()) return "Ieri";
+  return t.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
+}
 
-export function AdminChat({ accountId, propertyId, initial }: { accountId: string; propertyId: string; initial: Row[] | null }) {
+export function AdminChat({
+  accountId,
+  propertyId,
+  clientName,
+  initial,
+}: {
+  accountId: string;
+  propertyId: string | null;
+  clientName: string;
+  initial: Row[] | null;
+}) {
   const [rows, setRows] = useState<Row[] | null>(initial);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
@@ -23,18 +43,19 @@ export function AdminChat({ accountId, propertyId, initial }: { accountId: strin
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null);
       if (data?.messages) setRows(data.messages);
-    }, 15_000);
+    }, 8_000);
     return () => clearInterval(t);
   }, [accountId]);
 
+  const count = rows?.length ?? 0;
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight });
-  }, [rows]);
+  }, [count]);
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
     const t = text.trim();
-    if (!t) return;
+    if (!t || busy) return;
     setBusy(true);
     setError("");
     const res = await fetch(`/api/admin/chat/${accountId}`, {
@@ -53,31 +74,47 @@ export function AdminChat({ accountId, propertyId, initial }: { accountId: strin
     return <p className="adm-empty">La chat salvata arriva con la migrazione 0011: applicala su Supabase.</p>;
   }
 
+  const human = rows.some((r) => r.role === "operator" && Date.now() - Date.parse(r.created_at) < 86_400_000);
+
   return (
-    <div className="adm-chat">
-      <div className="adm-chat-list" ref={list}>
-        {rows.map((m) =>
-          m.role === "system" ? (
-            <p key={m.id} className="adm-chat-sys">
-              {m.text} · {when(m.created_at)}
-            </p>
-          ) : (
-            <div key={m.id} className={`adm-msg is-${m.role}`}>
-              <small>
-                {WHO[m.role]} · {when(m.created_at)}
-              </small>
-              <p>{m.text}</p>
-            </div>
-          ),
-        )}
-        {!rows.length && <p className="adm-empty">Il cliente non ha ancora scritto in chat.</p>}
+    <div className="chat-panel adm-chatbox">
+      <header className="chat-head">
+        <img src={AGENT.photo} alt="" className="chat-avatar" width={40} height={40} />
+        <span className="chat-who">
+          <strong>Chat con {clientName}</strong>
+          <small>{human ? "Stai seguendo tu: Giulia non risponde" : "Risponde Giulia finché non scrivi tu"}</small>
+        </span>
+      </header>
+
+      <div className="chat-list" ref={list} aria-live="polite">
+        {!rows.length && <p className="chat-day">Il cliente non ha ancora scritto</p>}
+        {rows.map((m, i) => (
+          <div key={m.id} className="adm-chat-item">
+            {(i === 0 || dayKey(rows[i - 1].created_at) !== dayKey(m.created_at)) && <p className="chat-day">{dayLabel(m.created_at)}</p>}
+            {m.role === "system" ? (
+              <p className="chat-system">
+                <Icon name="users" size={14} /> {m.text}
+              </p>
+            ) : (
+              <div className={`chat-msg ${m.role === "user" ? "is-me" : "is-her"}${m.role === "operator" ? " is-op" : ""}`}>
+                <span className={`adm-who is-${m.role}`}>
+                  {m.role === "user" ? clientName : m.role === "bot" ? `${AGENT.name} · assistente automatico` : "Operatore Ediligo (tu)"}
+                </span>
+                <p>{m.text}</p>
+                <time>{hhmm(m.created_at)}</time>
+              </div>
+            )}
+          </div>
+        ))}
       </div>
-      <form className="adm-chat-form" onSubmit={send}>
+
+      <form className="chat-form" onSubmit={send}>
         <textarea
-          rows={2}
-          placeholder="Scrivi al cliente come operatore Ediligo"
+          rows={text.length > 60 ? 3 : 1}
           value={text}
           maxLength={4000}
+          placeholder="Scrivi al cliente come operatore"
+          aria-label="Messaggio al cliente"
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
@@ -86,12 +123,11 @@ export function AdminChat({ accountId, propertyId, initial }: { accountId: strin
             }
           }}
         />
-        <button className="btn btn-blue" disabled={busy || !text.trim()} aria-label="Invia">
-          <Icon name="arrow" size={18} />
+        <button type="submit" className="chat-send" aria-label="Invia" disabled={busy || !text.trim()}>
+          <Icon name="arrow" size={20} />
         </button>
       </form>
-      {error && <p className="err">{error}</p>}
-      <p className="adm-sub">Il cliente vede il messaggio nella chat della sua area. Dopo una tua risposta l&apos;assistente automatico tace per 24 ore.</p>
+      {error && <p className="err adm-chat-err">{error}</p>}
     </div>
   );
 }
