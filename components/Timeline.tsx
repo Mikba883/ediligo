@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 // Il percorso con Ediligo, dalla valutazione al rogito.
 // La linea si riempie mentre scorri; ogni passo si accende quando la linea lo raggiunge.
-type Step = {
+export type Step = {
   title: string;
   text: string;
   when: string;
@@ -83,7 +83,8 @@ const STEPS: Step[] = [
   },
 ];
 
-export function Timeline() {
+// steps: i passi da mostrare. Senza, quelli della home A (dalla valutazione al rogito).
+export function Timeline({ steps = STEPS }: { steps?: Step[] } = {}) {
   const list = useRef<HTMLOListElement>(null);
   const [fill, setFill] = useState(0);
   const [lit, setLit] = useState(-1);
@@ -94,7 +95,7 @@ export function Timeline() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) {
       setFill(1);
-      setLit(STEPS.length - 1);
+      setLit(steps.length - 1);
       return;
     }
     let raf = 0;
@@ -122,14 +123,14 @@ export function Timeline() {
       window.removeEventListener("resize", onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [steps.length]);
 
   return (
     <ol className="tl" ref={list}>
       <span className="tl-line" aria-hidden="true">
         <span style={{ transform: `scaleY(${fill})` }} />
       </span>
-      {STEPS.map((s, i) => (
+      {steps.map((s, i) => (
         <li key={s.title} className={`tl-step${i <= lit ? " on" : ""}${i % 2 ? " right" : ""}`}>
           <span className="tl-dot" aria-hidden="true">
             {i + 1}

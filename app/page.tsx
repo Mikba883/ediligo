@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { SlideCta } from "@/components/SlideCta";
-import { CommissionCalc } from "@/components/CommissionCalc";
+import { SavingsReceipt } from "@/components/SavingsReceipt";
+import { Timeline, type Step } from "@/components/Timeline";
 import { Footer, TopBar } from "@/components/Site";
 import { euro, packages, upgradeEuro } from "@/lib/site";
 
@@ -11,26 +12,70 @@ import { euro, packages, upgradeEuro } from "@/lib/site";
 
 const CONSULENZA = { href: "/consulenza", label: "Consulenza gratuita", short: "Consulenza" };
 
-const does = [
+// Il percorso della home B: dalla consulenza gratuita al rogito, senza la valutazione.
+const steps: Step[] = [
   {
-    icon: "doc",
-    title: "Legge i documenti",
-    text: "Rogito o successione, visura, planimetria, ipoteche, APE e pratiche del Comune: ne estrae i dati che contano.",
+    title: "Consulenza gratuita",
+    text: "Rispondi a qualche domanda sulla casa e ti chiamiamo noi. Ti diciamo cosa serve per vendere e cosa potrebbe bloccarti.",
+    when: "2 minuti",
+    who: "Ediligo",
+    you: "Rispondi a qualche domanda",
+    src: "/immagini/annunci/annunci-02-soggiorno.jpg",
+    alt: "Soggiorno luminoso",
   },
   {
-    icon: "target",
-    title: "Li incrocia",
-    text: "Confronta intestatari, ipoteche, planimetria e progetto approvato, e ti dà il semaforo.",
+    title: "Documenti e semaforo",
+    text: "Carichi rogito, visura, planimetria, ipoteche, APE e pratiche del Comune. L'AI li legge, incrocia i dati e ti dà il semaforo.",
+    when: "1–2 settimane",
+    who: "L'AI e il geometra",
+    you: "Carichi i documenti",
+    src: "/immagini/team/team-04-progetto-architetto.jpg",
+    alt: "Planimetria su un tavolo da lavoro",
   },
   {
-    icon: "list",
-    title: "Prepara le richieste",
-    text: "Delega per il Comune, accesso agli atti, rettifica catastale, proposta e preliminare già compilati.",
+    title: "Richieste già pronte",
+    text: "Delega per il Comune, accesso agli atti e, se servono, la rettifica dei dati catastali: compilate con i dati già letti.",
+    when: "Pochi minuti",
+    who: "L'app",
+    you: "Controlli e firmi",
+    src: "/immagini/team/team-01-professionista.jpg",
+    alt: "Professionista al lavoro",
   },
   {
-    icon: "calendar",
-    title: "Organizza",
-    text: "Documenti in ordine e schede pronte per geometra, certificatore e notaio. Tu sai sempre cosa viene dopo.",
+    title: "APE e sopralluogo",
+    text: "Se l'APE manca o scade, il certificatore viene a casa con la scheda e i documenti già in ordine.",
+    when: "1 settimana",
+    who: "Certificatore",
+    you: "Apri la porta",
+    src: "/immagini/team/team-05-ingegneri-sopralluogo.jpg",
+    alt: "Tecnici durante un sopralluogo",
+  },
+  {
+    title: "Annuncio e visite",
+    text: "Pubblichi tu, come privato, sui portali. Fai vedere casa quando vuoi tu.",
+    when: "Finché serve",
+    who: "L'app",
+    you: "Pubblichi e fai vedere casa",
+    src: "/immagini/annunci/annunci-03-soggiorno-luminoso.jpg",
+    alt: "Soggiorno pronto per le foto",
+  },
+  {
+    title: "Proposta e preliminare",
+    text: "Proposta d'acquisto e preliminare compilati dal modulo standard, imposte calcolate e registrazione pronta. L'avvocato rilegge prima che tu firmi.",
+    when: "2–4 settimane",
+    who: "Avvocato",
+    you: "Decidi tu il prezzo",
+    src: "/immagini/team/team-06-firma-contratto.jpg",
+    alt: "Firma di un contratto",
+  },
+  {
+    title: "Rogito e chiavi",
+    text: "Documenti in ordine per il notaio, niente sorprese all'ultimo. Consegni le chiavi e la provvigione resta a te.",
+    when: "Il giorno del rogito",
+    who: "Notaio",
+    you: "Firmi e incassi",
+    src: "/immagini/team/team-07-firma-rogito.jpg",
+    alt: "Firma dal notaio",
   },
 ];
 
@@ -158,24 +203,13 @@ export default function Home() {
         <section className="section" id="servizi" aria-labelledby="servizi-title">
           <div className="wrap">
             <div className="head head-center">
-              <h2 id="servizi-title">Quattro cose fatte bene.</h2>
+              <h2 id="servizi-title">Tutto quello che fa un&apos;agenzia. Tranne la provvigione.</h2>
               <p className="sub">
-                L&apos;AI di Ediligo legge, incrocia, prepara e organizza. Non firma e non certifica nulla: quello resta ai
-                professionisti.
+                Sette passi dalla consulenza al rogito: cosa succede, quanto ci vuole, chi ti aiuta e cosa fai tu. L&apos;AI
+                legge, incrocia, prepara e organizza; firme e certificati restano ai professionisti.
               </p>
             </div>
-            <ol className="does">
-              {does.map((d, i) => (
-                <li key={d.title}>
-                  <span className="does-ico" aria-hidden="true">
-                    <Icon name={d.icon} size={22} />
-                  </span>
-                  <small>{i + 1}</small>
-                  <h3>{d.title}</h3>
-                  <p>{d.text}</p>
-                </li>
-              ))}
-            </ol>
+            <Timeline steps={steps} />
           </div>
         </section>
 
@@ -204,8 +238,8 @@ export default function Home() {
         <section className="section section-tight" aria-labelledby="pro-title">
           <div className="wrap">
             <div className="head">
-              <h2 id="pro-title">E quando serve una firma, un professionista.</h2>
-              <p className="sub">Sempre a prezzo fisso. Nessuna sorpresa.</p>
+              <h2 id="pro-title">Un team di professionisti a prova di click.</h2>
+              <p className="sub">Geometra, certificatore e avvocato a prezzo fisso. Ricevono i tuoi documenti già in ordine.</p>
             </div>
             <div className="pros">
               {pros.map((p) => (
@@ -221,9 +255,13 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="section section-tight" aria-label="Calcolo della provvigione">
+        <section className="section section-tight" id="risparmio" aria-labelledby="risparmio-title">
           <div className="wrap">
-            <CommissionCalc cta={{ href: "/consulenza", label: "Chiedi la consulenza gratuita" }} />
+            <div className="head head-center">
+              <h2 id="risparmio-title">Quanto risparmi senza agenzia?</h2>
+              <p className="sub">Il conto della vendita, riga per riga.</p>
+            </div>
+            <SavingsReceipt cta={{ href: "/consulenza", label: "Chiedi la consulenza gratuita" }} />
           </div>
         </section>
 
