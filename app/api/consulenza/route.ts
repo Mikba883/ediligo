@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createProperty, getAccount, upsertAccount } from "@/lib/accounts";
 import { cleanAnswers } from "@/lib/consulenza";
+import { saveLead } from "@/lib/leads";
 import { normalizeItalianMobile } from "@/lib/otp";
 import { SESSION_COOKIE, cookieOptions, createSessionValue } from "@/lib/session";
 
@@ -10,26 +11,6 @@ import { SESSION_COOKIE, cookieOptions, createSessionValue } from "@/lib/session
 // - se il numero ha già un account, NON apre la sessione (chiunque potrebbe scrivere il numero di un altro):
 //   la richiesta viene salvata e basta.
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-async function saveLead(row: Record<string, unknown>): Promise<boolean> {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return false;
-  const post = (body: Record<string, unknown>) =>
-    fetch(`${url}/rest/v1/leads`, {
-      method: "POST",
-      headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Prefer: "return=minimal" },
-      body: JSON.stringify(body),
-    }).catch(() => null);
-  let res = await post(row);
-  // Migrazione 0010 non ancora applicata: si salva senza le risposte.
-  if (!res?.ok && "survey" in row) {
-    const { survey: _drop, ...rest } = row; // eslint-disable-line @typescript-eslint/no-unused-vars
-    res = await post(rest);
-  }
-  if (!res?.ok) console.error("consulenza: contatto non salvato", res?.status, await res?.text().catch(() => ""));
-  return Boolean(res?.ok);
-}
 
 export async function POST(req: Request) {
   const body = (await req.json().catch(() => null)) as {

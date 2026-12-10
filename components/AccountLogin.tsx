@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 // Accesso con il cellulare: niente password, arriva un codice via SMS.
 // signup: dove nasce l'account (valutazione nella home A, consulenza nella home B).
@@ -147,18 +147,22 @@ export function AccountLogin({ signup = "valuta" }: { signup?: "valuta" | "consu
   );
 }
 
-export function LogoutButton() {
+// Esci: cancella la sessione. Con `to` porta su quella pagina (es. la home), altrimenti ricarica la pagina.
+export function LogoutButton({ className = "btn btn-soft", to, children }: { className?: string; to?: string; children?: ReactNode }) {
   const router = useRouter();
   return (
     <button
       type="button"
-      className="btn btn-soft"
+      className={className}
       onClick={async () => {
         await fetch("/api/esci", { method: "POST" }).catch(() => {});
-        router.refresh();
+        if (to) {
+          router.push(to);
+          router.refresh();
+        } else router.refresh();
       }}
     >
-      Esci
+      {children ?? "Esci"}
     </button>
   );
 }
