@@ -357,7 +357,7 @@ export function DocumentsPanel({
 
         <p className="small muted">
           {unlocked
-            ? `PDF o foto, fino a 10 MB. I file restano privati: li vedi solo tu e puoi cancellarli quando vuoi.${loaded ? "" : " Puoi caricarli anche in giorni diversi."}`
+            ? `PDF o foto, fino a 10 MB. Li usiamo solo per preparare la vendita della tua casa, nel rispetto della privacy: non li pubblichiamo e non li diffondiamo. Puoi cancellarli quando vuoi.${loaded ? "" : " Puoi caricarli anche in giorni diversi."}`
             : "Con Premium carichi qui i documenti: l'AI li legge, incrocia i dati e accende il semaforo. Restano salvati e puoi aggiungerli anche in giorni diversi."}
         </p>
       </section>
