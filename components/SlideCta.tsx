@@ -5,12 +5,23 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
 
 // Interruttore da far scorrere: porta alla pagina dove si sceglie come fare la valutazione.
-// Si può anche toccare o attivare da tastiera: lo scorrimento è un gesto in più, non un ostacolo.
-export function SlideCta({ href = "/valuta", label = "Scorri e scopri quanto vale", dark = false }: { href?: string; label?: string; dark?: boolean }) {
+// Basta un clic in un punto qualsiasi: il pallino scorre da solo fino in fondo e poi apre la pagina.
+// Si può ancora trascinare o attivare da tastiera: lo scorrimento è un gesto in più, non un ostacolo.
+export function SlideCta({
+  href = "/valuta",
+  label = "Scorri e scopri quanto vale",
+  dark = false,
+}: {
+  href?: string;
+  label?: string;
+  dark?: boolean;
+}) {
   const router = useRouter();
   const track = useRef<HTMLDivElement>(null);
   const knob = useRef<HTMLButtonElement>(null);
-  const start = useRef<{ x: number; from: number; moved: boolean } | null>(null);
+  const start = useRef<{ x: number; from: number; moved: boolean } | null>(
+    null,
+  );
   const [x, setX] = useState(0);
   const [max, setMax] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -19,7 +30,8 @@ export function SlideCta({ href = "/valuta", label = "Scorri e scopri quanto val
   useEffect(() => {
     router.prefetch(href);
     const measure = () => {
-      if (track.current && knob.current) setMax(track.current.clientWidth - knob.current.offsetWidth - 12);
+      if (track.current && knob.current)
+        setMax(track.current.clientWidth - knob.current.offsetWidth - 12);
     };
     measure();
     window.addEventListener("resize", measure);
@@ -27,15 +39,33 @@ export function SlideCta({ href = "/valuta", label = "Scorri e scopri quanto val
   }, [router, href]);
 
   function go() {
+    if (done) return;
     setDone(true);
     setX(max);
-    window.setTimeout(() => router.push(href), 220);
+    // Il tempo di vedere il pallino arrivare in fondo.
+    window.setTimeout(() => router.push(href), 420);
   }
 
   return (
-    <div className={`slide-cta${dark ? " slide-cta-dark" : ""}${done ? " done" : ""}${dragging ? " dragging" : ""}`} ref={track}>
-      <span className="slide-fill" style={{ width: `calc(${x}px + 3.6rem)` }} aria-hidden="true" />
-      <span className="slide-text" style={{ opacity: max ? Math.max(0, 1 - (x / max) * 1.6) : 1 }} aria-hidden="true">
+    <div
+      className={`slide-cta${dark ? " slide-cta-dark" : ""}${done ? " done" : ""}${dragging ? " dragging" : ""}`}
+      ref={track}
+      onClick={(e) => {
+        // Clic sulla barra (non sul pallino, che ha già il suo): stessa animazione dello scorrimento.
+        if (knob.current?.contains(e.target as Node)) return;
+        go();
+      }}
+    >
+      <span
+        className="slide-fill"
+        style={{ width: `calc(${x}px + 3.6rem)` }}
+        aria-hidden="true"
+      />
+      <span
+        className="slide-text"
+        style={{ opacity: max ? Math.max(0, 1 - (x / max) * 1.6) : 1 }}
+        aria-hidden="true"
+      >
         {label}
       </span>
       <button

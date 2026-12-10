@@ -163,7 +163,7 @@ export default function Home() {
                 te.
               </p>
               <div className="hero-slide">
-                <SlideCta href={CONSULENZA.href} label="Scorri per la consulenza gratuita" />
+                <SlideCta href={CONSULENZA.href} label="Inizia la consulenza gratuita" />
                 <p className="hero-alt">
                   Gratis. Qualche domanda sulla casa, poi ti chiamiamo noi. <Link href="/consulenza">Inizia ora</Link>
                 </p>
@@ -337,7 +337,7 @@ export default function Home() {
                 <h2>Prima di vendere, una chiacchierata gratis.</h2>
                 <p className="sub">Qualche domanda sulla casa, poi ti chiamiamo noi e ti diciamo da dove partire.</p>
                 <div className="closing-form">
-                  <SlideCta dark href={CONSULENZA.href} label="Scorri per la consulenza gratuita" />
+                  <SlideCta dark href={CONSULENZA.href} label="Inizia la consulenza gratuita" />
                 </div>
               </div>
             </div>
