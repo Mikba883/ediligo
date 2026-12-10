@@ -4074,6 +4074,7 @@ textarea.input {
 }
 .side-promo-btn {
   width: 100%;
+  white-space: nowrap;
 }
 @media (max-width: 760px) {
   .side-promo {
