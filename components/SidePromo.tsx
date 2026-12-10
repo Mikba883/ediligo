@@ -90,7 +90,7 @@ export function SidePromo({
           className="btn btn-blue side-promo-btn"
           onClick={close}
         >
-          Richiedi la consulenza gratuita
+          Richiedi consulenza
         </Link>
       </aside>
     );
