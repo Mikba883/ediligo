@@ -13,7 +13,7 @@ const EVENT = "ediligo:premium";
 export const openPremium = (reason?: string) => window.dispatchEvent(new CustomEvent(EVENT, { detail: reason ?? null }));
 
 const PERKS: { icon: string; title: string; text: string }[] = [
-  { icon: "upload", title: "Carichi i documenti", text: "Rogito, visura, planimetria, APE: PDF o foto, restano privati." },
+  { icon: "upload", title: "Carichi i documenti", text: "Rogito, visura, planimetria, APE: PDF o foto, usati solo per la tua vendita." },
   { icon: "spark", title: "L'AI li legge e li incrocia", text: "Ti dice cosa torna e cosa no, con il semaforo verde, giallo o rosso." },
   { icon: "key", title: "Proposta e preliminare precompilati", text: "Con i dati già letti dai documenti: tu controlli, il notaio conferma." },
   { icon: "megaphone", title: "Annuncio, visite e trattativa", text: "Annuncio per i portali, segretaria AI per i contatti, sempre una persona se serve." },

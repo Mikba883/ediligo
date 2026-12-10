@@ -8609,3 +8609,130 @@ label.prop-check {
   box-sizing: border-box;
   min-width: 0;
 }
+
+/* Righe documenti v2: lo stato prende il posto di obbligatorio/facoltativo, le azioni stanno accanto al file */
+.docs-stack .doc-rows {
+  gap: 0;
+}
+.docs-stack .doc-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+  padding: 1.05rem 0;
+}
+.docs-stack .doc-main {
+  align-items: center;
+  gap: 0.9rem;
+}
+.docs-stack .doc-text {
+  flex: 1;
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.docs-stack .doc-ico {
+  width: 40px;
+  height: 40px;
+  align-self: flex-start;
+}
+.docs-stack .doc-check,
+.docs-stack .doc-note,
+.docs-stack .doc-error {
+  margin-left: calc(40px + 0.9rem);
+}
+.docs-stack .doc-upload {
+  flex: none;
+  width: auto;
+  white-space: nowrap;
+}
+.req-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.req-badge.tone-ok {
+  background: var(--mint);
+  color: var(--mint-ink);
+}
+.req-badge.tone-warn {
+  background: #ffe8cc;
+  color: #b25400;
+}
+.req-badge.tone-bad {
+  background: var(--rose);
+  color: var(--rose-ink);
+}
+.req-badge.tone-now {
+  background: var(--sky);
+  color: var(--sky-ink);
+}
+.req-badge .doc-spin {
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.1rem;
+}
+.docs-stack .doc-ico.tone-warn {
+  background: #ffe8cc;
+  color: #b25400;
+}
+.docs-stack .doc-file {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 100%;
+  margin-top: 0.2rem;
+  padding: 0.2rem 0.25rem 0.2rem 0.6rem;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink-3);
+}
+.docs-stack .doc-file > a,
+.docs-stack .doc-file > span:not(.doc-file-actions) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.doc-file-actions {
+  display: inline-flex;
+  gap: 0.1rem;
+  margin-left: 0.2rem;
+  padding-left: 0.3rem;
+  border-left: 1px solid var(--line);
+}
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.icon-btn:hover {
+  background: #fff;
+  color: var(--blue);
+}
+.icon-btn.is-danger:hover {
+  color: var(--bad);
+}
+@media (max-width: 600px) {
+  .docs-stack .doc-main {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    align-items: start;
+  }
+  .docs-stack .doc-upload {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .docs-stack .doc-check,
+  .docs-stack .doc-note,
+  .docs-stack .doc-error {
+    margin-left: 0;
+  }
+}
