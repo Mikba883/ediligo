@@ -64,7 +64,7 @@ export function SemaforoCard({
   const title = locked
     ? "Il semaforo si accende con i tuoi documenti"
     : light === "rosso"
-      ? `Fermati un attimo: ${plural(reds.length, "cosa", "cose")} da far vedere a un professionista`
+      ? `Fermati un attimo: ${plural(reds.length, "cosa", "cose")} da risolvere prima di vendere`
       : light === "giallo"
         ? `Si può vendere, ma prima ${plural(yellows.length, "cosa da sistemare", "cose da sistemare")}`
         : light === "verde"

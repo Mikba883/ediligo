@@ -85,6 +85,38 @@ export const DOC_KINDS: DocKind[] = [
 
 export const isDocKind = (k: unknown): k is DocKindId => DOC_KINDS.some((d) => d.id === k);
 
+// Documenti d'identità delle parti, caricati dalla pagina Proposta e compromesso:
+// l'AI legge i dati anagrafici che servono per scrivere chi vende e chi compra.
+// Stanno nella stessa tabella dei documenti della casa, ma il semaforo e la lista dei documenti non li vedono.
+export type IdKindId = "id_venditore" | "id_venditore_2" | "id_compratore";
+export const ID_KINDS: { id: IdKindId; name: string; hint: string }[] = [
+  { id: "id_venditore", name: "Tuo documento d'identità", hint: "Carta d'identità o passaporto, fronte e retro, più il codice fiscale se non c'è sul documento." },
+  { id: "id_venditore_2", name: "Documento dell'altro proprietario", hint: "Serve se la casa è di più persone: firmano tutte." },
+  { id: "id_compratore", name: "Documento di chi compra", hint: "Caricalo solo con il suo consenso: serve solo a scrivere i suoi dati nella bozza." },
+];
+export const isIdKind = (k: unknown): k is IdKindId => ID_KINDS.some((d) => d.id === k);
+
+export type Persona = {
+  nome: string | null;
+  cognome: string | null;
+  sesso: "M" | "F" | null;
+  nato_a: string | null;
+  nato_il: string | null; // AAAA-MM-GG
+  codice_fiscale: string | null;
+  residenza: string | null; // indirizzo completo, con Comune
+  documento: string | null; // carta d'identità, passaporto, patente
+  numero: string | null;
+  rilasciato_da: string | null;
+  scadenza: string | null; // AAAA-MM-GG
+};
+export type IdCheck = {
+  leggibile: boolean;
+  documento_identita: boolean;
+  persona: Persona;
+  problemi: string[];
+};
+export type IdDoc = Omit<HouseDoc, "kind" | "check"> & { kind: IdKindId; check: IdCheck | null };
+
 // I dati fissi che l'AI estrae da ogni documento. null = non si legge o non c'è.
 export type DocFacts = {
   provenienza: {
@@ -104,6 +136,12 @@ export type DocFacts = {
     rendita_euro: number | null;
     intestatari: number | null;
     venditore_intestatario: boolean | null;
+    // Aggiunti dopo: mancano nelle visure lette prima.
+    data?: string | null; // AAAA-MM-GG, data della visura
+    comune?: string | null;
+    foglio?: string | null;
+    particella?: string | null;
+    subalterno?: string | null;
   };
   planimetria: {
     locali: number | null;
@@ -139,6 +177,7 @@ export type DocCheck = {
   sintesi: string;
   dati: { voce: string; valore: string }[];
   problemi: { problema: string; cosa_fare: string }[];
+  casa_corrisponde?: boolean | null; // indirizzo e Comune del documento sono quelli della casa (manca nei controlli vecchi)
   fatti?: DocFacts[DocKindId]; // manca nei documenti controllati prima del semaforo
 };
 
@@ -193,7 +232,22 @@ export async function listDocs(accountId: string, propertyId: string): Promise<H
   if (!res.ok) return [];
   const rows = (await res.json()) as HouseDoc[];
   const latest = new Map<string, HouseDoc>();
-  for (const r of rows) if (!latest.has(r.kind) && r.status !== "caricamento") latest.set(r.kind, r);
+  for (const r of rows) if (isDocKind(r.kind) && !latest.has(r.kind) && r.status !== "caricamento") latest.set(r.kind, r);
+  return [...latest.values()];
+}
+
+// I documenti d'identità delle parti per questa casa (l'ultimo per ogni tipo).
+export async function listIdDocs(accountId: string, propertyId: string): Promise<IdDoc[]> {
+  const c = conn();
+  if (!c) return [];
+  const kinds = ID_KINDS.map((k) => k.id).join(",");
+  const res = await safe(
+    `${c.rest}?select=${FIELDS}&account_id=eq.${q(accountId)}&property_id=eq.${q(propertyId)}&kind=in.(${kinds})&order=created_at.desc`,
+    { headers: c.headers },
+  );
+  if (!res.ok) return [];
+  const latest = new Map<string, IdDoc>();
+  for (const r of (await res.json()) as IdDoc[]) if (!latest.has(r.kind) && r.status !== "caricamento") latest.set(r.kind, r);
   return [...latest.values()];
 }
 
@@ -226,7 +280,7 @@ const extOf: Record<DocMime, string> = {
 export async function startUpload(
   accountId: string,
   propertyId: string,
-  kind: DocKindId,
+  kind: DocKindId | IdKindId,
   filename: string,
   mime: DocMime,
   size: number,
@@ -269,7 +323,7 @@ export async function startUpload(
 export async function updateDoc(
   accountId: string,
   id: string,
-  fields: { status: DocStatus; check?: DocCheck | null; error?: string | null },
+  fields: { status: DocStatus; check?: DocCheck | IdCheck | null; error?: string | null },
 ): Promise<void> {
   const c = conn();
   if (!c) return;

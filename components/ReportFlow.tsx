@@ -711,6 +711,7 @@ export function ReportView({
         <span>
           Report di valutazione ·{" "}
           {date.toLocaleDateString("it-IT", {
+            timeZone: "Europe/Rome",
             day: "numeric",
             month: "long",
             year: "numeric",
@@ -730,6 +731,7 @@ export function ReportView({
             : `${house.address}, ${cityOfZone(house.zoneId)}`}
           . {area} m² commerciali. Preparato il{" "}
           {date.toLocaleDateString("it-IT", {
+            timeZone: "Europe/Rome",
             day: "numeric",
             month: "long",
             year: "numeric",

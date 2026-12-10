@@ -30,7 +30,7 @@ export const withHouse = (href: string, d: { active: Property | null; properties
 export const houseName = (p: Property) => (p.address ? p.address.split(",").slice(0, 2).join(",") : "Casa senza indirizzo");
 
 export const k = (n: number) => `${Math.round(n / 1000).toLocaleString("it-IT")}`;
-export const day = (d: string) => new Date(d).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
+export const day = (d: string) => new Date(d).toLocaleDateString("it-IT", { timeZone: "Europe/Rome", day: "numeric", month: "long", year: "numeric" });
 
 export function valueText(p: Property) {
   const low = typeof p.valuation?.low === "number" ? p.valuation.low : null;

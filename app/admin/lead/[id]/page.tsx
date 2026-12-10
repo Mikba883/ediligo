@@ -14,7 +14,7 @@ import { QUESTIONS, labelOf } from "@/lib/consulenza";
 export const dynamic = "force-dynamic";
 
 const when = (d: string) =>
-  new Date(d).toLocaleString("it-IT", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  new Date(d).toLocaleString("it-IT", { timeZone: "Europe/Rome", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
 function answersOf(survey: unknown): { q: string; a: string }[] {
   if (!survey || typeof survey !== "object") return [];
@@ -92,7 +92,7 @@ export default async function AdminContact({ params }: { params: Promise<{ id: s
                     <span>
                       <strong>{p.address ?? "Senza indirizzo"}</strong>
                       <small className="adm-sub">
-                        {p.package ? `Premium dal ${new Date(p.package_at ?? p.created_at).toLocaleDateString("it-IT")}` : "Free"}
+                        {p.package ? `Premium dal ${new Date(p.package_at ?? p.created_at).toLocaleDateString("it-IT", { timeZone: "Europe/Rome" })}` : "Free"}
                         {p.package && !p.paid_at ? " · pagamento da incassare" : ""}
                       </small>
                     </span>

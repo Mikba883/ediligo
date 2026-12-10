@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
 import { getAccount, getProperty } from "@/lib/accounts";
-import { DocRefusal, checkDocument } from "@/lib/ai-documents";
+import { DocRefusal, checkDocument, readIdentity } from "@/lib/ai-documents";
 import { aiConfigured } from "@/lib/ai-report";
 import {
   deleteDoc,
   docDownloadUrl,
   dropOlder,
   getDoc,
+  ID_KINDS,
+  isIdKind,
   listDocs,
   readDocFile,
   updateDoc,
@@ -53,6 +55,15 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
 
   await updateDoc(account.id, doc.id, { status: "verifica" });
   try {
+    // Documento d'identità di una delle parti: leggiamo solo i dati anagrafici.
+    const kind: string = doc.kind; // getDoc legge anche i documenti d'identità
+    if (isIdKind(kind)) {
+      const who = ID_KINDS.find((k) => k.id === kind)!.name;
+      const id = await readIdentity({ file, mime: doc.mime }, who);
+      const status: DocStatus = !id.leggibile ? "illeggibile" : id.documento_identita && !id.problemi.length ? "ok" : "attenzione";
+      await updateDoc(account.id, doc.id, { status, check: id, error: null });
+      return NextResponse.json({ doc: { ...doc, status, check: id } });
+    }
     let planimetria = null;
     if (doc.kind === "pratiche") {
       const plan = (await listDocs(account.id, doc.property_id)).find((d) => d.kind === "planimetria");

@@ -1,3 +1,4 @@
+import type { Answers } from "@/lib/consulenza";
 import type { DocCheck, DocFacts, DocKindId, DocStatus } from "@/lib/documents";
 
 // Il semaforo dei documenti: incrocia i dati che l'AI ha letto da ogni documento.
@@ -13,7 +14,22 @@ export type Semaforo = {
   missing: DocKindId[];
 };
 
-type DocLike = { kind: string; status: DocStatus; check?: DocCheck | null };
+type DocLike = {
+  kind: string;
+  status: DocStatus;
+  check?: DocCheck | null;
+  created_at?: string;
+  updated_at?: string;
+};
+
+const NAME: Record<DocKindId, string> = {
+  provenienza: "Rogito o successione",
+  visura: "Visura catastale",
+  planimetria: "Planimetria",
+  ipotecaria: "Ispezione ipotecaria",
+  ape: "APE",
+  pratiche: "Pratiche del Comune",
+};
 
 const ALL: DocKindId[] = ["provenienza", "visura", "planimetria", "ipotecaria", "ape", "pratiche"];
 
@@ -29,14 +45,31 @@ const addMonths = (d: Date, m: number) => {
   x.setMonth(x.getMonth() + m);
   return x;
 };
-const it = (d: Date) => d.toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
+const it = (d: Date) =>
+  d.toLocaleDateString("it-IT", {
+    timeZone: "Europe/Rome",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 
-export function semaforo(docs: DocLike[], today = new Date()): Semaforo {
+// survey: le risposte al questionario, per vedere se tornano con i documenti.
+export function semaforo(docs: DocLike[], opts: { survey?: Answers | null; today?: Date } = {}): Semaforo {
+  const today = opts.today ?? new Date();
+  const survey = opts.survey ?? null;
   const by = new Map(docs.map((d) => [d.kind, d]));
   const facts = <K extends DocKindId>(k: K) => by.get(k)?.check?.fatti as DocFacts[K] | undefined;
   const items: SemaforoItem[] = [];
-  const red = (text: string, who: string) => items.push({ light: "rosso", text, who });
-  const yellow = (text: string, who?: string) => items.push({ light: "giallo", text, who });
+  // Per ogni documento, se una regola ne ha già parlato: così i problemi segnalati dall'AI non si ripetono.
+  const covered = new Set<string>();
+  const red = (text: string, who?: string, kind?: DocKindId) => {
+    items.push({ light: "rosso", text, who });
+    if (kind) covered.add(kind);
+  };
+  const yellow = (text: string, who?: string, kind?: DocKindId) => {
+    items.push({ light: "giallo", text, who });
+    if (kind) covered.add(kind);
+  };
   const green = (text: string) => items.push({ light: "verde", text });
 
   const missing = ALL.filter((k) => !by.has(k));
@@ -52,14 +85,35 @@ export function semaforo(docs: DocLike[], today = new Date()): Semaforo {
   const ape = facts("ape");
   const prat = facts("pratiche");
 
+  // Il documento è quello giusto, e della casa giusta (indirizzo e Comune)?
+  for (const k of ALL) {
+    const c = by.get(k)?.check;
+    if (!c || !c.leggibile) continue;
+    if (c.documento_giusto === false) {
+      red(
+        `${NAME[k]}: il file caricato non è il documento richiesto${c.documento_riconosciuto ? ` (sembra: ${c.documento_riconosciuto})` : ""}. Carica quello giusto.`,
+        undefined,
+        k,
+      );
+    } else if (c.casa_corrisponde === false) {
+      red(`${NAME[k]}: indirizzo o Comune non sono quelli della tua casa. Controlla di aver caricato il documento giusto.`, undefined, k);
+    }
+  }
+
   // Intestatari
   if (vis?.venditore_intestatario === false || prov?.venditore_tra_i_proprietari === false) {
-    red("L'intestatario risulta diverso dal venditore.", "Notaio");
+    red("L'intestatario risulta diverso dal venditore.", "Notaio", vis?.venditore_intestatario === false ? "visura" : "provenienza");
   } else if (vis?.venditore_intestatario) {
     green("Il venditore è tra gli intestatari.");
   }
   if (vis?.intestatari && prov?.proprietari && vis.intestatari !== prov.proprietari) {
-    yellow(`Il Catasto ha ${vis.intestatari} intestatari, l'atto ${prov.proprietari}: la visura va aggiornata.`, "Geometra");
+    yellow(`Il Catasto ha ${vis.intestatari} intestatari, l'atto ${prov.proprietari}: la visura va aggiornata.`, "Geometra", "visura");
+  }
+
+  // Visura recente: al rogito ne serve una aggiornata.
+  const visDate = parseDate(vis?.data);
+  if (visDate && addMonths(visDate, 6) < today) {
+    yellow(`La visura è del ${it(visDate)}: scaricane una recente (è gratis con SPID), così i dati sono aggiornati.`, undefined, "visura");
   }
 
   // Provenienza
@@ -84,36 +138,83 @@ export function semaforo(docs: DocLike[], today = new Date()): Semaforo {
 
   // Ipoteche e pignoramenti
   if (ipo) {
-    if ((ipo.pignoramenti ?? 0) > 0) red("Sulla casa risulta un pignoramento.", "Avvocato");
+    if ((ipo.pignoramenti ?? 0) > 0) red("Sulla casa risulta un pignoramento.", "Avvocato", "ipotecaria");
     if ((ipo.ipoteche_attive ?? 0) > 0) {
-      yellow("C'è un'ipoteca: il mutuo va chiuso al rogito. Chiedi alla banca il conteggio per estinguerlo.");
+      yellow("C'è un'ipoteca: il mutuo va chiuso al rogito. Chiedi alla banca il conteggio per estinguerlo.", undefined, "ipotecaria");
     } else if (ipo.ipoteche_attive === 0 && !ipo.pignoramenti) {
       green("Nessuna ipoteca né pignoramento.");
     }
   }
 
   // Planimetria e pratiche
-  if (plan?.corrisponde_ai_dati === false) red("La planimetria non corrisponde alla casa com'è oggi.", "Geometra");
+  if (plan?.corrisponde_ai_dati === false) red("La planimetria non corrisponde alla casa com'è oggi.", "Geometra", "planimetria");
   if (prat?.confronto_con_planimetria === "diverso" || prat?.lavori_senza_pratica) {
-    red("Il progetto approvato in Comune è diverso dalla planimetria: ci sono lavori senza pratica.", "Geometra");
+    red("Il progetto approvato in Comune è diverso dalla planimetria: ci sono lavori senza pratica.", "Geometra", "pratiche");
   } else if (prat?.confronto_con_planimetria === "uguale" && plan?.corrisponde_ai_dati !== false) {
     green("Progetto approvato e planimetria corrispondono.");
   } else if (prat && prat.confronto_con_planimetria === "non_fatto" && by.has("planimetria")) {
-    yellow("Ricarica le pratiche del Comune: ora c'è la planimetria e le confrontiamo.");
+    // Ricaricarle serve solo se le pratiche sono state lette prima che arrivasse la planimetria.
+    const pratAt = by.get("pratiche")?.updated_at ?? by.get("pratiche")?.created_at;
+    const planAt = by.get("planimetria")?.created_at;
+    if (pratAt && planAt && pratAt < planAt) {
+      yellow("Ricarica le pratiche del Comune: ora c'è la planimetria e le confrontiamo.", undefined, "pratiche");
+    } else {
+      yellow(
+        "Non siamo riusciti a confrontare il progetto approvato con la planimetria: servono i disegni del progetto (le tavole), non solo l'elenco delle pratiche.",
+        "Geometra",
+        "pratiche",
+      );
+    }
   }
 
   // APE
   const scade = parseDate(ape?.scadenza) ?? (parseDate(ape?.rilascio) ? addMonths(parseDate(ape!.rilascio)!, 120) : null);
   if (scade) {
-    if (scade < today) yellow(`L'APE è scaduto il ${it(scade)}: va rifatto prima dell'annuncio.`, "Certificatore");
-    else if (scade < addMonths(today, 6)) yellow(`L'APE scade il ${it(scade)}: se la vendita va per le lunghe, va rifatto.`, "Certificatore");
+    if (scade < today) yellow(`L'APE è scaduto il ${it(scade)}: va rifatto prima dell'annuncio.`, "Certificatore", "ape");
+    else if (scade < addMonths(today, 6))
+      yellow(`L'APE scade il ${it(scade)}: se la vendita va per le lunghe, va rifatto.`, "Certificatore", "ape");
     else green(`APE valido fino al ${it(scade)}.`);
   }
 
-  // Documenti segnalati da sistemare con problemi non coperti dalle regole sopra
+  // Le risposte al questionario tornano con i documenti?
+  if (survey) {
+    const owners = Math.max(vis?.intestatari ?? 0, prov?.proprietari ?? 0);
+    if (survey.proprietari === "solo_io" && owners > 1) {
+      yellow(
+        `Hai risposto che sei l'unico proprietario, ma i documenti ne indicano ${owners}: devono firmare tutti, anche la proposta.`,
+        "Notaio",
+      );
+    }
+    if (survey.mutuo === "no" && (ipo?.ipoteche_attive ?? 0) > 0) {
+      yellow(
+        "Hai risposto che non c'è un mutuo, ma risulta un'ipoteca iscritta: se il mutuo è finito, l'ipoteca va cancellata (di solito ci pensa la banca).",
+      );
+    }
+    const worksFound = prat?.confronto_con_planimetria === "diverso" || prat?.lavori_senza_pratica || plan?.corrisponde_ai_dati === false;
+    if (survey.lavori === "no" && worksFound) {
+      yellow(
+        "Hai risposto che non hai fatto lavori, ma i documenti mostrano differenze: magari li ha fatti chi c'era prima. Vanno sistemati comunque.",
+      );
+    }
+    const said = survey.provenienza;
+    if (prov?.tipo && prov.tipo !== "altro" && typeof said === "string" && said !== "non_so" && said !== prov.tipo) {
+      yellow(
+        `Hai risposto che la casa l'hai avuta in un altro modo, ma l'atto caricato è una ${prov.tipo}: controlla di aver caricato l'atto giusto.`,
+      );
+    }
+  }
+
+  // Ogni documento "da sistemare" conta, anche quando le regole sopra non coprono il problema.
   for (const k of ALL) {
     const d = by.get(k);
-    if (d?.status === "attenzione" && !d.check?.fatti) yellow(`${d.check?.documento_riconosciuto ?? k}: ricaricalo per incrociare i dati.`);
+    if (d?.status !== "attenzione" || covered.has(k)) continue;
+    const first = d.check?.problemi?.[0];
+    const more = (d.check?.problemi?.length ?? 0) - 1;
+    yellow(
+      first
+        ? `${NAME[k]}: ${first.problema}${more > 0 ? ` (e ${more} ${more === 1 ? "altra cosa" : "altre cose"})` : ""}`
+        : `${NAME[k]}: c'è qualcosa da sistemare, apri il documento per i dettagli.`,
+    );
   }
 
   const order: Record<Light, number> = { rosso: 0, giallo: 1, verde: 2 };

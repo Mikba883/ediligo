@@ -9,7 +9,7 @@ type Tag = keyof typeof TAG_LABEL;
 type Note = { id: string; created_at: string; text: string; author: string | null };
 
 const when = (d: string) =>
-  new Date(d).toLocaleString("it-IT", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  new Date(d).toLocaleString("it-IT", { timeZone: "Europe/Rome", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
 export function ContactPanel({
   id,

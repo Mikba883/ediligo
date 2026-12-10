@@ -50,7 +50,7 @@ export function DocViewer({ docs, missing }: { docs: AdminDocRow[]; missing: { n
                       {!d.latest && " (versione precedente)"}
                     </strong>
                     <small className="adm-sub">
-                      {d.filename} · {kb(d.size)} · {new Date(d.created_at).toLocaleDateString("it-IT")}
+                      {d.filename} · {kb(d.size)} · {new Date(d.created_at).toLocaleDateString("it-IT", { timeZone: "Europe/Rome" })}
                     </small>
                   </span>
                   <span className={`req-badge tone-${st.tone}`}>{st.text}</span>
