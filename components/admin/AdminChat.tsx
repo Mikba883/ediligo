@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AGENT } from "@/components/ChatWidget";
+import { LogoMark } from "@/components/Logo";
 import { Icon } from "@/components/Icon";
 
 // La chat del cliente vista dall'admin: la stessa conversazione, con lo stesso aspetto che vede il cliente
-// (i suoi messaggi a destra in verde; Giulia e l'operatore a sinistra), più chi ha scritto cosa.
+// (i suoi messaggi a destra in verde; l'assistente e l'operatore a sinistra), più chi ha scritto cosa.
 // Si aggiorna ogni 8 secondi. Quando l'operatore scrive, l'assistente automatico tace per 24 ore.
 type Row = { id: string; created_at: string; role: "user" | "bot" | "operator" | "system"; text: string };
 
@@ -79,10 +80,12 @@ export function AdminChat({
   return (
     <div className="chat-panel adm-chatbox">
       <header className="chat-head">
-        <img src={AGENT.photo} alt="" className="chat-avatar" width={40} height={40} />
+        <span className="chat-avatar" aria-hidden="true">
+          <LogoMark size={40} />
+        </span>
         <span className="chat-who">
           <strong>Chat con {clientName}</strong>
-          <small>{human ? "Stai seguendo tu: Giulia non risponde" : "Risponde Giulia finché non scrivi tu"}</small>
+          <small>{human ? "Stai seguendo tu: l'assistente non risponde" : "Risponde l'assistente finché non scrivi tu"}</small>
         </span>
       </header>
 

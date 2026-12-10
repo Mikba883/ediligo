@@ -16,8 +16,8 @@ const faqs = [
     a: "No. Non cerchiamo acquirenti al posto tuo, non trattiamo il prezzo e non prendiamo percentuali. Ti diamo un'app e dei professionisti, a prezzo fisso. La vendita resta tua.",
   },
   {
-    q: "Chi paga?",
-    a: "Solo tu, e solo il piano che scegli. Chi compra casa non paga niente a Ediligo.",
+    q: "Quanto costa?",
+    a: "Un prezzo fisso, pagato una volta sola: niente provvigione e niente abbonamento. Chi compra casa non paga niente a Ediligo.",
   },
   {
     q: "La valutazione è affidabile?",

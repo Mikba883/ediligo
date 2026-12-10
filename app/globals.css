@@ -474,12 +474,23 @@ p {
   color: var(--blue);
   font-weight: 600;
 }
-.app-tabbar i {
-  width: 18px;
-  height: 18px;
-  border-radius: 6px;
-  background: currentColor;
-  opacity: 0.85;
+.app-tabbar svg {
+  flex: none;
+}
+.app-tabbar .on {
+  position: relative;
+}
+.app-tabbar .on::before {
+  content: "";
+  position: absolute;
+  inset: -0.3rem -0.45rem;
+  z-index: -1;
+  border-radius: 12px;
+  background: var(--sky);
+}
+.app-tabbar span {
+  position: relative;
+  z-index: 0;
 }
 
 /* Notifiche che arrivano: l'unico movimento automatico della pagina */
@@ -8091,12 +8102,17 @@ button.side-logout {
   color: #fff;
 }
 .chat-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  object-fit: cover;
-  object-position: 55% 12%;
+  overflow: hidden;
   background: #fff;
+}
+.chat-avatar svg {
+  display: block;
 }
 .chat-who {
   flex: 1;
@@ -9791,5 +9807,34 @@ label.prop-check {
 @media print {
   .id-docs {
     display: none;
+  }
+}
+
+/* X per chiudere il banner in alto */
+.promo-bar-in {
+  position: relative;
+}
+.promo-x {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  margin-left: 0.2rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.promo-x:hover {
+  background: rgba(15, 27, 45, 0.06);
+  color: var(--ink);
+}
+@media (max-width: 760px) {
+  .promo-x {
+    width: 1.8rem;
+    height: 1.8rem;
+    margin-left: -0.3rem;
   }
 }

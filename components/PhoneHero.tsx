@@ -52,21 +52,22 @@ export function PhoneHero() {
             </ol>
           </div>
 
+          {/* Le stesse quattro voci della barra in basso dell'area riservata, su cellulare */}
           <div className="app-tabbar">
             <span className="on">
-              <i />
-              Casa
-            </span>
-            <span>
-              <i />
+              <Icon name="doc" size={18} />
               Documenti
             </span>
             <span>
-              <i />
-              Visite
+              <Icon name="key" size={18} />
+              Proposta
             </span>
             <span>
-              <i />
+              <Icon name="tool" size={18} />
+              Extra
+            </span>
+            <span>
+              <Icon name="chat" size={18} />
               Chat
             </span>
           </div>
@@ -88,7 +89,7 @@ export function PhoneHero() {
         </span>
         <span>
           <strong>Visita sabato alle 11</strong>
-          Giulia, mutuo già approvato
+          Laura, mutuo già approvato
         </span>
       </div>
     </div>

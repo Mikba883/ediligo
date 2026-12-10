@@ -107,13 +107,13 @@ export function whatsappHref(text: string) {
   return `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(text)}`;
 }
 
-// Home B: un solo piano, l'Essenziale (pacchetto "base"), più i servizi extra su preventivo.
+// Home B: un solo pacchetto, tutto incluso: Premium (pacchetto "base"), lo stesso nome dell'area riservata.
 // Prezzi e contenuti sono ipotesi da validare con i primi clienti: per cambiarli basta toccare questo blocco.
 export type ServiceGroup = { icon: string; title: string; items: string[] };
 
 export const unico = {
   id: "base" as const,
-  name: "Essenziale",
+  name: "Premium",
   price: annuncioPrice,
   summary: "Valore, documenti, annuncio, visite e preliminare: tutto quello che serve per vendere casa da privato.",
   groups: [

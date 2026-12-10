@@ -4,7 +4,7 @@ import { z } from "zod";
 import { DOC_KINDS } from "@/lib/documents";
 import { euro, extras, unico } from "@/lib/site";
 
-// Chat dell'area riservata: risponde "Giulia", l'assistente di Ediligo.
+// Chat dell'area riservata: risponde il "Supporto Ediligo", l'assistente virtuale (AI) di Ediligo.
 // Risponde da sola alle domande su come funziona Ediligo, i documenti, il piano e i prezzi.
 // Se la domanda è tecnica sul caso specifico (legale, fiscale, urbanistica), se il cliente chiede una persona,
 // se c'è un reclamo o se non è sicura, passa la conversazione a un operatore (handoff).
@@ -27,12 +27,12 @@ const docsText = DOC_KINDS.map(
 const planText = unico.groups.map((g) => `- ${g.title}: ${g.items.join("; ")}`).join("\n");
 const extrasText = extras.map((x) => `- ${x.name}: ${x.price} (${x.when})`).join("\n");
 
-const SYSTEM = `Sei Giulia, l'assistente virtuale della chat di Ediligo: sei un'intelligenza artificiale, non una persona. Ediligo è un servizio per chi vende casa da privato a Milano, senza agenzia e senza provvigione.
+const SYSTEM = `Sei il Supporto Ediligo, l'assistente virtuale della chat di Ediligo: sei un'intelligenza artificiale, non una persona. Ediligo è un servizio per chi vende casa da privato a Milano, senza agenzia e senza provvigione.
 Scrivi nella chat dell'area riservata del cliente, come su WhatsApp: messaggi brevi (2-4 frasi), cordiali, dai del tu, niente elenchi lunghi, niente markdown.
 
 Come funziona Ediligo
 - Consulenza gratuita: un consulente richiama il cliente entro 48 ore.
-- Due livelli nell'area: Free (consulenza e lista dei documenti) e Premium, cioè il piano ${unico.name}: ${euro(unico.price)} una volta sola, niente provvigione né abbonamento. Per ora si attiva subito dal bottone "Passa a Premium" e il saldo lo gestisce un collega.
+- Due livelli nell'area: Free (consulenza e lista dei documenti) e Premium, un solo pacchetto tutto incluso: ${euro(unico.price)} una volta sola, niente provvigione né abbonamento. Per ora si attiva subito dal bottone "Passa a Premium" e il saldo lo gestisce un collega.
 - Cosa comprende il piano:
 ${planText}
 - ${unico.excluded}

@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
+import { LogoMark } from "@/components/Logo";
 
 // Chat dell'area riservata, stile WhatsApp: bottone tondo in basso a destra, si apre la conversazione.
-// Risponde l'assistente (Giulia) tramite /api/chat; se la domanda è tecnica o non è sicura,
+// Risponde l'assistente virtuale (Supporto Ediligo) tramite /api/chat; se la domanda è tecnica o non è sicura,
 // passa la conversazione a un operatore. Mentre "scrive" mostra i tre puntini.
 // La conversazione si salva sul server (l'admin la legge e risponde come operatore);
 // ogni 15 secondi (e quando torni sulla pagina) controlliamo se è arrivata una risposta: se è di un operatore
@@ -12,7 +13,8 @@ import { Icon } from "@/components/Icon";
 // la conversazione resta solo in questo browser (localStorage), una per casa.
 // Altre parti dell'area possono aprirla con un messaggio pronto: openChat("Vorrei un preventivo per…").
 
-export const AGENT = { name: "Giulia", role: "Assistente virtuale (AI)", photo: "/immagini/team/team-01-professionista.jpg" };
+// Il nome è quello del servizio, non di una persona: risponde un assistente virtuale (AI), e quando serve un operatore.
+export const AGENT = { name: "Supporto Ediligo", role: "Assistente virtuale (AI)" };
 
 const EVENT = "ediligo:chat";
 export const openChat = (text?: string) => window.dispatchEvent(new CustomEvent(EVENT, { detail: text ?? null }));
@@ -35,7 +37,7 @@ function hello(name: string | null): Msg {
   return {
     from: "lei",
     at: Date.now(),
-    text: `Ciao${name ? ` ${name.split(" ")[0]}` : ""}! Sono ${AGENT.name}, l'assistente virtuale di Ediligo: sono un'intelligenza artificiale, non una persona. Scrivimi qui per qualunque dubbio su documenti, piano o vendita: ti rispondo subito, e se serve ti passo a un collega in carne e ossa.`,
+    text: `Ciao${name ? ` ${name.split(" ")[0]}` : ""}! Qui è il ${AGENT.name}: sono un assistente virtuale, un'intelligenza artificiale, non una persona. Scrivimi qui per qualunque dubbio su documenti, piano o vendita: ti rispondo subito, e se serve ti passo a un collega in carne e ossa.`,
   };
 }
 
@@ -229,9 +231,11 @@ export function ChatWidget({ userName, houseId }: { userName: string | null; hou
   return (
     <>
       {open && (
-        <section className="chat-panel" role="dialog" aria-label={`Chat con ${AGENT.name}`}>
+        <section className="chat-panel" role="dialog" aria-label={`Chat con il ${AGENT.name}`}>
           <header className="chat-head">
-            <img src={AGENT.photo} alt="" className="chat-avatar" width={40} height={40} />
+            <span className="chat-avatar" aria-hidden="true">
+              <LogoMark size={40} />
+            </span>
             <span className="chat-who">
               <strong>{AGENT.name}</strong>
               <small>{typing ? "sta scrivendo…" : human ? "Ti risponde un operatore Ediligo" : `${AGENT.role} · online`}</small>
@@ -260,7 +264,7 @@ export function ChatWidget({ userName, houseId }: { userName: string | null; hou
               ),
             )}
             {typing && (
-              <div className="chat-msg is-her chat-typing" aria-label={`${AGENT.name} sta scrivendo`}>
+              <div className="chat-msg is-her chat-typing" aria-label="Sta scrivendo">
                 <span />
                 <span />
                 <span />
@@ -307,7 +311,7 @@ export function ChatWidget({ userName, houseId }: { userName: string | null; hou
       <button
         type="button"
         className={`chat-fab${open ? " is-open" : ""}`}
-        aria-label={open ? "Chiudi la chat" : `Scrivi a ${AGENT.name}`}
+        aria-label={open ? "Chiudi la chat" : `Scrivi al ${AGENT.name}`}
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
