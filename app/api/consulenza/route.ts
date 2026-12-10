@@ -8,7 +8,7 @@ import { SESSION_COOKIE, cookieOptions, createSessionValue } from "@/lib/session
 // - salva sempre il contatto con le risposte;
 // - se il numero è nuovo, crea l'account e la casa e apre la sessione: si entra subito nell'area riservata;
 // - se il numero ha già un account, NON apre la sessione (chiunque potrebbe scrivere il numero di un altro):
-//   per entrare serve il codice SMS, come prima.
+//   la richiesta viene salvata e basta.
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 async function saveLead(row: Record<string, unknown>): Promise<boolean> {
@@ -54,7 +54,7 @@ export async function POST(req: Request) {
 
   if (name.length < 2) return NextResponse.json({ error: "Scrivi il tuo nome." }, { status: 400 });
   if (!phone) return NextResponse.json({ error: "Scrivi un numero di cellulare italiano." }, { status: 400 });
-  if (email && !EMAIL.test(email)) return NextResponse.json({ error: "L'email non sembra giusta." }, { status: 400 });
+  if (!email || !EMAIL.test(email)) return NextResponse.json({ error: "L'email non sembra giusta." }, { status: 400 });
   if (body.privacyConsent !== true) return NextResponse.json({ error: "Serve il consenso privacy." }, { status: 400 });
   if (address.length < 4) return NextResponse.json({ error: "Manca l'indirizzo della casa." }, { status: 400 });
 

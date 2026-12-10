@@ -40,7 +40,7 @@ export function TopBar({
               <span className="promo-zero">0%</span>
             </p>
             <Link href="/consulenza" className="btn btn-blue promo-btn">
-              Prenota ora
+              Richiedi la consulenza
             </Link>
           </div>
         </div>
