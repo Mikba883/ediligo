@@ -6825,16 +6825,6 @@ textarea.input {
 }
 
 /* Home B: consulenza gratuita */
-.hero-check {
-  display: grid;
-  align-content: center;
-}
-.hero-check .semaforo {
-  max-width: 440px;
-  justify-self: center;
-  box-shadow: 0 24px 60px -30px rgba(20, 30, 60, 0.35);
-  background: white;
-}
 .lights {
   list-style: none;
   margin: 1.5rem 0 0;

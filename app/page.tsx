@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
+import { PhoneHero } from "@/components/PhoneHero";
 import { SlideCta } from "@/components/SlideCta";
 import { SavingsReceipt } from "@/components/SavingsReceipt";
 import { Timeline, type Step } from "@/components/Timeline";
@@ -167,35 +168,7 @@ export default function Home() {
                 </p>
               </div>
             </div>
-            <div className="hero-check" aria-label="Esempio di semaforo dei documenti" role="img">
-              <div className="semaforo is-giallo" aria-hidden="true">
-                <div className="semaforo-head">
-                  <span className="semaforo-dot">🟡</span>
-                  <strong>Da gestire</strong>
-                </div>
-                <ul className="semaforo-items">
-                  <li>
-                    <span>🟡</span>
-                    <span>
-                      C&apos;è un&apos;ipoteca: il mutuo va chiuso al rogito. <small>· Banca</small>
-                    </span>
-                  </li>
-                  <li>
-                    <span>🟢</span>
-                    <span>Il venditore è tra gli intestatari.</span>
-                  </li>
-                  <li>
-                    <span>🟢</span>
-                    <span>APE valido fino al 3 marzo 2031.</span>
-                  </li>
-                  <li>
-                    <span>🟢</span>
-                    <span>Progetto approvato e planimetria corrispondono.</span>
-                  </li>
-                </ul>
-                <p className="small muted">Letti dall&apos;AI: rogito, visura, planimetria, ipoteche, APE, pratiche.</p>
-              </div>
-            </div>
+            <PhoneHero />
           </div>
         </section>
 
