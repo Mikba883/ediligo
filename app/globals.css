@@ -7322,80 +7322,32 @@ textarea.input {
   text-align: center;
 }
 
-/* Home B: servizi extra su preventivo */
+/* Home B: supporto extra, se serve */
 .extras {
-  margin-top: 2.5rem;
-  padding: 1.6rem;
+  display: flex;
+  gap: 1.1rem;
+  align-items: flex-start;
+  max-width: 760px;
+  margin: 2rem auto 0;
+  padding: 1.4rem 1.6rem;
   border-radius: var(--r-l);
   background: var(--surface);
 }
-.extras-head h3 {
-  margin: 0 0 0.3rem;
-  font-size: 1.3rem;
+.extras h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.15rem;
 }
-.extras-head p {
-  margin: 0 0 1.1rem;
-  color: var(--ink-3);
-}
-.extras-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.95rem;
-}
-.extras-table th,
-.extras-table td {
-  padding: 0.8rem 0.7rem;
-  text-align: left;
-  vertical-align: top;
-  border-top: 1px solid var(--line);
-}
-.extras-table thead th {
-  border-top: 0;
-  font-size: 0.78rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--ink-3);
-}
-.extras-table tbody th {
-  font-weight: 600;
-}
-.extras-table td {
+.extras p {
+  margin: 0;
   color: var(--ink-2);
 }
-.extras-table .extras-price {
-  color: var(--ink);
-  font-weight: 600;
-  white-space: nowrap;
-}
-.extras-note {
-  margin: 1rem 0 0;
-}
-@media (max-width: 760px) {
-  .extras {
-    padding: 1.2rem;
-  }
-  .extras-table thead {
-    display: none;
-  }
-  .extras-table,
-  .extras-table tbody,
-  .extras-table tr,
-  .extras-table th,
-  .extras-table td {
-    display: block;
-  }
-  .extras-table tr {
-    padding: 0.9rem 0;
-    border-top: 1px solid var(--line);
-  }
-  .extras-table th,
-  .extras-table td {
-    padding: 0.1rem 0;
-    border: 0;
-  }
-  .extras-table .extras-price {
-    margin-top: 0.3rem;
-    white-space: normal;
-  }
+.extras-ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: white;
+  color: var(--blue);
 }

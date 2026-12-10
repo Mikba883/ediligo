@@ -133,7 +133,7 @@ export const unico = {
         "Lista dei documenti che servono per vendere",
         "Controllo di rogito, visura, planimetria, ispezione ipotecaria e APE, con semaforo verde, giallo o rosso e lista di cosa manca per il rogito",
         "Casi particolari: mutuo da chiudere, eredità, più proprietari, inquilino, edilizia convenzionata",
-        "Controllo della validità dell'APE (se va rifatto, c'è l'APE nuovo tra gli extra)",
+        "Controllo della validità dell'APE (se va rifatto, ti affianchiamo un certificatore)",
       ],
     },
     {
@@ -156,7 +156,7 @@ export const unico = {
       ],
     },
   ] as ServiceGroup[],
-  excluded: "Non compresi: notaio e imposte di vendita, e i servizi extra qui sotto.",
+  excluded: "Non compresi: notaio e imposte di vendita, ed eventuali professionisti su preventivo.",
 };
 
 // Servizi extra: su preventivo, non compresi nel piano. Li fa un professionista incaricato da Ediligo.
