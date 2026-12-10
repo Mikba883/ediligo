@@ -6,7 +6,9 @@ import { Icon } from "@/components/Icon";
 // Chat dell'area riservata, stile WhatsApp: bottone tondo in basso a destra, si apre la conversazione.
 // Risponde l'assistente (Giulia) tramite /api/chat; se la domanda è tecnica o non è sicura,
 // passa la conversazione a un operatore. Mentre "scrive" mostra i tre puntini.
-// La conversazione resta salvata in questo browser (localStorage), una per casa.
+// La conversazione si salva sul server (l'admin la legge e risponde come operatore);
+// ogni 20 secondi controlliamo se è arrivata una risposta. Se il server non ha ancora la tabella della chat,
+// la conversazione resta solo in questo browser (localStorage), una per casa.
 // Altre parti dell'area possono aprirla con un messaggio pronto: openChat("Vorrei un preventivo per…").
 
 export const AGENT = { name: "Giulia", role: "Assistente Ediligo", photo: "/immagini/team/team-01-professionista.jpg" };
@@ -14,7 +16,12 @@ export const AGENT = { name: "Giulia", role: "Assistente Ediligo", photo: "/imma
 const EVENT = "ediligo:chat";
 export const openChat = (text?: string) => window.dispatchEvent(new CustomEvent(EVENT, { detail: text ?? null }));
 
-type Msg = { from: "me" | "lei" | "sistema"; text: string; at: number };
+type Msg = { from: "me" | "lei" | "op" | "sistema"; text: string; at: number };
+type ServerMsg = { role: "user" | "bot" | "operator" | "system"; text: string; at: string };
+
+const FROM = { user: "me", bot: "lei", operator: "op", system: "sistema" } as const;
+const fromServer = (m: ServerMsg): Msg => ({ from: FROM[m.role], text: m.text, at: Date.parse(m.at) });
+const POLL_MS = 20_000;
 
 const hhmm = (t: number) => new Date(t).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -38,20 +45,54 @@ export function ChatWidget({ userName, houseId }: { userName: string | null; hou
   const input = useRef<HTMLTextAreaElement>(null);
   const busy = useRef(false);
 
-  // Carica la conversazione salvata; alla prima visita c'è il saluto (e il pallino rosso sul bottone).
+  // null finché non sappiamo; true = conversazione sul server; false = solo nel browser.
+  const [server, setServer] = useState<boolean | null>(null);
+  const seen = useRef(0);
+
+  // Carica la conversazione: dal server se c'è, altrimenti da questo browser.
+  // Alla prima visita c'è il saluto (non salvato) e il pallino rosso sul bottone.
   useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(key) ?? "null") as Msg[] | null;
-      if (saved?.length) return setMsgs(saved);
-    } catch {}
-    setMsgs([hello(userName)]);
-    setUnread(true);
+    let stop = false;
+    async function load(first: boolean) {
+      if (busy.current) return;
+      const data = (await fetch("/api/chat", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null)) as { messages: ServerMsg[] | null } | null;
+      if (stop || busy.current) return;
+      if (data?.messages) {
+        const rows = data.messages.map(fromServer);
+        if (first) setServer(true);
+        if (!first && rows.length > seen.current && rows.slice(seen.current).some((m) => m.from === "op")) {
+          if (!document.querySelector(".chat-panel")) setUnread(true);
+        }
+        if (first || rows.length !== seen.current) {
+          seen.current = rows.length;
+          setMsgs(rows.length ? rows : [hello(userName)]);
+          if (first && !rows.length) setUnread(true);
+        }
+        return;
+      }
+      if (!first) return;
+      setServer(false);
+      try {
+        const saved = JSON.parse(localStorage.getItem(key) ?? "null") as Msg[] | null;
+        if (saved?.length) return setMsgs(saved);
+      } catch {}
+      setMsgs([hello(userName)]);
+      setUnread(true);
+    }
+    load(true);
+    const t = setInterval(() => load(false), POLL_MS);
+    return () => {
+      stop = true;
+      clearInterval(t);
+    };
   }, [key, userName]);
 
   useEffect(() => {
-    if (msgs.length) localStorage.setItem(key, JSON.stringify(msgs.slice(-60)));
+    if (msgs.length && server === false) localStorage.setItem(key, JSON.stringify(msgs.slice(-60)));
     list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" });
-  }, [msgs, typing, key]);
+  }, [msgs, typing, key, server]);
 
   useEffect(() => {
     if (open) {
@@ -77,10 +118,18 @@ export function ChatWidget({ userName, houseId }: { userName: string | null; hou
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         houseId,
+        text: t,
         messages: history.filter((m) => m.from !== "sistema").map((m) => ({ role: m.from === "me" ? "user" : "assistant", text: m.text })),
       }),
     }).catch(() => null);
-    const data = (await res?.json().catch(() => null)) as { reply?: string; handoff?: boolean } | null;
+    const data = (await res?.json().catch(() => null)) as { reply?: string | null; handoff?: boolean; human?: boolean } | null;
+    // Sta seguendo un operatore: l'assistente non risponde, il messaggio resta per la persona.
+    if (data?.human) {
+      setTyping(false);
+      seen.current += 1;
+      busy.current = false;
+      return;
+    }
     const reply =
       data?.reply ?? "Scusa, ho avuto un problema di connessione. Ti passo a un collega, che ti risponde qui al più presto.";
     const handoff = data?.handoff ?? true;
@@ -98,6 +147,7 @@ export function ChatWidget({ userName, houseId }: { userName: string | null; hou
       });
     }
     setMsgs((all) => [...all, ...next]);
+    seen.current += 1 + next.length;
     if (!document.querySelector(".chat-panel")) setUnread(true);
     busy.current = false;
   }
@@ -136,7 +186,8 @@ export function ChatWidget({ userName, houseId }: { userName: string | null; hou
                   <Icon name="users" size={14} /> {m.text}
                 </p>
               ) : (
-                <div key={i} className={`chat-msg ${m.from === "me" ? "is-me" : "is-her"}`}>
+                <div key={i} className={`chat-msg ${m.from === "me" ? "is-me" : "is-her"}${m.from === "op" ? " is-op" : ""}`}>
+                  {m.from === "op" && <span className="chat-op">Operatore Ediligo</span>}
                   <p>{m.text}</p>
                   <time>
                     {hhmm(m.at)}

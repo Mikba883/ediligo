@@ -33,6 +33,12 @@ export function AreaShell({ d, section, children }: { d: CasaData; section: Area
   const premium = isPremium(p);
   const link = (href: string) => withHouse(href, d);
   const name = d.account.name || "Il tuo profilo";
+  const planPill = p ? (
+    <span className={`plan-pill ${premium ? "is-premium" : "is-free"}`} title={`Piano ${planLabel(p)}`}>
+      {premium && <Icon name="star" size={11} />}
+      {planLabel(p)}
+    </span>
+  ) : null;
 
   return (
     <div className="casa-app area-app">
@@ -47,7 +53,10 @@ export function AreaShell({ d, section, children }: { d: CasaData; section: Area
         {p && d.properties.length > 1 ? (
           <details className="side-house">
             <summary>
-              <span className="side-house-label">Casa attiva · cambia</span>
+              <span className="side-house-top">
+                <span className="side-house-label">Casa attiva · cambia</span>
+                {planPill}
+              </span>
               <strong>{houseName(p)}</strong>
             </summary>
             <ul>
@@ -62,8 +71,16 @@ export function AreaShell({ d, section, children }: { d: CasaData; section: Area
           </details>
         ) : p ? (
           <div className="side-house">
-            <span className="side-house-label">La tua casa</span>
+            <span className="side-house-top">
+              <span className="side-house-label">La tua casa</span>
+              {planPill}
+            </span>
             <strong>{houseName(p)}</strong>
+            {!premium && (
+              <PremiumButton className="side-plan-cta">
+                Passa a Premium <Icon name="arrow" size={14} />
+              </PremiumButton>
+            )}
           </div>
         ) : null}
 
@@ -74,20 +91,6 @@ export function AreaShell({ d, section, children }: { d: CasaData; section: Area
             </Link>
           ))}
         </nav>
-
-        {p && (
-          <div className={`side-plan ${premium ? "is-premium" : "is-free"}`}>
-            <span className="side-house-label">Il tuo piano</span>
-            <strong>
-              {premium && <Icon name="star" size={14} />} {planLabel(p)}
-            </strong>
-            {!premium && (
-              <PremiumButton className="side-plan-cta">
-                Passa a Premium <Icon name="arrow" size={14} />
-              </PremiumButton>
-            )}
-          </div>
-        )}
 
         {/* Servizi extra sotto il piano: sono quello che si aggiunge al piano, se serve. */}
         <nav className="side-nav" aria-label="Oltre il piano">
