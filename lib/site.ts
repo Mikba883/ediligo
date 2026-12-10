@@ -107,51 +107,94 @@ export function whatsappHref(text: string) {
   return `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(text)}`;
 }
 
-// Home B: un solo piano con tutti i servizi. Si attiva come il pacchetto "completo" (stesso prezzo),
-// così l'area riservata e il database non cambiano. Per cambiare il prezzo basta toccare completoPrice.
+// Home B: un solo piano, l'Essenziale (pacchetto "base"), più i servizi extra su preventivo.
+// Prezzi e contenuti sono ipotesi da validare con i primi clienti: per cambiarli basta toccare questo blocco.
 export type ServiceGroup = { icon: string; title: string; items: string[] };
+
 export const unico = {
-  id: "completo" as const,
-  name: "Ediligo",
-  price: completoPrice,
-  summary: "Tutto quello che serve per vendere casa da privato, dai documenti al rogito.",
+  id: "base" as const,
+  name: "Essenziale",
+  price: annuncioPrice,
+  summary: "Valore, documenti, annuncio, visite e preliminare: tutto quello che serve per vendere casa da privato.",
   groups: [
     {
+      icon: "chart",
+      title: "Quanto vale casa tua",
+      items: [
+        "Stima del valore con i dati OMI della zona",
+        "Report completo con l'AI: confronti, mercato del quartiere, strategia e quanto ti resta in tasca",
+        "Valutazioni e report salvati nella tua area",
+      ],
+    },
+    {
       icon: "doc",
-      title: "Documenti controllati",
+      title: "Documenti controllati dall'AI",
       items: [
-        "L'AI legge rogito o successione, visura, planimetria, ipoteche, APE e pratiche del Comune",
-        "Incrocia i dati e ti dà il semaforo: tutto torna, da gestire, serve un professionista",
+        "Lista dei documenti che servono per vendere",
+        "Controllo di rogito, visura, planimetria, ispezione ipotecaria e APE, con semaforo verde, giallo o rosso e lista di cosa manca per il rogito",
+        "Casi particolari: mutuo da chiudere, eredità, più proprietari, inquilino, edilizia convenzionata",
+        "Controllo della validità dell'APE (se va rifatto, c'è l'APE nuovo tra gli extra)",
       ],
     },
     {
-      icon: "list",
-      title: "Richieste e moduli pronti",
+      icon: "megaphone",
+      title: "Annuncio e visite",
       items: [
-        "Delega per il Comune e richiesta di accesso agli atti",
-        "Istanza di rettifica catastale, se ci sono errori",
-        "Proposta d'acquisto e preliminare già compilati",
-        "Imposte del preliminare calcolate e registrazione pronta",
+        "Annuncio scritto per Immobiliare.it, Idealista e Casa.it",
+        "Foto migliorate e arredamento virtuale, dichiarato",
+        "Pubblicazione guidata dal tuo account privato",
+        "Segretaria AI: risponde ai contatti, filtra i compratori e fissa le visite negli orari che scegli tu",
       ],
     },
     {
-      icon: "users",
-      title: "Professionisti compresi",
+      icon: "key",
+      title: "Proposta, preliminare e rogito",
       items: [
-        "Geometra: controlla la casa e verifica in Comune",
-        "Certificatore: sopralluogo e APE",
-        "Avvocato: rilegge proposta e preliminare prima della firma",
-      ],
-    },
-    {
-      icon: "calendar",
-      title: "Tutto organizzato",
-      items: [
-        "Area riservata con i passi da fare e i documenti in ordine",
-        "Schede pronte per geometra, certificatore e notaio",
-        "Una persona di Ediligo con te fino alla proposta",
+        "Proposta d'acquisto e preliminare preparati su modelli controllati da un avvocato",
+        "Imposte del preliminare calcolate e pratica di registrazione pronta",
+        "Fascicolo ordinato per il notaio e per la banca dell'acquirente",
       ],
     },
   ] as ServiceGroup[],
-  excluded: "Non compresi: notaio e imposte di vendita, sanatorie e lavori per mettere in regola la casa (preventivo a parte, sempre a prezzo fisso).",
+  excluded: "Non compresi: notaio e imposte di vendita, e i servizi extra qui sotto.",
 };
+
+// Servizi extra: su preventivo, non compresi nel piano. Li fa un professionista incaricato da Ediligo.
+export type Extra = { name: string; when: string; price: string };
+export const extras: Extra[] = [
+  {
+    name: "Correzione della planimetria catastale (DOCFA)",
+    when: "La planimetria non corrisponde alla casa reale",
+    price: "350–850 € (tributi compresi)",
+  },
+  {
+    name: "Regolarizzazione di lavori fatti senza pratica (CILA a lavori finiti)",
+    when: "Lavori in casa mai comunicati al Comune",
+    price: "600–1.000 € + sanzione del Comune 1.000 €",
+  },
+  {
+    name: "Revisione dell'avvocato sul caso specifico",
+    when: "Eredità, più proprietari, mutuo da chiudere, clausole diverse dal modello",
+    price: "su preventivo",
+  },
+  {
+    name: "Correzione dei dati catastali (nome, indirizzo)",
+    when: "Errori nella visura",
+    price: "gratis, la prepara Ediligo",
+  },
+  {
+    name: "APE nuovo con sopralluogo, certificatore accreditato",
+    when: "APE mancante o scaduto",
+    price: "150–300 €",
+  },
+  {
+    name: "Relazione di conformità del geometra, con sopralluogo",
+    when: "Consigliata sempre, necessaria se ci sono stati lavori",
+    price: "400–800 €",
+  },
+  {
+    name: "Accesso agli atti in Comune, gestito da Ediligo con delega",
+    when: "Per avere le pratiche edilizie della casa",
+    price: "su preventivo (+ diritti del Comune)",
+  },
+];

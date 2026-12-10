@@ -89,7 +89,7 @@ export function SavingsReceipt({ cta }: { cta: { href: string; label: string } }
               <dd>0 €</dd>
             </div>
             <div className="receipt-line receipt-sub">
-              <dt>Ediligo, tutto compreso</dt>
+              <dt>Ediligo, piano {plan.name}</dt>
               <dd>{euro(plan.price)}</dd>
             </div>
           </dl>

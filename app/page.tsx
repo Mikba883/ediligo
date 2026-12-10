@@ -7,7 +7,7 @@ import { SlideCta } from "@/components/SlideCta";
 import { SavingsReceipt } from "@/components/SavingsReceipt";
 import { Timeline, type Step } from "@/components/Timeline";
 import { Footer, TopBar } from "@/components/Site";
-import { agencyRate, euro, unico, vatRate } from "@/lib/site";
+import { agencyRate, euro, extras, unico, vatRate } from "@/lib/site";
 
 // Variante B della home, più semplice: una sola azione, la consulenza gratuita.
 // La variante A (con la valutazione) è in app/v1/page.tsx e resta online per i test A/B.
@@ -63,9 +63,9 @@ const steps: Step[] = [
   },
   {
     title: "Proposta e preliminare",
-    text: "Proposta d'acquisto e preliminare compilati dal modulo standard, imposte calcolate e registrazione pronta. L'avvocato rilegge prima che tu firmi.",
+    text: "Proposta d'acquisto e preliminare preparati su modelli controllati da un avvocato, imposte calcolate e registrazione pronta. Poi il fascicolo per il notaio.",
     when: "2–4 settimane",
-    who: "Avvocato",
+    who: "L'app",
     you: "Decidi tu il prezzo",
     src: "/immagini/team/team-06-firma-contratto.jpg",
     alt: "Firma di un contratto",
@@ -117,7 +117,7 @@ const pros = [
   },
   {
     title: "Avvocato",
-    text: "Rilegge proposta e compromesso prima che tu firmi.",
+    text: "Rivede il tuo caso quando esce dal modello: eredità, più proprietari, mutuo da chiudere.",
     src: "/immagini/team/team-06-firma-contratto.jpg",
     alt: "Firma di un contratto su una scrivania",
   },
@@ -130,7 +130,7 @@ const faqs = [
   },
   {
     q: "Ediligo è un'agenzia?",
-    a: "No. Non cerchiamo acquirenti al posto tuo, non trattiamo il prezzo e non prendiamo percentuali. Ti diamo uno strumento e dei professionisti, a prezzo fisso.",
+    a: "No. Non cerchiamo acquirenti al posto tuo, non trattiamo il prezzo e non prendiamo percentuali. Ti diamo uno strumento e, quando servono, dei professionisti con un preventivo chiaro.",
   },
   {
     q: "L'AI firma o certifica i documenti?",
@@ -138,11 +138,11 @@ const faqs = [
   },
   {
     q: "E se i documenti non sono in regola?",
-    a: "Meglio saperlo adesso che davanti al notaio. Il semaforo ti dice cosa non torna; il geometra ti spiega quanto costa sistemarlo, con un preventivo scritto. Decidi tu.",
+    a: "Meglio saperlo adesso che davanti al notaio. Il semaforo ti dice cosa non torna; ti diciamo quale servizio extra serve e quanto costa, con un preventivo scritto prima di iniziare. Decidi tu.",
   },
   {
     q: "Chi paga?",
-    a: `Solo tu: ${euro(unico.price)} una volta sola, IVA inclusa. La consulenza è gratis e chi compra non paga niente a Ediligo.`,
+    a: `Solo tu: ${euro(unico.price)} una volta sola, IVA inclusa, per il piano ${unico.name}. Gli extra solo se servono, con preventivo. La consulenza è gratis e chi compra non paga niente a Ediligo.`,
   },
 ];
 
@@ -212,7 +212,7 @@ export default function Home() {
           <div className="wrap">
             <div className="head">
               <h2 id="pro-title">Un team di professionisti a prova di click.</h2>
-              <p className="sub">Geometra, certificatore e avvocato a prezzo fisso. Ricevono i tuoi documenti già in ordine.</p>
+              <p className="sub">Geometra, certificatore e avvocato solo quando servono, con un preventivo prima di iniziare. Ricevono i tuoi documenti già in ordine.</p>
             </div>
             <div className="pros">
               {pros.map((p) => (
@@ -241,7 +241,7 @@ export default function Home() {
         <section className="section section-tight" id="prezzi" aria-labelledby="prezzi-title">
           <div className="wrap">
             <div className="head head-center">
-              <h2 id="prezzi-title">Un prezzo. Tutto compreso.</h2>
+              <h2 id="prezzi-title">Un piano. Gli extra solo se servono.</h2>
               <p className="sub">La consulenza è gratis. Poi un solo piano, pagato una volta sola. Niente provvigione.</p>
             </div>
             <div className="plan">
@@ -291,6 +291,37 @@ export default function Home() {
               </div>
             </div>
             <p className="small muted plan-excluded">{unico.excluded}</p>
+
+            <div className="extras" id="extra">
+              <div className="extras-head">
+                <h3>Servizi extra</h3>
+                <p>
+                  Su preventivo, non compresi nel piano. Si aggiungono all&apos;{unico.name} quando servono: Ediligo li fa fare a
+                  un professionista incaricato.
+                </p>
+              </div>
+              <table className="extras-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Servizio</th>
+                    <th scope="col">Quando serve</th>
+                    <th scope="col">Prezzo indicativo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {extras.map((x) => (
+                    <tr key={x.name}>
+                      <th scope="row">{x.name}</th>
+                      <td>{x.when}</td>
+                      <td className="extras-price">{x.price}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="small muted extras-note">
+                Prezzi indicativi. Prima di iniziare ricevi sempre un preventivo scritto.
+              </p>
+            </div>
           </div>
         </section>
 

@@ -10,7 +10,7 @@ import { houseName, loadCasa } from "@/lib/casa-data";
 import { QUESTIONS, labelOf, primoControllo, type Answers } from "@/lib/consulenza";
 import { DOC_KINDS, listDocs } from "@/lib/documents";
 import type { SemaforoItem } from "@/lib/semaforo";
-import { euro, unico, upgradeEuro } from "@/lib/site";
+import { euro, extras, unico } from "@/lib/site";
 
 // Area riservata semplificata (home B): niente valutazione né report, solo i passi che contano.
 // 1 consulenza gratuita · 2 documenti letti e incrociati (semaforo) · 3 richieste e moduli pronti · 4 professionisti.
@@ -79,19 +79,17 @@ function Lights({ items }: { items: SemaforoItem[] }) {
   );
 }
 
-// Un solo piano (Ediligo), che si attiva come pacchetto "completo". Chi aveva l'Essenziale (home A) paga la differenza.
+// Un solo piano (Essenziale, pacchetto "base"). Gli extra si chiedono a parte, su preventivo.
 function Unlock({ p }: { p: Property }) {
   const plan = unico;
-  const pack = unico.id;
-  const upgrade = p.package === "base";
   return (
     <div className="area-unlock">
       <UnlockButton
         propertyId={p.id}
-        pack={pack}
+        pack={plan.id}
         name={plan.name}
-        price={upgrade ? upgradeEuro : plan.price}
-        upgrade={upgrade}
+        price={plan.price}
+        upgrade={false}
         tone="btn-blue"
       />
       <Link href="/#prezzi" className="small">
@@ -127,9 +125,8 @@ export default async function AreaPage({ searchParams }: { searchParams: Promise
   const survey = (p?.house?.survey ?? null) as Answers | null;
   const has = Array.isArray(survey?.documenti) ? (survey!.documenti as string[]) : [];
   const docsOn = Boolean(p && (p.package === "base" || p.package === "completo"));
-  const prosOn = p?.package === "completo";
   const docs = p && docsOn ? await listDocs(d.account.id, p.id) : [];
-  const planName = p?.package === "completo" ? unico.name : p?.package === "base" ? "Essenziale" : "Gratis";
+  const planName = p?.package === "completo" ? "Assistito" : p?.package === "base" ? "Essenziale" : "Gratis";
   const first = primoControllo(survey ?? {});
 
   return (
@@ -250,26 +247,17 @@ export default async function AreaPage({ searchParams }: { searchParams: Promise
 
             <Step
               n={4}
-              title="I professionisti"
-              text="Quando serve una firma: geometra, certificatore APE e avvocato, a prezzo fisso, con i documenti già in ordine."
-              state={prosOn ? "now" : "locked"}
+              title="Servizi extra, se servono"
+              text="Quando il semaforo lo chiede: un professionista incaricato da Ediligo, con un preventivo scritto prima di iniziare."
+              state="soon"
             >
-              {prosOn ? (
-                <p className="small">
-                  Piano {unico.name} attivo: ti contattiamo noi per fissare geometra e certificatore. Ricevono la scheda con i
-                  tuoi documenti già ordinati.
-                </p>
-              ) : (
-                <>
-                  <ul className="area-list">
-                    <li>Scheda pronta per il geometra e per il certificatore APE</li>
-                    <li>Geometra: controlla la casa e verifica in Comune</li>
-                    <li>APE fatto da un certificatore accreditato</li>
-                    <li>Avvocato che rilegge proposta e compromesso</li>
-                  </ul>
-                  <Unlock p={p} />
-                </>
-              )}
+              <ul className="area-list">
+                {extras.map((x) => (
+                  <li key={x.name}>
+                    {x.name} · <strong>{x.price}</strong>
+                  </li>
+                ))}
+              </ul>
             </Step>
           </ol>
         )}
@@ -279,10 +267,10 @@ export default async function AreaPage({ searchParams }: { searchParams: Promise
             Piano {planName} attivo: pagamento di {euro(p.package_price ?? unico.price)} da saldare, ti contattiamo noi.
           </p>
         )}
-        {p && p.package !== "completo" && (
+        {p && !p.package && (
           <p className="small muted">
-            {unico.name} costa {euro(unico.price)} una volta sola e comprende documenti, richieste e professionisti. Niente
-            provvigione.
+            Il piano {unico.name} costa {euro(unico.price)} una volta sola: valore, documenti, annuncio, visite e preliminare.
+            Gli extra solo se servono, su preventivo. Niente provvigione.
           </p>
         )}
       </main>
