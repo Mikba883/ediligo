@@ -7,7 +7,7 @@ import { SlideCta } from "@/components/SlideCta";
 import { SavingsReceipt } from "@/components/SavingsReceipt";
 import { Timeline, type Step } from "@/components/Timeline";
 import { Footer, TopBar } from "@/components/Site";
-import { agencyRate, euro, extras, unico, vatRate } from "@/lib/site";
+import { agencyRate, euro, unico, vatRate } from "@/lib/site";
 
 // Variante B della home, più semplice: una sola azione, la consulenza gratuita.
 // La variante A (con la valutazione) è in app/v1/page.tsx e resta online per i test A/B.
@@ -241,7 +241,7 @@ export default function Home() {
         <section className="section section-tight" id="prezzi" aria-labelledby="prezzi-title">
           <div className="wrap">
             <div className="head head-center">
-              <h2 id="prezzi-title">Un piano. Gli extra solo se servono.</h2>
+              <h2 id="prezzi-title">Un piano. E mai da solo.</h2>
               <p className="sub">La consulenza è gratis. Poi un solo piano, pagato una volta sola. Niente provvigione.</p>
             </div>
             <div className="plan">
@@ -293,34 +293,16 @@ export default function Home() {
             <p className="small muted plan-excluded">{unico.excluded}</p>
 
             <div className="extras" id="extra">
-              <div className="extras-head">
-                <h3>Servizi extra</h3>
+              <span className="extras-ico" aria-hidden="true">
+                <Icon name="users" size={22} />
+              </span>
+              <div>
+                <h3>Mai da solo, anche quando serve di più.</h3>
                 <p>
-                  Su preventivo, non compresi nel piano. Si aggiungono all&apos;{unico.name} quando servono: Ediligo li fa fare a
-                  un professionista incaricato.
+                  Se il semaforo trova qualcosa da sistemare, ti affianchiamo noi il professionista giusto: geometra,
+                  certificatore APE o avvocato. Ti diciamo prima cosa serve e quanto costa, con un preventivo scritto. Decidi tu.
                 </p>
               </div>
-              <table className="extras-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Servizio</th>
-                    <th scope="col">Quando serve</th>
-                    <th scope="col">Prezzo indicativo</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {extras.map((x) => (
-                    <tr key={x.name}>
-                      <th scope="row">{x.name}</th>
-                      <td>{x.when}</td>
-                      <td className="extras-price">{x.price}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p className="small muted extras-note">
-                Prezzi indicativi. Prima di iniziare ricevi sempre un preventivo scritto.
-              </p>
             </div>
           </div>
         </section>
