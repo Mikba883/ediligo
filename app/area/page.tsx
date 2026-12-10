@@ -137,7 +137,7 @@ export default async function AreaPage({ searchParams }: { searchParams: Promise
           <div className="area-welcome" role="status">
             <Icon name="check" size={20} stroke={3} />
             <p>
-              <strong>Richiesta inviata.</strong> Ti chiamiamo entro un giorno lavorativo. Intanto qui trovi i passi per
+              <strong>Grazie, richiesta inviata.</strong> Ti richiameremo nel giro di 48 ore. Intanto qui trovi i passi per
               vendere.
             </p>
           </div>

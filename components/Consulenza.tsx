@@ -16,7 +16,8 @@ const STEPS: Step[] = ["indirizzo", ...QUESTIONS.map((q) => q.id), "contatti"];
 export function Consulenza() {
   const router = useRouter();
   const [i, setI] = useState(0);
-  const [exists, setExists] = useState(false);
+  // Dopo l'invio: "nuovo" = account appena creato (può entrare nell'area), "esiste" = numero già registrato.
+  const [sent, setSent] = useState<"nuovo" | "esiste" | null>(null);
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("Milano");
   const [answers, setAnswers] = useState<Answers>({});
@@ -29,7 +30,7 @@ export function Consulenza() {
   const [busy, setBusy] = useState(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
 
-  const step = exists ? "esiste" : STEPS[i];
+  const step = sent ? "grazie" : STEPS[i];
   const q = QUESTIONS.find((x) => x.id === step);
 
   useEffect(() => {
@@ -76,7 +77,7 @@ export function Consulenza() {
     }).catch(() => null);
     const data = (await res?.json().catch(() => null)) as { ok?: boolean; exists?: boolean; error?: string } | null;
     if (res?.ok && data?.exists) {
-      setExists(true);
+      setSent("esiste");
       setBusy(false);
       return;
     }
@@ -85,10 +86,11 @@ export function Consulenza() {
       setBusy(false);
       return;
     }
-    router.push("/area?nuovo=1");
+    setSent("nuovo");
+    setBusy(false);
   }
 
-  const progress = exists ? 1 : (i + 1) / STEPS.length;
+  const progress = sent ? 1 : (i + 1) / STEPS.length;
 
   return (
     <div className="flow">
@@ -107,7 +109,7 @@ export function Consulenza() {
 
       <main className="flow-body" id="contenuto">
         <div className="q" key={step}>
-          {!exists && step !== "contatti" && (
+          {!sent && step !== "contatti" && (
             <p className="q-step">
               Domanda {i + 1} di {STEPS.length - 1}
             </p>
@@ -302,20 +304,30 @@ export function Consulenza() {
             </form>
           )}
 
-          {step === "esiste" && (
-            <>
+          {step === "grazie" && (
+            <div className="thanks">
+              <span className="thanks-ico" aria-hidden="true">
+                <Icon name="check" size={34} stroke={3} />
+              </span>
               <h1 ref={titleRef} tabIndex={-1}>
-                Richiesta ricevuta.
+                Grazie{name.trim() ? `, ${name.trim().split(" ")[0]}` : ""}!
               </h1>
               <p className="sub">
-                Ti chiamiamo noi per la consulenza. Questo numero è già registrato: abbiamo aggiunto la tua richiesta.
+                Ti richiameremo nel giro di <strong>48 ore</strong> per la consulenza gratuita. Ti diciamo cosa serve per
+                vendere e cosa potrebbe bloccarti.
               </p>
               <div className="q-actions">
-                <Link href="/" className="btn btn-blue btn-lg">
-                  Torna alla home <Icon name="arrow" size={18} />
-                </Link>
+                {sent === "nuovo" ? (
+                  <Link href="/area?nuovo=1" className="btn btn-blue btn-lg">
+                    Intanto guarda la tua area <Icon name="arrow" size={18} />
+                  </Link>
+                ) : (
+                  <Link href="/" className="btn btn-blue btn-lg">
+                    Torna alla home <Icon name="arrow" size={18} />
+                  </Link>
+                )}
               </div>
-            </>
+            </div>
           )}
         </div>
       </main>
