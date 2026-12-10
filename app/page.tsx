@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { PhoneHero } from "@/components/PhoneHero";
+import { SidePromo } from "@/components/SidePromo";
 import { SlideCta } from "@/components/SlideCta";
 import { SavingsReceipt } from "@/components/SavingsReceipt";
 import { Timeline, type Step } from "@/components/Timeline";
@@ -148,7 +149,7 @@ const faqs = [
 export default function Home() {
   return (
     <>
-      <TopBar cta={CONSULENZA} account="/area" />
+      <TopBar promo="consulenza" account="/area" />
       <main id="contenuto">
         <section className="hero">
           <div className="wrap hero-grid">
@@ -331,6 +332,7 @@ export default function Home() {
         </section>
       </main>
       <Footer />
+      <SidePromo variant="consulenza" />
     </>
   );
 }

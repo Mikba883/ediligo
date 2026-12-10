@@ -4,14 +4,48 @@ import { Logo } from "./Logo";
 type Cta = { href: string; label: string; short?: string };
 const VALUTA: Cta = { href: "/valuta", label: "Valuta casa gratis" };
 
+// Il banner in alto: valutazione (home A) o consulenza gratuita (home B). Con il banner, il pulsante del menu non c'è.
+type Promo = "valuta" | "consulenza";
+
 // cta: il pulsante in alto a destra. account: dove porta "La mia casa" (area completa o area semplificata).
-export function TopBar({ promo = false, cta = VALUTA, account = "/casa", home = "/" }: { promo?: boolean; cta?: Cta; account?: string; home?: string }) {
+// promo: true (o "valuta") per il banner della valutazione, "consulenza" per quello della consulenza.
+export function TopBar({
+  promo = false,
+  cta = VALUTA,
+  account = "/casa",
+  home = "/",
+}: {
+  promo?: boolean | Promo;
+  cta?: Cta;
+  account?: string;
+  home?: string;
+}) {
+  const banner: Promo | null = promo === true ? "valuta" : promo || null;
   return (
     <header className={`topbar${promo ? " with-promo" : ""}`}>
       <a className="skip" href="#contenuto">
         Vai al contenuto
       </a>
-      {promo && (
+      {banner === "consulenza" && (
+        <div className="promo-bar">
+          <div className="wrap promo-bar-in">
+            <span className="promo-chip" aria-hidden="true">
+              <span>Consulenza</span>
+              <strong>Gratis</strong>
+            </span>
+            <p>
+              <strong>Vuoi vendere casa da privato?</strong>{" "}
+              <span className="promo-sub">Consulenza gratuita, ti chiamiamo noi. </span>
+              <span className="promo-sub">Provvigione </span>
+              <span className="promo-zero">0%</span>
+            </p>
+            <Link href="/consulenza" className="btn btn-blue promo-btn">
+              Prenota ora
+            </Link>
+          </div>
+        </div>
+      )}
+      {banner === "valuta" && (
         <div className="promo-bar">
           <div className="wrap promo-bar-in">
             <span className="promo-chip" aria-hidden="true">
