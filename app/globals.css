@@ -7188,3 +7188,146 @@ textarea.input {
 .receipt-foot strong {
   color: var(--ink);
 }
+
+/* Home B: piano unico */
+.plan {
+  display: grid;
+  grid-template-columns: minmax(280px, 380px) 1fr;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+@media (max-width: 860px) {
+  .plan {
+    grid-template-columns: 1fr;
+  }
+}
+.plan-price {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 2rem 1.75rem;
+  border-radius: var(--r-l);
+  background: var(--blue);
+  color: white;
+}
+.plan-price p {
+  margin: 0;
+}
+.plan-name {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+.plan-amount {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(3.2rem, 7vw, 4.2rem);
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.plan-once {
+  opacity: 0.8;
+  font-size: 0.92rem;
+}
+.plan-summary {
+  margin-top: 0.4rem !important;
+  opacity: 0.92;
+}
+.plan-vs {
+  list-style: none;
+  margin: 0.6rem 0 0.4rem;
+  padding: 0.9rem 1rem;
+  display: grid;
+  gap: 0.4rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+.plan-vs li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+.plan-vs span {
+  color: rgba(255, 255, 255, 0.85);
+}
+.plan-vs strong {
+  font-size: 1.1rem;
+}
+.plan-vs s {
+  opacity: 0.75;
+}
+.plan-vs strong {
+  color: var(--lime);
+}
+.plan-price .btn {
+  margin-top: auto;
+  justify-content: center;
+}
+.plan-free {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+  opacity: 0.9;
+}
+.plan-groups {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+@media (max-width: 600px) {
+  .plan-groups {
+    grid-template-columns: 1fr;
+  }
+}
+.plan-group {
+  padding: 1.4rem 1.4rem 1.5rem;
+  border-radius: var(--r-l);
+  background: var(--surface);
+}
+.plan-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.9rem;
+  font-size: 1.1rem;
+}
+.plan-ico {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: white;
+  color: var(--blue);
+  flex: none;
+}
+.plan-group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+  font-size: 0.95rem;
+}
+.plan-group li {
+  display: flex;
+  gap: 0.6rem;
+}
+.plan-group .tick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 0.1rem;
+  border-radius: 50%;
+  background: var(--mint);
+  color: var(--mint-ink);
+}
+.plan-excluded {
+  margin-top: 1rem;
+  text-align: center;
+}

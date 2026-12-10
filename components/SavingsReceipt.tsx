@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { euro, packages, vatRate } from "@/lib/site";
+import { euro, unico, vatRate } from "@/lib/site";
 
 // Il calcolatore della home B: una sola colonna, come uno scontrino.
 // Due domande in cima (prezzo e provvigione), poi le righe una sotto l'altra fino al totale: quanto risparmi.
@@ -13,7 +13,7 @@ export function SavingsReceipt({ cta }: { cta: { href: string; label: string } }
   const [price, setPrice] = useState(400000);
   const [rate, setRate] = useState(3);
 
-  const plan = packages.find((p) => p.id === "completo")!;
+  const plan = unico;
   const fee = Math.round((price * rate) / 100);
   const vat = Math.round(fee * vatRate);
   const agency = fee + vat;
@@ -89,7 +89,7 @@ export function SavingsReceipt({ cta }: { cta: { href: string; label: string } }
               <dd>0 €</dd>
             </div>
             <div className="receipt-line receipt-sub">
-              <dt>Piano {plan.name}, prezzo fisso</dt>
+              <dt>Ediligo, tutto compreso</dt>
               <dd>{euro(plan.price)}</dd>
             </div>
           </dl>

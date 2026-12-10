@@ -106,3 +106,52 @@ export function whatsappHref(text: string) {
   if (!site.whatsappNumber) return null;
   return `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(text)}`;
 }
+
+// Home B: un solo piano con tutti i servizi. Si attiva come il pacchetto "completo" (stesso prezzo),
+// così l'area riservata e il database non cambiano. Per cambiare il prezzo basta toccare completoPrice.
+export type ServiceGroup = { icon: string; title: string; items: string[] };
+export const unico = {
+  id: "completo" as const,
+  name: "Ediligo",
+  price: completoPrice,
+  summary: "Tutto quello che serve per vendere casa da privato, dai documenti al rogito.",
+  groups: [
+    {
+      icon: "doc",
+      title: "Documenti controllati",
+      items: [
+        "L'AI legge rogito o successione, visura, planimetria, ipoteche, APE e pratiche del Comune",
+        "Incrocia i dati e ti dà il semaforo: tutto torna, da gestire, serve un professionista",
+      ],
+    },
+    {
+      icon: "list",
+      title: "Richieste e moduli pronti",
+      items: [
+        "Delega per il Comune e richiesta di accesso agli atti",
+        "Istanza di rettifica catastale, se ci sono errori",
+        "Proposta d'acquisto e preliminare già compilati",
+        "Imposte del preliminare calcolate e registrazione pronta",
+      ],
+    },
+    {
+      icon: "users",
+      title: "Professionisti compresi",
+      items: [
+        "Geometra: controlla la casa e verifica in Comune",
+        "Certificatore: sopralluogo e APE",
+        "Avvocato: rilegge proposta e preliminare prima della firma",
+      ],
+    },
+    {
+      icon: "calendar",
+      title: "Tutto organizzato",
+      items: [
+        "Area riservata con i passi da fare e i documenti in ordine",
+        "Schede pronte per geometra, certificatore e notaio",
+        "Una persona di Ediligo con te fino alla proposta",
+      ],
+    },
+  ] as ServiceGroup[],
+  excluded: "Non compresi: notaio e imposte di vendita, sanatorie e lavori per mettere in regola la casa (preventivo a parte, sempre a prezzo fisso).",
+};
