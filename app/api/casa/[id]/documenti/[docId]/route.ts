@@ -2,7 +2,17 @@ import { NextResponse } from "next/server";
 import { getAccount, getProperty } from "@/lib/accounts";
 import { DocRefusal, checkDocument } from "@/lib/ai-documents";
 import { aiConfigured } from "@/lib/ai-report";
-import { deleteDoc, docDownloadUrl, dropOlder, getDoc, readDocFile, updateDoc, type DocCheck, type DocStatus } from "@/lib/documents";
+import {
+  deleteDoc,
+  docDownloadUrl,
+  dropOlder,
+  getDoc,
+  listDocs,
+  readDocFile,
+  updateDoc,
+  type DocCheck,
+  type DocStatus,
+} from "@/lib/documents";
 import { sessionPhone } from "@/lib/session";
 
 export const maxDuration = 120;
@@ -23,7 +33,8 @@ const statusOf: Record<DocCheck["esito"], DocStatus> = {
   non_leggibile: "illeggibile",
 };
 
-// Passo 2: il file è su Storage. Lo leggiamo, lo verifichiamo con l'AI e salviamo l'esito.
+// Passo 2: il file è su Storage. Lo leggiamo con l'AI e salviamo dati ed esito.
+// Le pratiche del Comune si leggono insieme alla planimetria, se c'è, per confrontarle.
 export async function POST(_req: Request, { params }: { params: Promise<{ id: string; docId: string }> }) {
   const r = await load(params);
   if ("error" in r) return r.error;
@@ -42,7 +53,13 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
 
   await updateDoc(account.id, doc.id, { status: "verifica" });
   try {
-    const check = await checkDocument(doc.kind, file, doc.mime, property, account.name);
+    let planimetria = null;
+    if (doc.kind === "pratiche") {
+      const plan = (await listDocs(account.id, doc.property_id)).find((d) => d.kind === "planimetria");
+      const planFile = plan ? await readDocFile(plan) : null;
+      if (plan && planFile) planimetria = { file: planFile, mime: plan.mime };
+    }
+    const check = await checkDocument(doc.kind, { file, mime: doc.mime }, property, account.name, planimetria);
     const status = statusOf[check.esito];
     await updateDoc(account.id, doc.id, { status, check, error: null });
     return NextResponse.json({ doc: { ...doc, status, check } });

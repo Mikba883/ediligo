@@ -46,8 +46,8 @@ export const packages: Package[] = [
     summary: "Documenti, annuncio e foto pronti. Tu lo pubblichi, la segretaria AI ti fissa le visite.",
     includes: [
       "Tutto quello del piano Gratis",
-      "Controllo dei documenti con l'AI e cosa ti manca per il rogito",
-      "Controllo dei casi particolari: mutuo da chiudere, eredità, più proprietari, inquilino, edilizia convenzionata",
+      "L'AI legge i documenti (rogito, visura, planimetria, ipoteche, APE, pratiche del Comune) ed estrae i dati",
+      "Incrocia i dati e ti dà il semaforo: tutto torna, da gestire o serve un professionista",
       "Annuncio scritto per Immobiliare.it, Idealista e Casa.it",
       "Foto migliorate e arredamento virtuale, dichiarato",
       "Ti diciamo se il tuo APE è ancora valido. Se va rifatto, passi all'Assistito pagando solo la differenza",
@@ -56,7 +56,7 @@ export const packages: Package[] = [
       "Proposta d'acquisto e compromesso preparati su modelli controllati da un avvocato",
     ],
     points: [
-      "Documenti controllati: sai cosa ti manca",
+      "Documenti letti dall'AI, con il semaforo",
       "Annuncio scritto e foto migliorate",
       "Pubblichi tu sui portali, ti guidiamo noi",
       "Segretaria AI che fissa le visite",

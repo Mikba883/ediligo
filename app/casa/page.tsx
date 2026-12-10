@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { CasaGate } from "@/components/CasaGate";
 import { CasaShell } from "@/components/CasaShell";
 import { Icon } from "@/components/Icon";
@@ -54,6 +55,8 @@ export default async function CasaPage({
   const sp = await searchParams;
   const d = await loadCasa(sp.c);
   if (d === "off" || !d) return <CasaGate off={d === "off"} />;
+  // Chi è arrivato dalla consulenza (home B) ha l'area semplificata.
+  if (d.properties.length && d.properties.every((x) => x.mode === "consulenza")) redirect("/area");
 
   const first = d.account.name ? d.account.name.split(" ")[0] : null;
   const p = d.active;

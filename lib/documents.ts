@@ -7,48 +7,49 @@ export const MAX_DOC_BYTES = 10 * 1024 * 1024;
 export const DOC_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"] as const;
 export type DocMime = (typeof DOC_TYPES)[number];
 
-export type DocKindId = "visura" | "planimetria" | "provenienza" | "conformita" | "ape" | "condominio";
+export type DocKindId = "provenienza" | "visura" | "planimetria" | "ipotecaria" | "ape" | "pratiche";
 
 export type DocKind = {
   id: DocKindId;
   name: string;
   why: string;
   where: string; // dove si trova, in una frase
-  check: string; // cosa deve controllare l'AI
+  check: string; // cosa deve leggere l'AI
 };
 
+// I documenti che l'AI legge. Per ognuno estrae dati fissi (vedi DocFacts), che poi il semaforo incrocia.
 export const DOC_KINDS: DocKind[] = [
+  {
+    id: "provenienza",
+    name: "Rogito o successione",
+    why: "Con quale atto hai avuto la casa: chi è proprietario, con che quote e da quando.",
+    where: "Ce l'hai tu dall'acquisto; se no, il notaio che l'ha fatto o l'Archivio notarile ne danno una copia.",
+    check:
+      "Tipo di atto (compravendita, donazione, successione), data, quanti sono i proprietari e con che quote, se il venditore è tra loro. Gli estremi dei titoli edilizi citati nell'atto (licenze, concessioni, condoni, CILA, SCIA). Se è una successione, se risulta l'accettazione dell'eredità.",
+  },
   {
     id: "visura",
     name: "Visura catastale",
-    why: "Dice chi è il proprietario e com'è accatastata la casa.",
+    why: "I dati della casa al Catasto e chi ne risulta intestatario.",
     where: "Gratis sul sito dell'Agenzia delle Entrate con SPID (servizi catastali) o in un ufficio del Catasto.",
     check:
-      "È una visura catastale per immobile (non per soggetto) e recente (meglio di meno di 6 mesi). L'indirizzo corrisponde alla casa. Categoria (A/2, A/3…), classe, vani, superficie catastale, rendita. Se il venditore risulta tra gli intestatari e quanti sono. Se ci sono box o cantine come unità separate.",
+      "Che sia una visura per immobile e recente. Categoria (A/2, A/3…), classe, vani, superficie catastale, rendita. Quanti sono gli intestatari e se il venditore è tra loro. Se l'indirizzo corrisponde alla casa.",
   },
   {
     id: "planimetria",
     name: "Planimetria catastale",
-    why: "Deve corrispondere a com'è la casa oggi.",
+    why: "Il disegno della casa depositato al Catasto: deve corrispondere a com'è oggi.",
     where: "Sul sito dell'Agenzia delle Entrate con SPID, insieme alla visura, oppure da un geometra.",
     check:
-      "È la planimetria depositata al Catasto (con timbro o intestazione dell'Agenzia). Indirizzo e piano corrispondono. Conta i locali e i bagni disegnati e confrontali con quelli dichiarati dal venditore: se non tornano, la casa potrebbe non essere conforme e va detto. Segnala se sembra vecchia (es. disegnata a mano) o se mancano balconi o locali dichiarati.",
+      "Che sia la planimetria depositata al Catasto. Conta locali e bagni, descrivi la disposizione delle stanze e confrontala con i dati del venditore: se non tornano, dillo.",
   },
   {
-    id: "provenienza",
-    name: "Atto di provenienza",
-    why: "Il rogito o la successione con cui hai avuto la casa.",
-    where: "Ce l'hai tu dall'acquisto; se no, il notaio che l'ha fatto o l'Archivio notarile ne danno una copia.",
+    id: "ipotecaria",
+    name: "Ispezione ipotecaria",
+    why: "Dice se sulla casa ci sono ipoteche o pignoramenti.",
+    where: "Sul sito dell'Agenzia delle Entrate con SPID (consultazione dei tuoi immobili) oppure tramite un notaio o un geometra.",
     check:
-      "È un atto di compravendita, donazione o una dichiarazione di successione. Data e notaio. L'immobile descritto corrisponde (indirizzo, dati catastali se ci sono). Se il venditore risulta tra chi riceve la casa. Se è una donazione recente (meno di 20 anni) segnalalo: alcune banche chiedono garanzie in più a chi compra. Se è una successione, ricorda che serve anche l'accettazione dell'eredità trascritta.",
-  },
-  {
-    id: "conformita",
-    name: "Conformità urbanistica",
-    why: "I lavori fatti devono essere stati dichiarati in Comune.",
-    where: "Pratiche edilizie (CILA, SCIA, licenza, condono) dall'archivio del Comune o dal tecnico che le ha presentate.",
-    check:
-      "Che tipo di pratica è (licenza, concessione, condono, CILA, SCIA, agibilità…), data e Comune. Se riguarda questa casa. Cosa autorizza. Ricorda che la conformità completa la conferma un tecnico confrontando pratiche, planimetria e stato attuale.",
+      "Data dell'ispezione. Quante ipoteche risultano ancora attive (non cancellate) e quanti pignoramenti. Altre trascrizioni o annotazioni che pesano sulla vendita (sequestri, domande giudiziali, servitù).",
   },
   {
     id: "ape",
@@ -56,19 +57,65 @@ export const DOC_KINDS: DocKind[] = [
     why: "Attestato energetico: serve già per pubblicare l'annuncio.",
     where: "Lo rilascia un certificatore energetico dopo un sopralluogo; quelli già fatti sono nel catasto energetico della Regione.",
     check:
-      "È un Attestato di Prestazione Energetica. Classe energetica e indice (kWh/m² anno). Data di rilascio e scadenza: dura 10 anni, ma decade prima se la caldaia non ha i controlli in regola. Indirizzo e dati catastali corrispondono. Se la classe è diversa da quella dichiarata dal venditore, dillo.",
+      "Classe energetica, codice identificativo dell'attestato, data di rilascio e scadenza (10 anni dal rilascio). Se la classe è diversa da quella dichiarata dal venditore, dillo.",
   },
   {
-    id: "condominio",
-    name: "Spese e regolamento di condominio",
-    why: "Chi compra chiede quanto si spende e se ci sono lavori in arrivo.",
-    where: "Li chiedi all'amministratore: ultimo consuntivo, preventivo, regolamento e verbali delle ultime assemblee.",
+    id: "pratiche",
+    name: "Pratiche del Comune",
+    why: "I lavori fatti in casa devono avere la loro pratica edilizia.",
+    where: "Dall'archivio edilizio del Comune (accesso agli atti) o dal tecnico che le ha presentate. Mettile tutte in un solo PDF.",
     check:
-      "Che documento è (consuntivo, preventivo, regolamento, verbale, dichiarazione dell'amministratore). Spese annue ordinarie per questa unità, se ci sono. Lavori straordinari approvati o in discussione e chi li paga. Rate non pagate o debiti verso il condominio.",
+      "Elenca ogni pratica (licenza, concessione, condono, DIA, CILA, SCIA, agibilità) con numero e data, in ordine di data. Se c'è la planimetria catastale, confronta il progetto approvato più recente con la planimetria: stanze, aperture, bagni. Segnala lavori che sembrano fatti senza pratica.",
   },
 ];
 
 export const isDocKind = (k: unknown): k is DocKindId => DOC_KINDS.some((d) => d.id === k);
+
+// I dati fissi che l'AI estrae da ogni documento. null = non si legge o non c'è.
+export type DocFacts = {
+  provenienza: {
+    tipo: "compravendita" | "donazione" | "successione" | "altro" | null;
+    data: string | null; // AAAA-MM-GG
+    proprietari: number | null;
+    quote: string | null;
+    venditore_tra_i_proprietari: boolean | null;
+    titoli_edilizi: string[];
+    accettazione_eredita: boolean | null;
+  };
+  visura: {
+    categoria: string | null;
+    classe: string | null;
+    vani: number | null;
+    superficie_mq: number | null;
+    rendita_euro: number | null;
+    intestatari: number | null;
+    venditore_intestatario: boolean | null;
+  };
+  planimetria: {
+    locali: number | null;
+    bagni: number | null;
+    disposizione: string | null;
+    corrisponde_ai_dati: boolean | null;
+  };
+  ipotecaria: {
+    data: string | null;
+    ipoteche_attive: number | null;
+    pignoramenti: number | null;
+    altre_formalita: string[];
+  };
+  ape: {
+    classe: string | null;
+    codice: string | null;
+    rilascio: string | null;
+    scadenza: string | null;
+  };
+  pratiche: {
+    elenco: { tipo: string; numero: string | null; data: string | null }[];
+    confronto_con_planimetria: "uguale" | "diverso" | "non_fatto";
+    differenze: string[];
+    lavori_senza_pratica: boolean | null;
+  };
+};
 
 export type DocCheck = {
   leggibile: boolean;
@@ -78,6 +125,7 @@ export type DocCheck = {
   sintesi: string;
   dati: { voce: string; valore: string }[];
   problemi: { problema: string; cosa_fare: string }[];
+  fatti?: DocFacts[DocKindId]; // manca nei documenti controllati prima del semaforo
 };
 
 export type DocStatus = "caricamento" | "verifica" | "ok" | "attenzione" | "illeggibile" | "errore" | "caricato";

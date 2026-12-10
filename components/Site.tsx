@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
 
-export function TopBar({ promo = false }: { promo?: boolean }) {
+type Cta = { href: string; label: string; short?: string };
+const VALUTA: Cta = { href: "/valuta", label: "Valuta casa gratis" };
+
+// cta: il pulsante in alto a destra. account: dove porta "La mia casa" (area completa o area semplificata).
+export function TopBar({ promo = false, cta = VALUTA, account = "/casa", home = "/" }: { promo?: boolean; cta?: Cta; account?: string; home?: string }) {
   return (
     <header className={`topbar${promo ? " with-promo" : ""}`}>
       <a className="skip" href="#contenuto">
@@ -30,15 +34,22 @@ export function TopBar({ promo = false }: { promo?: boolean }) {
           <Logo />
         </Link>
         <nav className="topnav" aria-label="Principale">
-          <Link href="/#servizi">Servizi</Link>
-          <Link href="/#prezzi">Prezzi</Link>
-          <Link href="/#domande">Domande</Link>
-          <Link href="/casa" className="topnav-account">
+          <Link href={`${home}#servizi`}>Servizi</Link>
+          <Link href={`${home}#prezzi`}>Prezzi</Link>
+          <Link href={`${home}#domande`}>Domande</Link>
+          <Link href={account} className="topnav-account">
             La mia casa
           </Link>
           {!promo && (
-            <Link href="/valuta" className="btn btn-ink">
-              Valuta casa gratis
+            <Link href={cta.href} className="btn btn-ink">
+              {cta.short ? (
+                <>
+                  <span className="cta-long">{cta.label}</span>
+                  <span className="cta-short">{cta.short}</span>
+                </>
+              ) : (
+                cta.label
+              )}
             </Link>
           )}
         </nav>

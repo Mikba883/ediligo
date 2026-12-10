@@ -33,7 +33,7 @@ function PctField({ id, label, value, onChange }: { id: string; label: string; v
   );
 }
 
-export function CommissionCalc() {
+export function CommissionCalc({ cta = { href: "/valuta", label: "Scopri quanto vale casa tua" } }: { cta?: { href: string; label: string } } = {}) {
   const [price, setPrice] = useState(400000);
   const [sellerPct, setSellerPct] = useState(3);
   const [buyerPct, setBuyerPct] = useState(3);
@@ -129,8 +129,8 @@ export function CommissionCalc() {
         <p className="calc-note">
           Anche chi compra risparmia {euro(buyer)} di agenzia: a parità di budget può offrirti di più.
         </p>
-        <a href="/valuta" className="btn btn-white calc-cta">
-          Scopri quanto vale casa tua
+        <a href={cta.href} className="btn btn-white calc-cta">
+          {cta.label}
         </a>
       </div>
     </div>
