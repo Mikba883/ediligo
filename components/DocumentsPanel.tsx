@@ -11,6 +11,7 @@ import type {
   DocStatus,
   HouseDoc,
 } from "@/lib/documents";
+import type { Answers } from "@/lib/consulenza";
 import { semaforo } from "@/lib/semaforo";
 
 // Documenti della casa: per ognuno carichi un PDF o una foto, l'AI lo legge ed estrae i dati,
@@ -62,7 +63,9 @@ export function DocumentsPanel({
   initial,
   unlocked,
   lockedHref,
+  survey,
 }: {
+  survey?: Answers | null; // risposte al questionario: il semaforo controlla che tornino con i documenti
   propertyId: string | null;
   kinds: DocKind[];
   initial: HouseDoc[];
@@ -159,8 +162,8 @@ export function DocumentsPanel({
   }
 
   const light = useMemo(
-    () => semaforo(Object.values(docs).filter((d): d is HouseDoc => "id" in d)),
-    [docs],
+    () => semaforo(Object.values(docs).filter((d): d is HouseDoc => "id" in d), { survey }),
+    [docs, survey],
   );
   const loaded = kinds.filter((k) => docs[k.id]).length;
   const lock = () =>
@@ -302,7 +305,7 @@ export function DocumentsPanel({
                               <strong>{x.tipo}</strong>
                               {x.numero && ` n. ${x.numero}`}
                               {x.data &&
-                                ` · ${new Date(`${x.data}T12:00:00`).toLocaleDateString("it-IT")}`}
+                                ` · ${new Date(`${x.data}T12:00:00`).toLocaleDateString("it-IT", { timeZone: "Europe/Rome" })}`}
                             </li>
                           ))}
                       </ol>

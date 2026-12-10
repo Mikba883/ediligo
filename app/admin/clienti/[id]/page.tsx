@@ -8,7 +8,17 @@ import { requireAdmin } from "@/lib/admin";
 import { adminDocs, loadClient } from "@/lib/admin-db";
 import { fmtPhone } from "@/lib/area";
 import { listChat } from "@/lib/chat-db";
-import { DOC_KINDS } from "@/lib/documents";
+import { DOC_KINDS, ID_KINDS, type IdCheck } from "@/lib/documents";
+
+// Prima i documenti della casa nell'ordine solito, poi i documenti d'identità.
+const rank = (kind: string) => {
+  const i = DOC_KINDS.findIndex((k) => k.id === kind);
+  return i >= 0 ? i : 100 + ID_KINDS.findIndex((k) => k.id === kind);
+};
+const idWho = (c: IdCheck | null) => {
+  const name = [c?.persona?.nome, c?.persona?.cognome].filter(Boolean).join(" ");
+  return name ? `Documento di ${name}` : null;
+};
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +39,7 @@ export default async function AdminCliente({ params }: { params: Promise<{ id: s
       return {
         id: d.id,
         kind: d.kind,
-        kindName: kind?.name ?? d.kind,
+        kindName: kind?.name ?? ID_KINDS.find((k) => k.id === (d.kind as string))?.name ?? d.kind,
         required: kind?.required ?? false,
         filename: d.filename,
         mime: d.mime,
@@ -37,10 +47,11 @@ export default async function AdminCliente({ params }: { params: Promise<{ id: s
         status: d.status,
         created_at: d.created_at,
         latest,
-        summary: d.check?.sintesi ?? null,
+        // Documento d'identità: niente sintesi, mostriamo di chi è.
+        summary: d.check?.sintesi ?? idWho(d.check as unknown as IdCheck | null),
       };
     })
-    .sort((x, y) => DOC_KINDS.findIndex((k) => k.id === x.kind) - DOC_KINDS.findIndex((k) => k.id === y.kind));
+    .sort((x, y) => rank(x.kind) - rank(y.kind));
   const missing = DOC_KINDS.filter((k) => !seen.has(k.id)).map((k) => ({ name: k.name, required: k.required }));
 
   return (

@@ -9,7 +9,7 @@ import { DOC_KINDS } from "@/lib/documents";
 
 export const dynamic = "force-dynamic";
 
-const dmy = (d: string) => new Date(d).toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", year: "2-digit" });
+const dmy = (d: string) => new Date(d).toLocaleDateString("it-IT", { timeZone: "Europe/Rome", day: "2-digit", month: "2-digit", year: "2-digit" });
 const ago = (d: string) => {
   const m = Math.round((Date.now() - Date.parse(d)) / 60000);
   if (m < 60) return `${Math.max(1, m)} min fa`;

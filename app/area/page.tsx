@@ -60,7 +60,7 @@ export default async function AreaPage({ searchParams }: { searchParams: Promise
         </section>
       ) : (
         <>
-          <DocumentsPanel propertyId={p.id} kinds={DOC_KINDS} initial={docs} unlocked={premium} />
+          <DocumentsPanel propertyId={p.id} kinds={DOC_KINDS} initial={docs} unlocked={premium} survey={survey} />
 
           {first.length > 0 && (
             <section className="phase-box area-first">

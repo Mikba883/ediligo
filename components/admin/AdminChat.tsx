@@ -9,7 +9,7 @@ import { Icon } from "@/components/Icon";
 // Si aggiorna ogni 8 secondi. Quando l'operatore scrive, l'assistente automatico tace per 24 ore.
 type Row = { id: string; created_at: string; role: "user" | "bot" | "operator" | "system"; text: string };
 
-const hhmm = (d: string) => new Date(d).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+const hhmm = (d: string) => new Date(d).toLocaleTimeString("it-IT", { timeZone: "Europe/Rome", hour: "2-digit", minute: "2-digit" });
 const dayKey = (d: string) => new Date(d).toDateString();
 function dayLabel(d: string) {
   const t = new Date(d);
@@ -17,7 +17,7 @@ function dayLabel(d: string) {
   const y = new Date(Date.now() - 86_400_000);
   if (t.toDateString() === today.toDateString()) return "Oggi";
   if (t.toDateString() === y.toDateString()) return "Ieri";
-  return t.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
+  return t.toLocaleDateString("it-IT", { timeZone: "Europe/Rome", weekday: "long", day: "numeric", month: "long" });
 }
 
 export function AdminChat({

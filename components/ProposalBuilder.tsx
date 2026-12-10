@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
-import { buildDraft, type DraftFacts, type DraftFields, type DraftKind } from "@/lib/proposta";
+import { buildDraft, cityOf, fullName, type DraftFacts, type DraftFields, type DraftKind } from "@/lib/proposta";
 
 // Scrivi la proposta o il compromesso: scegli il documento, metti le condizioni dell'accordo,
 // i dati della casa sono già letti dai documenti. La bozza si aggiorna mentre scrivi; poi la stampi o la copi.
@@ -22,7 +22,7 @@ const inDays = (n: number) => new Date(Date.now() + n * 864e5).toISOString().sli
 export function ProposalBuilder({ facts, known }: { facts: DraftFacts; known: { label: string; value: string }[] }) {
   const [kind, setKind] = useState<DraftKind>("proposta");
   const [f, setF] = useState<DraftFields>({
-    buyer: "",
+    buyer: fullName(facts.buyerId),
     price: "",
     deposit: "",
     deedBy: inMonths(3),
@@ -32,6 +32,11 @@ export function ProposalBuilder({ facts, known }: { facts: DraftFacts; known: { 
     extras: "",
   });
   const [copied, setCopied] = useState(false);
+  // Documento di chi compra caricato adesso: se il nome è ancora vuoto, lo scriviamo noi.
+  const idName = fullName(facts.buyerId);
+  useEffect(() => {
+    if (idName) setF((x) => (x.buyer.trim() ? x : { ...x, buyer: idName }));
+  }, [idName]);
   const set = <K extends keyof DraftFields>(k: K, val: DraftFields[K]) => setF((x) => ({ ...x, [k]: val }));
   const draft = useMemo(() => buildDraft(kind, facts, f), [kind, facts, f]);
   const asText = () =>
@@ -54,6 +59,9 @@ export function ProposalBuilder({ facts, known }: { facts: DraftFacts; known: { 
           <label>
             Nome e cognome di chi compra
             <input value={f.buyer} onChange={(e) => set("buyer", e.target.value)} autoComplete="off" />
+            {facts.buyerId && fullName(facts.buyerId) && f.buyer.trim().toLowerCase() === fullName(facts.buyerId).toLowerCase() && (
+              <small className="prop-hint">Gli altri dati (nascita, codice fiscale, residenza, documento) li prendiamo dal suo documento.</small>
+            )}
           </label>
           <div className="prop-row">
             <label>
@@ -136,7 +144,7 @@ export function ProposalBuilder({ facts, known }: { facts: DraftFacts; known: { 
               ))}
             </ol>
             <div className="prop-sign">
-              <span>Milano, il ________</span>
+              <span>{cityOf(facts) ?? "________"}, il ________</span>
               <span>{kind === "proposta" ? "La parte acquirente" : "La parte venditrice"}</span>
               <span>{kind === "proposta" ? "Per accettazione, la parte venditrice" : "La parte acquirente"}</span>
             </div>

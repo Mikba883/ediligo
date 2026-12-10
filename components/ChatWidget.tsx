@@ -7,11 +7,12 @@ import { Icon } from "@/components/Icon";
 // Risponde l'assistente (Giulia) tramite /api/chat; se la domanda è tecnica o non è sicura,
 // passa la conversazione a un operatore. Mentre "scrive" mostra i tre puntini.
 // La conversazione si salva sul server (l'admin la legge e risponde come operatore);
-// ogni 20 secondi controlliamo se è arrivata una risposta. Se il server non ha ancora la tabella della chat,
+// ogni 15 secondi (e quando torni sulla pagina) controlliamo se è arrivata una risposta: se è di un operatore
+// e la chat è chiusa, compaiono il pallino con il numero, un'anteprima sopra il bottone e il numero nel titolo della scheda. Se il server non ha ancora la tabella della chat,
 // la conversazione resta solo in questo browser (localStorage), una per casa.
 // Altre parti dell'area possono aprirla con un messaggio pronto: openChat("Vorrei un preventivo per…").
 
-export const AGENT = { name: "Giulia", role: "Assistente Ediligo", photo: "/immagini/team/team-01-professionista.jpg" };
+export const AGENT = { name: "Giulia", role: "Assistente virtuale (AI)", photo: "/immagini/team/team-01-professionista.jpg" };
 
 const EVENT = "ediligo:chat";
 export const openChat = (text?: string) => window.dispatchEvent(new CustomEvent(EVENT, { detail: text ?? null }));
@@ -21,16 +22,20 @@ type ServerMsg = { role: "user" | "bot" | "operator" | "system"; text: string; a
 
 const FROM = { user: "me", bot: "lei", operator: "op", system: "sistema" } as const;
 const fromServer = (m: ServerMsg): Msg => ({ from: FROM[m.role], text: m.text, at: Date.parse(m.at) });
-const POLL_MS = 20_000;
+const POLL_MS = 15_000;
+const HUMAN_MS = 24 * 60 * 60 * 1000;
+// Fino a quando il cliente ha letto le risposte degli operatori (orario dell'ultima letta), in questo browser.
+const READ_KEY = "ediligo-chat-letto";
+const lastRead = () => Number(localStorage.getItem(READ_KEY) ?? 0) || 0;
 
-const hhmm = (t: number) => new Date(t).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+const hhmm = (t: number) => new Date(t).toLocaleTimeString("it-IT", { timeZone: "Europe/Rome", hour: "2-digit", minute: "2-digit" });
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function hello(name: string | null): Msg {
   return {
     from: "lei",
     at: Date.now(),
-    text: `Ciao${name ? ` ${name.split(" ")[0]}` : ""}! Sono ${AGENT.name} di Ediligo. Scrivimi qui per qualunque dubbio su documenti, piano o vendita: ti rispondo subito, e se serve ti passo a un collega esperto.`,
+    text: `Ciao${name ? ` ${name.split(" ")[0]}` : ""}! Sono ${AGENT.name}, l'assistente virtuale di Ediligo: sono un'intelligenza artificiale, non una persona. Scrivimi qui per qualunque dubbio su documenti, piano o vendita: ti rispondo subito, e se serve ti passo a un collega in carne e ossa.`,
   };
 }
 
@@ -40,7 +45,10 @@ export function ChatWidget({ userName, houseId }: { userName: string | null; hou
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [text, setText] = useState("");
   const [typing, setTyping] = useState(false);
-  const [unread, setUnread] = useState(false);
+  const [unread, setUnread] = useState(0);
+  // Ultima risposta di un operatore non ancora letta: la mostriamo in anteprima sopra il bottone.
+  const [alert, setAlert] = useState<Msg | null>(null);
+  const isOpen = useRef(false);
   const list = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const busy = useRef(false);
@@ -64,8 +72,14 @@ export function ChatWidget({ userName, houseId }: { userName: string | null; hou
       if (data?.messages) {
         const rows = data.messages.map(fromServer);
         if (first) setServer(true);
-        if (!first && rows.length > seen.current && rows.slice(seen.current).some((m) => m.from === "op")) {
-          if (!document.querySelector(".chat-panel")) setUnread(true);
+        // Risposte degli operatori arrivate dopo l'ultima lettura (anche mentre il cliente non era sulla pagina).
+        const fresh = rows.filter((m) => m.from === "op" && m.at > lastRead());
+        if (fresh.length) {
+          if (isOpen.current) localStorage.setItem(READ_KEY, String(fresh[fresh.length - 1].at));
+          else {
+            setUnread(fresh.length);
+            setAlert(fresh[fresh.length - 1]);
+          }
         }
         if (first && !rows.length) {
           // Niente sul server: se questo browser ha una vecchia chat, la portiamo sul server (così la vede anche l'operatore).
@@ -90,7 +104,7 @@ export function ChatWidget({ userName, houseId }: { userName: string | null; hou
           pending.current = [h];
           seen.current = 0;
           setMsgs([h]);
-          setUnread(true);
+          setUnread(1);
           return;
         }
         if (first || rows.length !== seen.current) {
@@ -107,13 +121,18 @@ export function ChatWidget({ userName, houseId }: { userName: string | null; hou
         if (saved?.length) return setMsgs(saved);
       } catch {}
       setMsgs([hello(userName)]);
-      setUnread(true);
+      setUnread(1);
     }
     load(true);
     const t = setInterval(() => load(false), POLL_MS);
+    const back = () => document.visibilityState === "visible" && load(false);
+    document.addEventListener("visibilitychange", back);
+    window.addEventListener("focus", back);
     return () => {
       stop = true;
       clearInterval(t);
+      document.removeEventListener("visibilitychange", back);
+      window.removeEventListener("focus", back);
     };
   }, [key, userName, houseId]);
 
@@ -123,11 +142,24 @@ export function ChatWidget({ userName, houseId }: { userName: string | null; hou
   }, [msgs, typing, key, server]);
 
   useEffect(() => {
+    isOpen.current = open;
     if (open) {
-      setUnread(false);
+      setUnread(0);
+      setAlert(null);
+      const ops = msgs.filter((m) => m.from === "op");
+      if (ops.length && server) localStorage.setItem(READ_KEY, String(ops[ops.length - 1].at));
       setTimeout(() => input.current?.focus(), 50);
     }
-  }, [open]);
+  }, [open, msgs, server]);
+
+  // Numero di messaggi non letti nel titolo della scheda, come fanno le app di messaggi.
+  useEffect(() => {
+    const base = document.title.replace(/^\(\d+\) /, "");
+    document.title = unread && alert ? `(${unread}) ${base}` : base;
+  }, [unread, alert]);
+
+  // Dopo un passaggio a un operatore (o una sua risposta) nelle ultime 24 ore risponde la persona, non l'assistente.
+  const human = msgs.some((m) => (m.from === "op" || m.from === "sistema") && Date.now() - m.at < HUMAN_MS);
 
   async function send(raw: string) {
     const t = raw.trim().slice(0, 1000);
@@ -179,7 +211,7 @@ export function ChatWidget({ userName, houseId }: { userName: string | null; hou
     setMsgs((all) => [...all, ...next]);
     seen.current += 1 + next.length + (pending.current?.length ?? 0);
     pending.current = null;
-    if (!document.querySelector(".chat-panel")) setUnread(true);
+    if (!isOpen.current) setUnread(1);
     busy.current = false;
   }
 
@@ -202,7 +234,7 @@ export function ChatWidget({ userName, houseId }: { userName: string | null; hou
             <img src={AGENT.photo} alt="" className="chat-avatar" width={40} height={40} />
             <span className="chat-who">
               <strong>{AGENT.name}</strong>
-              <small>{typing ? "sta scrivendo…" : `${AGENT.role} · online`}</small>
+              <small>{typing ? "sta scrivendo…" : human ? "Ti risponde un operatore Ediligo" : `${AGENT.role} · online`}</small>
             </span>
             <button type="button" className="chat-x" aria-label="Chiudi la chat" onClick={() => setOpen(false)}>
               <Icon name="close" size={18} />
@@ -265,6 +297,13 @@ export function ChatWidget({ userName, houseId }: { userName: string | null; hou
         </section>
       )}
 
+      {alert && !open && (
+        <button type="button" className="chat-toast" onClick={() => setOpen(true)}>
+          <strong>Nuovo messaggio dall&apos;operatore</strong>
+          <span>{alert.text.length > 90 ? `${alert.text.slice(0, 90)}…` : alert.text}</span>
+        </button>
+      )}
+
       <button
         type="button"
         className={`chat-fab${open ? " is-open" : ""}`}
@@ -273,7 +312,7 @@ export function ChatWidget({ userName, houseId }: { userName: string | null; hou
         onClick={() => setOpen((o) => !o)}
       >
         {open ? <Icon name="close" size={26} /> : <Icon name="chat" size={26} />}
-        {unread && !open && <span className="chat-badge">1</span>}
+        {unread > 0 && !open && <span className="chat-badge">{unread}</span>}
       </button>
     </>
   );

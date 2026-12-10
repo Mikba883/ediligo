@@ -24,7 +24,7 @@ export type LeadRow = {
 };
 
 const TAGS = Object.keys(TAG_LABEL) as Tag[];
-const dmy = (d: string) => new Date(d).toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", year: "2-digit" });
+const dmy = (d: string) => new Date(d).toLocaleDateString("it-IT", { timeZone: "Europe/Rome", day: "2-digit", month: "2-digit", year: "2-digit" });
 const phoneTxt = (p: string) => p.replace(/^\+39(\d{3})(\d{3})(\d+)$/, "$1 $2 $3");
 
 function TagFilter({ value, onChange, counts }: { value: Tag[]; onChange: (v: Tag[]) => void; counts: Record<Tag, number> }) {

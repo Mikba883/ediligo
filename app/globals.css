@@ -9646,3 +9646,150 @@ label.prop-check {
   font-weight: 600;
   padding-bottom: 0.45rem;
 }
+
+/* Proposta: avvisi dal semaforo sopra la bozza */
+.prop-warn {
+  border-radius: var(--r-l);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+  border: 1px solid #f3d27a;
+  background: #fff8e1;
+}
+.prop-warn.is-rosso {
+  border-color: #f2b8b5;
+  background: #fff1f0;
+}
+.prop-warn h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 1rem;
+  margin: 0 0 0.5rem;
+}
+.prop-warn ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.92rem;
+}
+.prop-warn small {
+  color: var(--ink-3);
+}
+@media print {
+  .prop-warn {
+    display: none;
+  }
+}
+
+/* Anteprima di una risposta dell'operatore sopra il bottone della chat */
+.chat-toast {
+  position: fixed;
+  right: 22px;
+  bottom: 96px;
+  z-index: 60;
+  display: grid;
+  gap: 2px;
+  max-width: min(300px, calc(100vw - 44px));
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 14px 14px 4px 14px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  animation: chat-toast-in 0.25s ease-out;
+}
+.chat-toast strong {
+  font-size: 0.8rem;
+  color: var(--blue);
+}
+.chat-toast span {
+  font-size: 0.9rem;
+  line-height: 1.35;
+  color: #222;
+}
+@keyframes chat-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media print {
+  .chat-toast {
+    display: none;
+  }
+}
+
+/* Documenti d'identità nella pagina Proposta e compromesso */
+.id-docs {
+  margin-bottom: 1.2rem;
+}
+.id-docs h2 {
+  margin: 0 0 0.3rem;
+  font-size: 1.1rem;
+}
+.id-docs ul {
+  list-style: none;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.id-slot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.id-slot.is-ok {
+  border-color: var(--ok);
+}
+.id-slot.is-warn {
+  border-color: var(--butter-ink);
+}
+.id-slot-text {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.id-slot-text small {
+  color: #5a6474;
+}
+.id-slot-text .id-slot-err {
+  color: var(--rose-ink);
+}
+.id-slot-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+.id-slot-actions label {
+  cursor: pointer;
+}
+.id-slot-actions .is-disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.prop-hint {
+  display: block;
+  margin-top: 0.25rem;
+  color: #5a6474;
+  font-weight: 400;
+}
+@media (max-width: 560px) {
+  .id-slot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+@media print {
+  .id-docs {
+    display: none;
+  }
+}

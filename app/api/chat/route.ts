@@ -9,7 +9,7 @@ import { sessionPhone } from "@/lib/session";
 
 // Chat dell'area riservata. Solo per chi è dentro l'area (sessione).
 // La conversazione si salva sul server (migrazione 0011): così l'admin la legge e può rispondere.
-// Se un operatore ha scritto nelle ultime 24 ore, l'assistente tace e risponde la persona.
+// Se un operatore ha scritto (o c'è stato un passaggio a un operatore) nelle ultime 24 ore, l'assistente tace e risponde la persona.
 // Se l'assistente passa la conversazione a un operatore, la salviamo anche come contatto (leads).
 export const maxDuration = 60;
 
@@ -88,7 +88,9 @@ export async function POST(req: Request) {
     if (saved) {
       stored = true;
       const rows = (await listChat(account.id, 60)) ?? [];
-      const human = rows.some((r) => r.role === "operator" && Date.now() - Date.parse(r.created_at) < HUMAN_MS);
+      // Un operatore ha scritto, o l'assistente ha passato la conversazione a un operatore, nelle ultime 24 ore:
+      // l'assistente tace e il messaggio resta per la persona.
+      const human = rows.some((r) => (r.role === "operator" || r.role === "system") && Date.now() - Date.parse(r.created_at) < HUMAN_MS);
       if (human) return NextResponse.json({ reply: null, human: true });
       turns = toTurns(rows);
     }
