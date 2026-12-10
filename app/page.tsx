@@ -5,7 +5,7 @@ import { SlideCta } from "@/components/SlideCta";
 import { SavingsReceipt } from "@/components/SavingsReceipt";
 import { Timeline, type Step } from "@/components/Timeline";
 import { Footer, TopBar } from "@/components/Site";
-import { euro, packages, upgradeEuro } from "@/lib/site";
+import { agencyRate, euro, unico, vatRate } from "@/lib/site";
 
 // Variante B della home, più semplice: una sola azione, la consulenza gratuita.
 // La variante A (con la valutazione) è in app/v1/page.tsx e resta online per i test A/B.
@@ -140,12 +140,11 @@ const faqs = [
   },
   {
     q: "Chi paga?",
-    a: "Solo tu, e solo il piano che scegli. La consulenza è gratis, chi compra non paga niente a Ediligo.",
+    a: `Solo tu: ${euro(unico.price)} una volta sola, IVA inclusa. La consulenza è gratis e chi compra non paga niente a Ediligo.`,
   },
 ];
 
 export default function Home() {
-  const paid = packages.filter((p) => p.id !== "gratis");
   return (
     <>
       <TopBar cta={CONSULENZA} account="/area" />
@@ -267,37 +266,57 @@ export default function Home() {
 
         <section className="section section-tight" id="prezzi" aria-labelledby="prezzi-title">
           <div className="wrap">
-            <div className="head">
-              <h2 id="prezzi-title">La consulenza è gratis. Poi un prezzo fisso.</h2>
-              <p className="sub">Scegli un piano solo quando ti serve, e lo paghi una volta sola.</p>
+            <div className="head head-center">
+              <h2 id="prezzi-title">Un prezzo. Tutto compreso.</h2>
+              <p className="sub">La consulenza è gratis. Poi un solo piano, pagato una volta sola. Niente provvigione.</p>
             </div>
-            <div className="prices prices-two">
-              {paid.map((p) => (
-                <div key={p.id} className={`price-card${p.id === "completo" ? " hot" : ""}`}>
-                  {p.id === "completo" && <span className="pill">Consigliato</span>}
-                  <h3>{p.name}</h3>
-                  <div className="amount">{euro(p.price)}</div>
-                  <p style={{ opacity: 0.85 }}>{p.summary}</p>
-                  <ul>
-                    {p.points.map((i) => (
-                      <li key={i}>
-                        <span className="tick">
-                          <Icon name="check" size={13} stroke={3} />
-                        </span>
-                        {i}
-                      </li>
-                    ))}
-                  </ul>
-                  <Link href={CONSULENZA.href} className={`btn ${p.id === "completo" ? "btn-white" : "btn-ink"}`}>
-                    Parti dalla consulenza gratuita
-                  </Link>
-                </div>
-              ))}
+            <div className="plan">
+              <div className="plan-price">
+                <p className="plan-name">{unico.name}</p>
+                <div className="plan-amount">{euro(unico.price)}</div>
+                <p className="plan-once">una volta sola · IVA inclusa</p>
+                <p className="plan-summary">{unico.summary}</p>
+                <ul className="plan-vs">
+                  <li>
+                    <span>Agenzia, casa da 400.000 €</span>
+                    <s>{euro(Math.round(400000 * agencyRate * (1 + vatRate)))}</s>
+                  </li>
+                  <li>
+                    <span>Con Ediligo</span>
+                    <strong>{euro(unico.price)}</strong>
+                  </li>
+                </ul>
+                <Link href={CONSULENZA.href} className="btn btn-white">
+                  Parti dalla consulenza gratuita
+                </Link>
+                <p className="plan-free">
+                  <Icon name="check" size={14} stroke={3} /> Prima ti chiamiamo, gratis. Decidi dopo.
+                </p>
+              </div>
+              <div className="plan-groups">
+                {unico.groups.map((g) => (
+                  <div key={g.title} className="plan-group">
+                    <h3>
+                      <span className="plan-ico" aria-hidden="true">
+                        <Icon name={g.icon} size={18} />
+                      </span>
+                      {g.title}
+                    </h3>
+                    <ul>
+                      {g.items.map((i) => (
+                        <li key={i}>
+                          <span className="tick">
+                            <Icon name="check" size={13} stroke={3} />
+                          </span>
+                          {i}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
             </div>
-            <p className="small muted" style={{ marginTop: "1rem" }}>
-              Hai già l&apos;Essenziale? Passi all&apos;Assistito pagando solo la differenza: {euro(upgradeEuro)}. Prezzi IVA
-              inclusa. Sanatorie e casi particolari hanno un preventivo a parte, sempre a prezzo fisso.
-            </p>
+            <p className="small muted plan-excluded">{unico.excluded}</p>
           </div>
         </section>
 
