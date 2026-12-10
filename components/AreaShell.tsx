@@ -44,14 +44,6 @@ export function AreaShell({ d, section, children }: { d: CasaData; section: Area
           <Logo />
         </Link>
 
-        <div className="side-user">
-          <Avatar name={d.account.name} />
-          <span>
-            <strong>{name}</strong>
-            <small>{fmtPhone(d.phone)}</small>
-          </span>
-        </div>
-
         {p && d.properties.length > 1 ? (
           <details className="side-house">
             <summary>
@@ -76,7 +68,7 @@ export function AreaShell({ d, section, children }: { d: CasaData; section: Area
         ) : null}
 
         <nav className="side-nav" aria-label="Sezioni">
-          {NAV.map((n) => (
+          {NAV.filter((n) => n.id !== "extra").map((n) => (
             <Link key={n.id} href={link(n.href)} className="side-link" aria-current={section === n.id ? "page" : undefined}>
               <Icon name={n.icon} size={18} /> {n.label}
             </Link>
@@ -96,6 +88,15 @@ export function AreaShell({ d, section, children }: { d: CasaData; section: Area
             )}
           </div>
         )}
+
+        {/* Servizi extra sotto il piano: sono quello che si aggiunge al piano, se serve. */}
+        <nav className="side-nav" aria-label="Oltre il piano">
+          {NAV.filter((n) => n.id === "extra").map((n) => (
+            <Link key={n.id} href={link(n.href)} className="side-link" aria-current={section === n.id ? "page" : undefined}>
+              <Icon name={n.icon} size={18} /> {n.label}
+            </Link>
+          ))}
+        </nav>
 
         <div className="side-foot">
           <LogoutButton className="side-link side-logout" to="/">

@@ -23,7 +23,7 @@ const pill: Record<DocStatus | "vuoto", { text: string; tone: string }> = {
   vuoto: { text: "Da caricare", tone: "todo" },
   caricamento: { text: "Caricamento…", tone: "now" },
   verifica: { text: "In lettura…", tone: "now" },
-  ok: { text: "In regola", tone: "ok" },
+  ok: { text: "OK", tone: "ok" },
   attenzione: { text: "Da sistemare", tone: "warn" },
   illeggibile: { text: "Non leggibile", tone: "bad" },
   errore: { text: "Lettura non riuscita", tone: "bad" },
@@ -215,34 +215,66 @@ export function DocumentsPanel({
                   <div className="doc-text">
                     <span className="doc-title">
                       <strong>{k.name}</strong>
-                      <span
-                        className={`req-badge ${k.required ? "is-req" : "is-opt"}`}
-                      >
-                        {k.required ? "Obbligatorio" : "Facoltativo"}
-                      </span>
+                      {/* Prima del caricamento: obbligatorio/facoltativo. Dopo: com'è andato (OK, da sistemare…). */}
+                      {row ? (
+                        <span className={`req-badge tone-${st.tone}`}>
+                          {busy && <span className="doc-spin" aria-hidden="true" />}
+                          {row.status === "ok" && <Icon name="check" size={11} stroke={3.5} />}
+                          {st.text}
+                        </span>
+                      ) : (
+                        <span className={`req-badge ${k.required ? "is-req" : "is-opt"}`}>
+                          {k.required ? "Obbligatorio" : "Facoltativo"}
+                        </span>
+                      )}
                       <DocInfo k={k} />
                     </span>
                     <small>{k.why}</small>
                     {row && (
                       <span className="doc-file">
+                        <Icon name="doc" size={14} />
                         {saved ? (
-                          <a
-                            href={`/api/casa/${propertyId}/documenti/${saved.id}`}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
+                          <a href={`/api/casa/${propertyId}/documenti/${saved.id}`} target="_blank" rel="noreferrer">
                             {saved.filename}
                           </a>
                         ) : (
-                          row.filename
+                          <span>{row.filename}</span>
+                        )}
+                        {unlocked && saved && !busy && (
+                          <span className="doc-file-actions">
+                            <button
+                              type="button"
+                              className="icon-btn"
+                              title="Carica di nuovo"
+                              aria-label={`Carica di nuovo ${k.name}`}
+                              onClick={() => inputs.current[k.id]?.click()}
+                            >
+                              <Icon name="refresh" size={15} />
+                            </button>
+                            <button
+                              type="button"
+                              className="icon-btn is-danger"
+                              title="Elimina"
+                              aria-label={`Elimina ${k.name}`}
+                              onClick={() => remove(k.id, saved)}
+                            >
+                              <Icon name="trash" size={15} />
+                            </button>
+                          </span>
                         )}
                       </span>
                     )}
                   </div>
-                  <span className={`state-pill ${st.tone}`}>
-                    {busy && <span className="doc-spin" aria-hidden="true" />}
-                    {st.text}
-                  </span>
+                  {!row && (
+                    <button
+                      type="button"
+                      className="btn btn-blue btn-sm doc-upload"
+                      onClick={() => (unlocked ? inputs.current[k.id]?.click() : lock())}
+                    >
+                      <Icon name="upload" size={16} /> Carica
+                      {!unlocked && <Icon name="lock" size={14} />}
+                    </button>
+                  )}
                 </div>
 
                 {check && (
@@ -303,53 +335,20 @@ export function DocumentsPanel({
                   </p>
                 )}
 
-                {!unlocked && (
-                  <div className="doc-actions">
-                    <button
-                      type="button"
-                      className="btn btn-blue btn-sm"
-                      onClick={lock}
-                    >
-                      <Icon name="upload" size={16} /> Carica
-                      <Icon name="lock" size={14} />
-                    </button>
-                  </div>
-                )}
-
                 {unlocked && propertyId && (
-                  <div className="doc-actions">
-                    <input
-                      ref={(el) => {
-                        inputs.current[k.id] = el;
-                      }}
-                      type="file"
-                      accept={ACCEPT}
-                      hidden
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        e.target.value = "";
-                        if (f) upload(k.id, f);
-                      }}
-                    />
-                    <button
-                      type="button"
-                      className={`btn ${row ? "btn-soft" : "btn-blue"} btn-sm`}
-                      disabled={busy}
-                      onClick={() => inputs.current[k.id]?.click()}
-                    >
-                      <Icon name="upload" size={16} />{" "}
-                      {row ? "Carica di nuovo" : "Carica"}
-                    </button>
-                    {saved && !busy && (
-                      <button
-                        type="button"
-                        className="doc-delete"
-                        onClick={() => remove(k.id, saved)}
-                      >
-                        Elimina
-                      </button>
-                    )}
-                  </div>
+                  <input
+                    ref={(el) => {
+                      inputs.current[k.id] = el;
+                    }}
+                    type="file"
+                    accept={ACCEPT}
+                    hidden
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      e.target.value = "";
+                      if (f) upload(k.id, f);
+                    }}
+                  />
                 )}
               </li>
             );
