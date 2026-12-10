@@ -1,280 +1,86 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AccountLogin, LogoutButton } from "@/components/AccountLogin";
+import { AreaLogin } from "@/components/AreaLogin";
+import { AreaShell } from "@/components/AreaShell";
 import { DocumentsPanel } from "@/components/DocumentsPanel";
 import { Icon } from "@/components/Icon";
-import { Footer, TopBar } from "@/components/Site";
-import { UnlockButton } from "@/components/UnlockButton";
-import type { Property } from "@/lib/accounts";
+import { isPremium } from "@/lib/area";
 import { houseName, loadCasa } from "@/lib/casa-data";
-import { QUESTIONS, labelOf, primoControllo, type Answers } from "@/lib/consulenza";
+import { primoControllo, type Answers } from "@/lib/consulenza";
 import { DOC_KINDS, listDocs } from "@/lib/documents";
-import type { SemaforoItem } from "@/lib/semaforo";
-import { euro, extras, unico } from "@/lib/site";
 
-// Area riservata semplificata (home B): niente valutazione né report, solo i passi che contano.
-// 1 consulenza gratuita · 2 documenti letti e incrociati (semaforo) · 3 richieste e moduli pronti · 4 professionisti.
-// L'area completa della home A resta in /casa.
+// Area riservata (home B), sezione 1: Documenti.
+// Elenco dei documenti (obbligatori e facoltativi, con la "i" che spiega cosa sono), semaforo e caricamento.
+// Free: vede tutto ma per caricare deve passare a Premium. L'area completa della home A resta in /casa.
 
 export const metadata: Metadata = {
-  title: "La tua area — Ediligo",
+  title: "Documenti — La tua area Ediligo",
   robots: { index: false },
 };
 export const dynamic = "force-dynamic";
 
-const TOP = { cta: { href: "/consulenza", label: "Consulenza gratuita", short: "Consulenza" }, account: "/area" };
 const dot = { verde: "🟢", giallo: "🟡", rosso: "🔴" } as const;
-type StepState = "ok" | "now" | "locked" | "soon";
-const stateText: Record<StepState, string> = { ok: "Fatto", now: "Adesso", locked: "Da sbloccare", soon: "In arrivo" };
-const stateTone: Record<StepState, string> = { ok: "ok", now: "now", locked: "todo", soon: "todo" };
-
-const fmtPhone = (p: string) => p.replace(/^\+39(\d{3})(\d{3})(\d+)$/, "+39 $1 $2 $3");
-
-function Step({
-  n,
-  title,
-  text,
-  state,
-  children,
-}: {
-  n: number;
-  title: string;
-  text: string;
-  state: StepState;
-  children?: React.ReactNode;
-}) {
-  return (
-    <li className={`area-step is-${state}`}>
-      <div className="area-step-head">
-        <span className="area-step-n" aria-hidden="true">
-          {state === "ok" ? <Icon name="check" size={16} stroke={3} /> : n}
-        </span>
-        <div>
-          <h2>{title}</h2>
-          <p className="small muted">{text}</p>
-        </div>
-        <span className={`state-pill ${stateTone[state]}`}>{stateText[state]}</span>
-      </div>
-      {children && <div className="area-step-body">{children}</div>}
-    </li>
-  );
-}
-
-function Lights({ items }: { items: SemaforoItem[] }) {
-  const order = { rosso: 0, giallo: 1, verde: 2 };
-  return (
-    <ul className="semaforo-items">
-      {[...items]
-        .sort((a, b) => order[a.light] - order[b.light])
-        .map((x) => (
-          <li key={x.text}>
-            <span aria-hidden="true">{dot[x.light]}</span>
-            <span>
-              {x.text}
-              {x.who && <small> · {x.who}</small>}
-            </span>
-          </li>
-        ))}
-    </ul>
-  );
-}
-
-// Un solo piano (Essenziale, pacchetto "base"). Gli extra si chiedono a parte, su preventivo.
-function Unlock({ p }: { p: Property }) {
-  const plan = unico;
-  return (
-    <div className="area-unlock">
-      <UnlockButton
-        propertyId={p.id}
-        pack={plan.id}
-        name={plan.name}
-        price={plan.price}
-        upgrade={false}
-        tone="btn-blue"
-      />
-      <Link href="/#prezzi" className="small">
-        Cosa comprende
-      </Link>
-    </div>
-  );
-}
 
 export default async function AreaPage({ searchParams }: { searchParams: Promise<{ c?: string; nuovo?: string }> }) {
   const sp = await searchParams;
   const d = await loadCasa(sp.c);
-  if (d === "off" || !d) {
-    return (
-      <>
-        <TopBar {...TOP} />
-        <main id="contenuto" className="section wrap casa-page">
-          {d === "off" ? (
-            <>
-              <h1>La tua area</h1>
-              <p className="sub">Le aree riservate non sono ancora attive. Riprova tra poco.</p>
-            </>
-          ) : (
-            <AccountLogin signup="consulenza" />
-          )}
-        </main>
-        <Footer />
-      </>
-    );
-  }
+  if (d === "off" || !d) return <AreaLogin off={d === "off"} />;
 
   const p = d.active;
+  const premium = isPremium(p);
+  const docs = p && premium ? await listDocs(d.account.id, p.id) : [];
   const survey = (p?.house?.survey ?? null) as Answers | null;
-  const has = Array.isArray(survey?.documenti) ? (survey!.documenti as string[]) : [];
-  const docsOn = Boolean(p && (p.package === "base" || p.package === "completo"));
-  const docs = p && docsOn ? await listDocs(d.account.id, p.id) : [];
-  const planName = p?.package === "completo" ? "Assistito" : p?.package === "base" ? "Essenziale" : "Gratis";
-  const first = primoControllo(survey ?? {});
+  const first = premium || !survey ? [] : primoControllo(survey);
 
   return (
-    <>
-      <TopBar {...TOP} />
-      <main id="contenuto" className="section wrap area-page">
-        {sp.nuovo && (
-          <div className="area-welcome" role="status">
-            <Icon name="check" size={20} stroke={3} />
-            <p>
-              <strong>Grazie, richiesta inviata.</strong> Ti richiameremo nel giro di 48 ore. Intanto qui trovi i passi per
-              vendere.
-            </p>
-          </div>
-        )}
-
-        <div className="area-head">
-          <div>
-            <h1>Ciao{d.account.name ? ` ${d.account.name}` : ""}.</h1>
-            <p className="sub">
-              {p ? houseName(p) : "Nessuna casa salvata"} · piano {planName}
-            </p>
-          </div>
-          <LogoutButton />
+    <AreaShell d={d} section="documenti">
+      {sp.nuovo && (
+        <div className="area-welcome" role="status">
+          <Icon name="check" size={20} stroke={3} />
+          <p>
+            <strong>Benvenuto{d.account.name ? `, ${d.account.name.split(" ")[0]}` : ""}!</strong> Ti richiameremo nel giro di 48
+            ore. Intanto qui vedi i documenti che servono per vendere.
+          </p>
         </div>
+      )}
 
-        {d.properties.length > 1 && (
-          <nav className="area-houses" aria-label="Le tue case">
-            {d.properties.map((x) => (
-              <Link key={x.id} href={`/area?c=${x.id}`} aria-current={x.id === p?.id ? "true" : undefined}>
-                {houseName(x)}
-              </Link>
-            ))}
-          </nav>
-        )}
+      <div className="area-title">
+        <h1>Documenti</h1>
+        <p className="sub">
+          {p ? houseName(p) : "Nessuna casa salvata"} · tutto quello che serve per vendere, controllato dall&apos;AI.
+        </p>
+      </div>
 
-        {!p ? (
-          <section className="phase-box">
-            <p>Non hai ancora una casa salvata.</p>
-            <Link href="/consulenza" className="btn btn-blue">
-              Chiedi la consulenza gratuita
-            </Link>
-          </section>
-        ) : (
-          <ol className="area-steps">
-            <Step
-              n={1}
-              title="Consulenza gratuita"
-              text={`Ti chiamiamo al ${fmtPhone(d.phone)} e ti diciamo da dove partire.`}
-              state="ok"
-            >
-              {first.length > 0 && (
-                <div className="semaforo">
-                  <strong>Primo controllo, da quello che ci hai detto</strong>
-                  <Lights items={first} />
-                  <p className="small muted">
-                    È solo un primo sguardo: la conferma arriva dai documenti, al passo 2.
-                  </p>
-                </div>
-              )}
-              {survey && (
-                <details className="area-answers">
-                  <summary>Le tue risposte</summary>
-                  <dl className="doc-data">
-                    {QUESTIONS.filter((q) => survey[q.id] !== undefined).map((q) => {
-                      const v = survey[q.id];
-                      return (
-                        <div key={q.id}>
-                          <dt>{q.title}</dt>
-                          <dd>{Array.isArray(v) ? v.map((x) => labelOf(q.id, x)).join(", ") || "—" : labelOf(q.id, v)}</dd>
-                        </div>
-                      );
-                    })}
-                  </dl>
-                </details>
-              )}
-            </Step>
+      {!p ? (
+        <section className="phase-box">
+          <p>Non hai ancora una casa salvata.</p>
+          <Link href="/consulenza" className="btn btn-blue">
+            Chiedi la consulenza gratuita
+          </Link>
+        </section>
+      ) : (
+        <>
+          <DocumentsPanel propertyId={p.id} kinds={DOC_KINDS} initial={docs} unlocked={premium} />
 
-            <Step
-              n={2}
-              title="Documenti: letti e incrociati"
-              text="L'AI legge rogito, visura, planimetria, ipoteche, APE e pratiche del Comune, incrocia i dati e ti dà il semaforo."
-              state={docsOn ? "now" : "locked"}
-            >
-              {docsOn ? (
-                <DocumentsPanel propertyId={p.id} kinds={DOC_KINDS} initial={docs} unlocked />
-              ) : (
-                <>
-                  <ul className="area-docs">
-                    {DOC_KINDS.map((k) => (
-                      <li key={k.id}>
-                        <Icon name={has.includes(k.id) ? "check" : "doc"} size={16} />
-                        <span>
-                          <strong>{k.name}</strong>
-                          {has.includes(k.id) ? " · ce l'hai già" : <small> · {k.where}</small>}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                  <Unlock p={p} />
-                </>
-              )}
-            </Step>
-
-            <Step
-              n={3}
-              title="Richieste e moduli pronti"
-              text="Li prepariamo noi con i dati già letti: tu controlli e firmi."
-              state="soon"
-            >
-              <ul className="area-list">
-                <li>Delega per il Comune e richiesta di accesso agli atti</li>
-                <li>Istanza di rettifica dei dati catastali, se ci sono errori</li>
-                <li>Proposta d&apos;acquisto e preliminare compilati</li>
-                <li>Calcolo delle imposte del preliminare e pratica di registrazione</li>
-              </ul>
-            </Step>
-
-            <Step
-              n={4}
-              title="Servizi extra, se servono"
-              text="Quando il semaforo lo chiede: un professionista incaricato da Ediligo, con un preventivo scritto prima di iniziare."
-              state="soon"
-            >
-              <ul className="area-list">
-                {extras.map((x) => (
-                  <li key={x.name}>
-                    {x.name} · <strong>{x.price}</strong>
+          {first.length > 0 && (
+            <section className="phase-box area-first">
+              <h2>Primo controllo, da quello che ci hai detto</h2>
+              <ul className="semaforo-items">
+                {first.map((x) => (
+                  <li key={x.text}>
+                    <span aria-hidden="true">{dot[x.light]}</span>
+                    <span>
+                      {x.text}
+                      {x.who && <small> · {x.who}</small>}
+                    </span>
                   </li>
                 ))}
               </ul>
-            </Step>
-          </ol>
-        )}
-
-        {p && !p.paid_at && p.package && (
-          <p className="small muted">
-            Piano {planName} attivo: pagamento di {euro(p.package_price ?? unico.price)} da saldare, ti contattiamo noi.
-          </p>
-        )}
-        {p && !p.package && (
-          <p className="small muted">
-            Il piano {unico.name} costa {euro(unico.price)} una volta sola: valore, documenti, annuncio, visite e preliminare.
-            Gli extra solo se servono, su preventivo. Niente provvigione.
-          </p>
-        )}
-      </main>
-      <Footer />
-    </>
+              <p className="small muted">È solo un primo sguardo: la conferma arriva dai documenti.</p>
+            </section>
+          )}
+        </>
+      )}
+    </AreaShell>
   );
 }

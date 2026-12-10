@@ -317,15 +317,10 @@ export function Consulenza() {
                 vendere e cosa potrebbe bloccarti.
               </p>
               <div className="q-actions">
-                {sent === "nuovo" ? (
-                  <Link href="/area?nuovo=1" className="btn btn-blue btn-lg">
-                    Intanto guarda la tua area <Icon name="arrow" size={18} />
-                  </Link>
-                ) : (
-                  <Link href="/" className="btn btn-blue btn-lg">
-                    Torna alla home <Icon name="arrow" size={18} />
-                  </Link>
-                )}
+                {/* Numero nuovo: sei già dentro (sessione aperta). Numero già registrato: l'area ti chiede di accedere. */}
+                <Link href={sent === "nuovo" ? "/area?nuovo=1" : "/area"} className="btn btn-blue btn-lg">
+                  Vai alla tua area riservata <Icon name="arrow" size={18} />
+                </Link>
               </div>
             </div>
           )}

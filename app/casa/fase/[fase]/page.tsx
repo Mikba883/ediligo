@@ -146,6 +146,7 @@ export default async function FasePage({
           kinds={DOC_KINDS}
           initial={docs}
           unlocked={Boolean(p && covers(p.package, ph))}
+          lockedHref="/casa/piani"
         />
       )}
 

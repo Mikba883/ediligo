@@ -15,6 +15,8 @@ export type DocKind = {
   why: string;
   where: string; // dove si trova, in una frase
   check: string; // cosa deve leggere l'AI
+  required: boolean; // obbligatorio per vendere (e per preparare proposta e preliminare)
+  when: string; // quando serve, in una frase
 };
 
 // I documenti che l'AI legge. Per ognuno estrae dati fissi (vedi DocFacts), che poi il semaforo incrocia.
@@ -26,6 +28,8 @@ export const DOC_KINDS: DocKind[] = [
     where: "Ce l'hai tu dall'acquisto; se no, il notaio che l'ha fatto o l'Archivio notarile ne danno una copia.",
     check:
       "Tipo di atto (compravendita, donazione, successione), data, quanti sono i proprietari e con che quote, se il venditore è tra loro. Gli estremi dei titoli edilizi citati nell'atto (licenze, concessioni, condoni, CILA, SCIA). Se è una successione, se risulta l'accettazione dell'eredità.",
+    required: true,
+    when: "Subito: il notaio lo chiede per primo, e serve per scrivere proposta e preliminare.",
   },
   {
     id: "visura",
@@ -34,6 +38,8 @@ export const DOC_KINDS: DocKind[] = [
     where: "Gratis sul sito dell'Agenzia delle Entrate con SPID (servizi catastali) o in un ufficio del Catasto.",
     check:
       "Che sia una visura per immobile e recente. Categoria (A/2, A/3…), classe, vani, superficie catastale, rendita. Quanti sono gli intestatari e se il venditore è tra loro. Se l'indirizzo corrisponde alla casa.",
+    required: true,
+    when: "Prima dell'annuncio e di nuovo al rogito: deve essere recente e corrispondere all'atto.",
   },
   {
     id: "planimetria",
@@ -42,6 +48,8 @@ export const DOC_KINDS: DocKind[] = [
     where: "Sul sito dell'Agenzia delle Entrate con SPID, insieme alla visura, oppure da un geometra.",
     check:
       "Che sia la planimetria depositata al Catasto. Conta locali e bagni, descrivi la disposizione delle stanze e confrontala con i dati del venditore: se non tornano, dillo.",
+    required: true,
+    when: "Prima dell'annuncio: al rogito dichiari che corrisponde alla casa com'è oggi.",
   },
   {
     id: "ipotecaria",
@@ -50,6 +58,8 @@ export const DOC_KINDS: DocKind[] = [
     where: "Sul sito dell'Agenzia delle Entrate con SPID (consultazione dei tuoi immobili) oppure tramite un notaio o un geometra.",
     check:
       "Data dell'ispezione. Quante ipoteche risultano ancora attive (non cancellate) e quanti pignoramenti. Altre trascrizioni o annotazioni che pesano sulla vendita (sequestri, domande giudiziali, servitù).",
+    required: false,
+    when: "Prima della proposta, se hai un mutuo o hai dubbi: il notaio la rifà comunque prima del rogito.",
   },
   {
     id: "ape",
@@ -58,6 +68,8 @@ export const DOC_KINDS: DocKind[] = [
     where: "Lo rilascia un certificatore energetico dopo un sopralluogo; quelli già fatti sono nel catasto energetico della Regione.",
     check:
       "Classe energetica, codice identificativo dell'attestato, data di rilascio e scadenza (10 anni dal rilascio). Se la classe è diversa da quella dichiarata dal venditore, dillo.",
+    required: true,
+    when: "Prima di pubblicare l'annuncio: la classe energetica va scritta nell'annuncio, e l'APE si allega al rogito.",
   },
   {
     id: "pratiche",
@@ -66,6 +78,8 @@ export const DOC_KINDS: DocKind[] = [
     where: "Dall'archivio edilizio del Comune (accesso agli atti) o dal tecnico che le ha presentate. Mettile tutte in un solo PDF.",
     check:
       "Elenca ogni pratica (licenza, concessione, condono, DIA, CILA, SCIA, agibilità) con numero e data, in ordine di data. Se c'è la planimetria catastale, confronta il progetto approvato più recente con la planimetria: stanze, aperture, bagni. Segnala lavori che sembrano fatti senza pratica.",
+    required: false,
+    when: "Se hai fatto lavori in casa: servono per dimostrare che la casa è in regola con il Comune.",
   },
 ];
 
