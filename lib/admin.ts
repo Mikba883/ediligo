@@ -9,7 +9,7 @@ import { normalizeItalianMobile, otpMode } from "@/lib/otp";
 
 export const ADMIN_COOKIE = "ediligo_admin";
 const VALID_MS = 365 * 24 * 60 * 60 * 1000;
-// Admin: +393408954247, Francesco +393349914541.
+// Admin: +393408954247, Beppe +393349914541.
 const DEFAULT_ADMINS = "+393408954247,+393349914541";
 
 export function adminPhones(): string[] {
