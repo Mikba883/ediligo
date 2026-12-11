@@ -7,12 +7,12 @@ export function LogoMark({ size = 30 }: { size?: number }) {
       <path
         d="M8 16.5 L16 9.5 L24 16.5 M10.5 15 V23 H21.5 V15"
         fill="none"
-        stroke="white"
+        stroke="var(--on-blue)"
         strokeWidth="2.4"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path d="M13 18.8 L15.3 21 L19.2 17" fill="none" stroke="var(--lime)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M13 18.8 L15.3 21 L19.2 17" fill="none" stroke="white" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
