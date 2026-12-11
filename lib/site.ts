@@ -115,7 +115,7 @@ export const unico = {
   id: "base" as const,
   name: "Premium",
   price: annuncioPrice,
-  summary: "Valore, documenti, annuncio, visite e preliminare: tutto quello che serve per vendere casa da privato.",
+  summary: "Valore, documenti, proposta e preliminare, con un professionista al tuo fianco quando serve.",
   groups: [
     {
       icon: "chart",
@@ -136,16 +136,7 @@ export const unico = {
         "Controllo della validità dell'APE (se va rifatto, ti affianchiamo un certificatore)",
       ],
     },
-    {
-      icon: "megaphone",
-      title: "Annuncio e visite",
-      items: [
-        "Annuncio scritto per Immobiliare.it, Idealista e Casa.it",
-        "Foto migliorate e arredamento virtuale, dichiarato",
-        "Pubblicazione guidata dal tuo account privato",
-        "Segretaria AI: risponde ai contatti, filtra i compratori e fissa le visite negli orari che scegli tu",
-      ],
-    },
+    // "Annuncio e visite" tolto per ora: al suo posto, nella home, c'è il riquadro "Mai da solo".
     {
       icon: "key",
       title: "Proposta, preliminare e rogito",

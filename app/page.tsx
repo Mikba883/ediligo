@@ -268,42 +268,28 @@ export default function Home() {
                 </p>
               </div>
               <div className="plan-groups">
-                {unico.groups.map((g) => (
-                  <div key={g.title} className="plan-group">
-                    <h3>
-                      <span className="plan-ico" aria-hidden="true">
-                        <Icon name={g.icon} size={18} />
-                      </span>
-                      {g.title}
-                    </h3>
-                    <ul>
-                      {g.items.map((i) => (
-                        <li key={i}>
-                          <span className="tick">
-                            <Icon name="check" size={13} stroke={3} />
-                          </span>
-                          {i}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                {unico.groups.slice(0, 2).map((g) => (
+                  <PlanGroup key={g.title} g={g} />
+                ))}
+                {/* Al posto di "Annuncio e visite" (per ora non c'è): i professionisti quando servono. */}
+                <div className="plan-group plan-group-alone">
+                  <h3>
+                    <span className="plan-ico" aria-hidden="true">
+                      <Icon name="users" size={18} />
+                    </span>
+                    Mai da solo
+                  </h3>
+                  <p>
+                    Se il semaforo trova qualcosa da sistemare, ti affianchiamo noi il professionista giusto: geometra, certificatore
+                    APE o avvocato. Ti diciamo prima cosa serve e quanto costa, con un preventivo scritto. Decidi tu.
+                  </p>
+                </div>
+                {unico.groups.slice(2).map((g) => (
+                  <PlanGroup key={g.title} g={g} />
                 ))}
               </div>
             </div>
             <p className="small muted plan-excluded">{unico.excluded}</p>
-
-            <div className="extras" id="extra">
-              <span className="extras-ico" aria-hidden="true">
-                <Icon name="users" size={22} />
-              </span>
-              <div>
-                <h3>Mai da solo, anche quando serve di più.</h3>
-                <p>
-                  Se il semaforo trova qualcosa da sistemare, ti affianchiamo noi il professionista giusto: geometra,
-                  certificatore APE o avvocato. Ti diciamo prima cosa serve e quanto costa, con un preventivo scritto. Decidi tu.
-                </p>
-              </div>
-            </div>
           </div>
         </section>
 
@@ -347,5 +333,28 @@ export default function Home() {
       <Footer />
       <SidePromo variant="consulenza" />
     </>
+  );
+}
+
+function PlanGroup({ g }: { g: (typeof unico.groups)[number] }) {
+  return (
+    <div className="plan-group">
+      <h3>
+        <span className="plan-ico" aria-hidden="true">
+          <Icon name={g.icon} size={18} />
+        </span>
+        {g.title}
+      </h3>
+      <ul>
+        {g.items.map((i) => (
+          <li key={i}>
+            <span className="tick">
+              <Icon name="check" size={13} stroke={3} />
+            </span>
+            {i}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

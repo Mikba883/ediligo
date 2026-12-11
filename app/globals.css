@@ -9838,3 +9838,11 @@ label.prop-check {
     margin-left: -0.3rem;
   }
 }
+
+/* Riquadro "Mai da solo" tra i servizi del pacchetto */
+.plan-group-alone p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--ink-2, #3b4657);
+}
