@@ -6,10 +6,10 @@ import { Footer, TopBar } from "@/components/Site";
 export const metadata: Metadata = { title: "Studio grafico — Ediligo", robots: { index: false } };
 
 const core = [
-  { name: "Inchiostro", hex: "#0F1B2D", use: "Testo, sezioni scure" },
-  { name: "Blu Navigli", hex: "#2D5BFF", use: "Azioni e colore firma" },
-  { name: "Menta viva", hex: "#7CF0B0", use: "Dettagli su fondo scuro, risparmio" },
-  { name: "Superficie", hex: "#F4F5F7", use: "Campi, card neutre" },
+  { name: "Inchiostro", hex: "#0A2A1E", use: "Testo, sezioni scure" },
+  { name: "Verde Ediligo", hex: "#00874C", use: "Azioni e colore firma" },
+  { name: "Lime vivo", hex: "#3EE08A", use: "Dettagli su fondo scuro, risparmio" },
+  { name: "Superficie", hex: "#F3F6F4", use: "Campi, card neutre" },
   { name: "Bianco", hex: "#FFFFFF", use: "Sfondo" },
 ];
 const tints = [
