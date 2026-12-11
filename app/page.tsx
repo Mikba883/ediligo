@@ -14,11 +14,12 @@ import { agencyRate, euro, unico, vatRate } from "@/lib/site";
 
 const CONSULENZA = { href: "/consulenza", label: "Consulenza gratuita", short: "Consulenza" };
 
-// Il percorso della home B: dalla consulenza gratuita al rogito, senza la valutazione.
+// Il percorso della home B: consulenza gratuita, poi sempre il sopralluogo del tecnico (che raccoglie documenti,
+// semaforo e APE), poi solo i passaggi che servono a quella casa. Per ora solo nel Comune di Milano.
 const steps: Step[] = [
   {
     title: "Consulenza gratuita",
-    text: "Rispondi a qualche domanda sulla casa e ti chiamiamo noi. Ti diciamo cosa serve per vendere e cosa potrebbe bloccarti.",
+    text: "Rispondi a qualche domanda sulla casa e ti chiamiamo noi. Ti diciamo cosa serve per vendere e fissiamo il sopralluogo.",
     when: "2 minuti",
     who: "Ediligo",
     you: "Rispondi a qualche domanda",
@@ -26,31 +27,22 @@ const steps: Step[] = [
     alt: "Soggiorno luminoso",
   },
   {
-    title: "Documenti e semaforo",
-    text: "Carichi rogito, visura, planimetria, ipoteche, APE e pratiche del Comune. L'AI li legge, incrocia i dati e ti dà il semaforo.",
+    title: "Sopralluogo del tecnico",
+    text: "Dopo la consulenza un nostro tecnico viene sempre a casa. Controlla che la casa corrisponda alle carte e l'APE; tu carichi i documenti, l'AI li legge e ti dà il semaforo.",
     when: "1–2 settimane",
-    who: "L'AI e il geometra",
-    you: "Carichi i documenti",
-    src: "/immagini/team/team-04-progetto-architetto.jpg",
-    alt: "Planimetria su un tavolo da lavoro",
-  },
-  {
-    title: "Richieste già pronte",
-    text: "Delega per il Comune, accesso agli atti e, se servono, la rettifica dei dati catastali: compilate con i dati già letti.",
-    when: "Pochi minuti",
-    who: "L'app",
-    you: "Controlli e firmi",
-    src: "/immagini/team/team-01-professionista.jpg",
-    alt: "Professionista al lavoro",
-  },
-  {
-    title: "APE e sopralluogo",
-    text: "Se l'APE manca o scade, il certificatore viene a casa con la scheda e i documenti già in ordine.",
-    when: "1 settimana",
-    who: "Certificatore",
-    you: "Apri la porta",
+    who: "Tecnico e AI",
+    you: "Apri la porta e carichi i documenti",
     src: "/immagini/team/team-05-ingegneri-sopralluogo.jpg",
     alt: "Tecnici durante un sopralluogo",
+  },
+  {
+    title: "Solo quello che serve",
+    text: "In base a cosa emerge dal sopralluogo ti seguiamo nei passaggi in più: pratiche in Comune, correzione catastale, nuovo APE, avvocato. Sempre con un preventivo prima.",
+    when: "Se serve",
+    who: "Geometra, certificatore, avvocato",
+    you: "Decidi tu cosa fare",
+    src: "/immagini/team/team-04-progetto-architetto.jpg",
+    alt: "Planimetria su un tavolo da lavoro",
   },
   {
     title: "Annuncio e visite",
@@ -126,7 +118,11 @@ const pros = [
 const faqs = [
   {
     q: "Cos'è la consulenza gratuita?",
-    a: "Rispondi a qualche domanda sulla casa (2 minuti), poi ti chiamiamo noi. Ti diciamo cosa ti serve per vendere e cosa potrebbe bloccarti. Non paghi niente e non ti impegni a niente.",
+    a: "Rispondi a qualche domanda sulla casa (2 minuti), poi ti chiamiamo noi. Ti diciamo cosa ti serve per vendere e cosa potrebbe bloccarti, e fissiamo il sopralluogo del tecnico. Non paghi niente e non ti impegni a niente.",
+  },
+  {
+    q: "Dove lavorate?",
+    a: "Per ora solo nel Comune di Milano: è lì che i nostri tecnici fanno il sopralluogo e conoscono Comune e Catasto. Se la tua casa è altrove, lasciaci comunque il contatto: ti avvisiamo quando arriviamo anche lì.",
   },
   {
     q: "Ediligo è un'agenzia?",
@@ -155,7 +151,7 @@ export default function Home() {
           <div className="wrap hero-grid">
             <div>
               <h1>
-                Vendi casa da privato.
+                Vendi casa a Milano da privato.
                 <span className="soft">Senza stress.</span>
               </h1>
               <p className="sub">
@@ -178,7 +174,8 @@ export default function Home() {
             <div className="head head-center">
               <h2 id="servizi-title">Tutto quello che fa un&apos;agenzia. Tranne la provvigione.</h2>
               <p className="sub">
-                Sette passi dalla consulenza al rogito: cosa succede, quanto ci vuole, chi ti aiuta e cosa fai tu. L&apos;AI
+                Dalla consulenza al rogito: dopo la chiacchierata gratuita un tecnico viene sempre a vedere la casa, poi ti seguiamo
+                solo nei passaggi che servono davvero. Per ora seguiamo le case nel Comune di Milano. L&apos;AI
                 legge, incrocia, prepara e organizza; firme e certificati restano ai professionisti.
               </p>
             </div>

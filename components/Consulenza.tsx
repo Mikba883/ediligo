@@ -19,7 +19,8 @@ export function Consulenza() {
   // Dopo l'invio: "nuovo" = account appena creato (può entrare nell'area), "esiste" = numero già registrato.
   const [sent, setSent] = useState<"nuovo" | "esiste" | null>(null);
   const [address, setAddress] = useState("");
-  const [city, setCity] = useState("Milano");
+  // Per ora seguiamo solo le case nel Comune di Milano.
+  const city = "Milano";
   const [answers, setAnswers] = useState<Answers>({});
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -126,7 +127,7 @@ export function Consulenza() {
               <h1 ref={titleRef} tabIndex={-1}>
                 Dov&apos;è la casa che vuoi vendere?
               </h1>
-              <p className="sub">Ci serve per sapere quale Comune e quale Catasto guardare.</p>
+              <p className="sub">Per ora seguiamo solo le case nel Comune di Milano: è lì che il nostro tecnico viene a fare il sopralluogo.</p>
               <div className="q-body form">
                 <div className="field full">
                   <label htmlFor="s-address">Via e numero civico</label>
@@ -142,14 +143,7 @@ export function Consulenza() {
                 </div>
                 <div className="field full">
                   <label htmlFor="s-city">Comune</label>
-                  <input
-                    id="s-city"
-                    className="input"
-                    autoComplete="address-level2"
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    maxLength={80}
-                  />
+                  <input id="s-city" className="input" value="Milano" readOnly aria-readonly="true" />
                 </div>
                 {error && (
                   <p className="err full" role="alert">

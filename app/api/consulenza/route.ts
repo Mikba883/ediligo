@@ -28,7 +28,8 @@ export async function POST(req: Request) {
   const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
   const name = str(body.name, 120);
   const address = str(body.address, 160);
-  const city = str(body.city, 80) || "Milano";
+  // Per ora solo il Comune di Milano.
+  const city = "Milano";
   const email = str(body.email, 200);
   const phone = normalizeItalianMobile(str(body.phone, 30));
   const answers = cleanAnswers(body.answers);
