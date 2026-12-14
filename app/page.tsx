@@ -1,21 +1,77 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
-import { Percorso } from "@/components/Percorso";
-import { PhoneApp } from "@/components/PhoneApp";
+import { PhoneHero } from "@/components/PhoneHero";
 import { SidePromo } from "@/components/SidePromo";
 import { SlideCta } from "@/components/SlideCta";
 import { SavingsReceipt } from "@/components/SavingsReceipt";
+import { Timeline, type Step } from "@/components/Timeline";
 import { Footer, TopBar } from "@/components/Site";
 import { agencyRate, euro, unico, vatRate } from "@/lib/site";
-
-// Esempio del riquadro dei prezzi: provvigione di un'agenzia su una casa da 400.000 €.
-const agencyExample = Math.round(400000 * agencyRate * (1 + vatRate));
 
 // Variante B della home, più semplice: una sola azione, la consulenza gratuita.
 // La variante A (con la valutazione) è in app/v1/page.tsx e resta online per i test A/B.
 
 const CONSULENZA = { href: "/consulenza", label: "Consulenza gratuita", short: "Consulenza" };
+
+// Il percorso della home B: consulenza gratuita, poi sempre il sopralluogo del tecnico (che raccoglie documenti,
+// semaforo e APE), poi solo i passaggi che servono a quella casa. Per ora solo nel Comune di Milano.
+const steps: Step[] = [
+  {
+    title: "Consulenza gratuita",
+    text: "Rispondi a qualche domanda sulla casa e ti chiamiamo noi. Ti diciamo cosa serve per vendere e fissiamo il sopralluogo.",
+    when: "2 minuti",
+    who: "Ediligo",
+    you: "Rispondi a qualche domanda",
+    src: "/immagini/annunci/annunci-02-soggiorno.jpg",
+    alt: "Soggiorno luminoso",
+  },
+  {
+    title: "Sopralluogo del tecnico",
+    text: "Dopo la consulenza un nostro tecnico viene sempre a casa. Controlla che la casa corrisponda alle carte e l'APE; tu carichi i documenti, l'AI li legge e ti dà il semaforo.",
+    when: "1–2 settimane",
+    who: "Tecnico e AI",
+    you: "Apri la porta e carichi i documenti",
+    src: "/immagini/team/team-05-ingegneri-sopralluogo.jpg",
+    alt: "Tecnici durante un sopralluogo",
+  },
+  {
+    title: "Solo quello che serve",
+    text: "In base a cosa emerge dal sopralluogo ti seguiamo nei passaggi in più: pratiche in Comune, correzione catastale, nuovo APE, avvocato. Sempre con un preventivo prima.",
+    when: "Se serve",
+    who: "Geometra, certificatore, avvocato",
+    you: "Decidi tu cosa fare",
+    src: "/immagini/team/team-04-progetto-architetto.jpg",
+    alt: "Planimetria su un tavolo da lavoro",
+  },
+  {
+    title: "Annuncio e visite",
+    text: "Pubblichi tu, come privato, sui portali. Fai vedere casa quando vuoi tu.",
+    when: "Finché serve",
+    who: "L'app",
+    you: "Pubblichi e fai vedere casa",
+    src: "/immagini/annunci/annunci-03-soggiorno-luminoso.jpg",
+    alt: "Soggiorno pronto per le foto",
+  },
+  {
+    title: "Proposta e preliminare",
+    text: "Proposta d'acquisto e preliminare preparati su modelli controllati da un avvocato, imposte calcolate e registrazione pronta. Poi il fascicolo per il notaio.",
+    when: "2–4 settimane",
+    who: "L'app",
+    you: "Decidi tu il prezzo",
+    src: "/immagini/team/team-06-firma-contratto.jpg",
+    alt: "Firma di un contratto",
+  },
+  {
+    title: "Rogito e chiavi",
+    text: "Documenti in ordine per il notaio, niente sorprese all'ultimo. Consegni le chiavi e la provvigione resta a te.",
+    when: "Il giorno del rogito",
+    who: "Notaio",
+    you: "Firmi e incassi",
+    src: "/immagini/team/team-07-firma-rogito.jpg",
+    alt: "Firma dal notaio",
+  },
+];
 
 const lights = [
   {
@@ -82,7 +138,7 @@ const faqs = [
   },
   {
     q: "Quanto costa?",
-    a: `Il ${unico.title} costa ${euro(unico.price)} una volta sola: sopralluogo, verifica dei documenti, attestazione per l'annuncio, proposta d'acquisto e documenti pronti per il notaio. Niente provvigione, niente abbonamento. La consulenza è gratis. Eventuali pratiche, regolarizzazioni, nuovi APE e prestazioni tecniche aggiuntive te li preventiviamo prima, per iscritto.`,
+    a: `Un solo pacchetto, tutto incluso: ${euro(unico.price)} una volta sola, IVA inclusa. Niente provvigione, niente abbonamento, niente costi nascosti. La consulenza è gratis. Se la tua casa ha bisogno di un professionista (geometra, certificatore, avvocato) te lo diciamo prima, con un preventivo scritto.`,
   },
 ];
 
@@ -91,52 +147,39 @@ export default function Home() {
     <>
       <TopBar promo="consulenza" account="/area" />
       <main id="contenuto">
-        <section className="hero hero-b">
+        <section className="hero">
           <div className="wrap hero-grid">
             <div>
               <h1>
-                Vendi casa da privato. <span className="soft">Al resto pensiamo noi.</span>
+                Vendi casa a Milano da privato.
+                <span className="soft">Senza stress.</span>
               </h1>
               <p className="sub">
-                Tutti gli strumenti per preparare e completare la vendita del tuo immobile, senza intermediari. Per ora nel
-                Comune di Milano.
+                Controlliamo i documenti, prepariamo le richieste e ti affianchiamo i professionisti. La provvigione resta a
+                te.
               </p>
-              <div className="hero-actions">
-                <Link href={CONSULENZA.href} className="btn btn-blue btn-lg hero-main">
-                  <Icon name="home" size={22} />
-                  Inizia a vendere casa
-                  <Icon name="arrow" size={22} />
-                </Link>
-                <Link href={CONSULENZA.href} className="btn btn-soft btn-lg">
-                  <Icon name="calendar" size={20} />
-                  Richiedi una consulenza gratuita
-                </Link>
+              <div className="hero-slide">
+                <SlideCta href={CONSULENZA.href} label="Inizia la consulenza gratuita" />
+                <p className="hero-alt">
+                  Gratis. Qualche domanda sulla casa, poi ti chiamiamo noi. <Link href="/consulenza">Inizia ora</Link>
+                </p>
               </div>
-              <a href="#prezzi" className="hero-pack">
-                <span className="hero-pack-ico" aria-hidden="true">
-                  <Icon name="doc" size={28} />
-                </span>
-                <span className="hero-pack-text">
-                  <strong>{unico.title}</strong>
-                  Verifica documenti, sopralluogo e proposta d&apos;acquisto.
-                </span>
-                <span className="hero-pack-price">{euro(unico.price)}</span>
-              </a>
             </div>
-            <PhoneApp />
+            <PhoneHero />
           </div>
         </section>
 
         <section className="section" id="servizi" aria-labelledby="servizi-title">
           <div className="wrap">
             <div className="head head-center">
-              <h2 id="servizi-title">Tutto quello che ti serve per arrivare al rogito, a soli {euro(unico.price)}.</h2>
+              <h2 id="servizi-title">Tutto quello che fa un&apos;agenzia. Tranne la provvigione.</h2>
               <p className="sub">
-                Il servizio semplice e sicuro che ti accompagna in tutte le fasi della vendita, senza agenzia e senza
-                commissioni.
+                Dalla consulenza al rogito: dopo la chiacchierata gratuita un tecnico viene sempre a vedere la casa, poi ti seguiamo
+                solo nei passaggi che servono davvero. Per ora seguiamo le case nel Comune di Milano. L&apos;AI
+                legge, incrocia, prepara e organizza; firme e certificati restano ai professionisti.
               </p>
             </div>
-            <Percorso />
+            <Timeline steps={steps} />
           </div>
         </section>
 
@@ -196,48 +239,54 @@ export default function Home() {
           <div className="wrap">
             <div className="head head-center">
               <h2 id="prezzi-title">Quanto costa.</h2>
-              <p className="sub">Un solo pacchetto, pagato una volta sola. Niente provvigione. La consulenza è gratis.</p>
+              <p className="sub">Un solo pacchetto, tutto incluso, pagato una volta sola. Niente provvigione. La consulenza è gratis.</p>
             </div>
             <div className="plan">
               <div className="plan-price">
-                <p className="plan-name">{unico.title}</p>
+                <p className="plan-name">Tutto incluso</p>
                 <div className="plan-amount">{euro(unico.price)}</div>
                 <p className="plan-once">una volta sola · IVA inclusa</p>
                 <p className="plan-summary">{unico.summary}</p>
-                <div className="plan-example">
-                  <p className="plan-example-title">Esempio: casa da 400.000 €</p>
-                  <ul className="plan-vs">
-                    <li>
-                      <span>Agenzia (3% + IVA)</span>
-                      <s>{euro(agencyExample)}</s>
-                    </li>
-                    <li>
-                      <span>Con Ediligo</span>
-                      <strong>{euro(unico.price)}</strong>
-                    </li>
-                    <li className="plan-vs-save">
-                      <span>Ti restano in tasca</span>
-                      <strong>+{euro(agencyExample - unico.price)}</strong>
-                    </li>
-                  </ul>
-                </div>
+                <ul className="plan-vs">
+                  <li>
+                    <span>Agenzia, casa da 400.000 €</span>
+                    <s>{euro(Math.round(400000 * agencyRate * (1 + vatRate)))}</s>
+                  </li>
+                  <li>
+                    <span>Con Ediligo</span>
+                    <strong>{euro(unico.price)}</strong>
+                  </li>
+                </ul>
                 <Link href={CONSULENZA.href} className="btn btn-white">
-                  Inizia a vendere casa <Icon name="arrow" size={18} />
+                  Parti dalla consulenza gratuita
                 </Link>
                 <p className="plan-free">
                   <Icon name="check" size={14} stroke={3} /> Prima ti chiamiamo, gratis. Decidi dopo.
                 </p>
               </div>
               <div className="plan-groups">
-                {unico.groups.map((g) => (
+                {unico.groups.slice(0, 2).map((g) => (
+                  <PlanGroup key={g.title} g={g} />
+                ))}
+                {/* Al posto di "Annuncio e visite" (per ora non c'è): i professionisti quando servono. */}
+                <div className="plan-group plan-group-alone">
+                  <h3>
+                    <span className="plan-ico" aria-hidden="true">
+                      <Icon name="users" size={18} />
+                    </span>
+                    Mai da solo
+                  </h3>
+                  <p>
+                    Se il semaforo trova qualcosa da sistemare, ti affianchiamo noi il professionista giusto: geometra, certificatore
+                    APE o avvocato. Ti diciamo prima cosa serve e quanto costa, con un preventivo scritto. Decidi tu.
+                  </p>
+                </div>
+                {unico.groups.slice(2).map((g) => (
                   <PlanGroup key={g.title} g={g} />
                 ))}
               </div>
             </div>
-            <p className="pack-note">
-              <span aria-hidden="true">i</span>
-              {unico.excluded}
-            </p>
+            <p className="small muted plan-excluded">{unico.excluded}</p>
           </div>
         </section>
 
@@ -271,7 +320,7 @@ export default function Home() {
                 <h2>Prima di vendere, una chiacchierata gratis.</h2>
                 <p className="sub">Qualche domanda sulla casa, poi ti chiamiamo noi e ti diciamo da dove partire.</p>
                 <div className="closing-form">
-                  <SlideCta dark href={CONSULENZA.href} label="Inizia a vendere casa" />
+                  <SlideCta dark href={CONSULENZA.href} label="Inizia la consulenza gratuita" />
                 </div>
               </div>
             </div>
