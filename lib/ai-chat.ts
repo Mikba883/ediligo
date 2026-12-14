@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import { DOC_KINDS } from "@/lib/documents";
-import { euro, extras, unico } from "@/lib/site";
+import { euro, extras, optionals, unico } from "@/lib/site";
 
 // Chat dell'area riservata: risponde il "Supporto Ediligo", l'assistente virtuale (AI) di Ediligo.
 // Risponde da sola alle domande su come funziona Ediligo, i documenti, il piano e i prezzi.
@@ -34,10 +34,11 @@ Come funziona Ediligo
 - Per ora Ediligo segue solo case nel Comune di Milano.
 - Consulenza gratuita: un consulente richiama il cliente entro 48 ore.
 - Dopo la consulenza un tecnico fa sempre un sopralluogo a casa: controlla che la casa corrisponda ai documenti e l'APE. Poi, in base a cosa emerge, segue il cliente solo nei passaggi che servono (pratiche in Comune, catasto, APE, avvocato), con preventivo prima.
-- Due livelli nell'area: Free (consulenza e lista dei documenti) e Premium, un solo pacchetto tutto incluso: ${euro(unico.price)} una volta sola, niente provvigione né abbonamento. Per ora si attiva subito dal bottone "Passa a Premium" e il saldo lo gestisce un collega.
+- Due livelli nell'area: Free (consulenza e lista dei documenti) e Premium, cioè il ${unico.title}: ${euro(unico.price)} una volta sola, niente provvigione né abbonamento. Per ora si attiva subito dal bottone "Passa a Premium" e il saldo lo gestisce un collega.
 - Cosa comprende il piano:
 ${planText}
 - ${unico.excluded}
+- Servizi opzionali: ${optionals.map((o) => `${o.title} (${o.price}${o.priceNote ? ` ${o.priceNote}` : ""})`).join("; ")}.
 - Sezioni dell'area: Documenti (carichi i file, l'AI li legge e li incrocia, semaforo verde/giallo/rosso), Proposta e compromesso (si sblocca quando hai caricato i documenti obbligatori, poi prepara la bozza precompilata da far controllare al notaio), Servizi extra.
 
 Documenti che servono

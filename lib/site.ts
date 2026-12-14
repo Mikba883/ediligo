@@ -111,44 +111,70 @@ export function whatsappHref(text: string) {
 // Prezzi e contenuti sono ipotesi da validare con i primi clienti: per cambiarli basta toccare questo blocco.
 export type ServiceGroup = { icon: string; title: string; items: string[] };
 
+// Pacchetto vendita Ediligo: i cinque passi della home, dal sopralluogo al notaio.
+const pacchettoPrice = 300;
+
 export const unico = {
   id: "base" as const,
   name: "Premium",
-  price: annuncioPrice,
-  summary: "Valore, documenti, proposta e preliminare, con un professionista al tuo fianco quando serve.",
+  title: "Pacchetto vendita Ediligo",
+  price: pacchettoPrice,
+  summary: "Sopralluogo, verifica dei documenti, attestazione per l'annuncio, proposta d'acquisto e documenti pronti per il notaio.",
   groups: [
     {
-      icon: "chart",
-      title: "Quanto vale casa tua",
-      items: [
-        "Stima del valore con i dati OMI della zona",
-        "Report completo con l'AI: confronti, mercato del quartiere, strategia e quanto ti resta in tasca",
-        "Valutazioni e report salvati nella tua area",
-      ],
+      icon: "tool",
+      title: "Sopralluogo",
+      items: ["Un architetto o un tecnico viene a vedere la casa e verifica che corrisponda alle carte"],
     },
     {
       icon: "doc",
-      title: "Documenti controllati dall'AI",
+      title: "Verifica della documentazione",
       items: [
-        "Lista dei documenti che servono per vendere",
-        "Controllo di rogito, visura, planimetria, ispezione ipotecaria e APE, con semaforo verde, giallo o rosso e lista di cosa manca per il rogito",
-        "Casi particolari: mutuo da chiudere, eredità, più proprietari, inquilino, edilizia convenzionata",
-        "Controllo della validità dell'APE (se va rifatto, ti affianchiamo un certificatore)",
+        "Planimetria",
+        "Visura catastale",
+        "Conformità urbanistica",
+        "APE (Attestato di Prestazione Energetica)",
+        "Semaforo verde, giallo o rosso e lista di cosa manca per il rogito",
       ],
     },
-    // "Annuncio e visite" tolto per ora: al suo posto, nella home, c'è il riquadro "Mai da solo".
+    {
+      icon: "megaphone",
+      title: "Metti in vendita la tua casa",
+      items: [
+        "Attestazione \"Documentazione verificata Ediligo\" da mostrare nell'annuncio",
+        "Pubblichi tu, come privato, su Immobiliare.it, Idealista e Subito",
+      ],
+    },
     {
       icon: "key",
-      title: "Proposta, preliminare e rogito",
+      title: "Proposta d'acquisto e notaio",
       items: [
-        "Proposta d'acquisto e preliminare preparati su modelli controllati da un avvocato",
-        "Imposte del preliminare calcolate e pratica di registrazione pronta",
-        "Fascicolo ordinato per il notaio e per la banca dell'acquirente",
+        "Proposta d'acquisto generata in modo semplice e guidato",
+        "Documentazione raccolta e pronta da inviare al notaio di fiducia dell'acquirente",
       ],
     },
   ] as ServiceGroup[],
-  excluded: "Non compresi: notaio e imposte di vendita, ed eventuali professionisti su preventivo.",
+  excluded:
+    "Eventuali pratiche, regolarizzazioni, nuovi APE e prestazioni tecniche aggiuntive sono preventivati separatamente. Non compresi: notaio e imposte di vendita.",
 };
+
+// Servizi opzionali, da aggiungere al pacchetto.
+export type Optional = { icon: string; title: string; text: string; price: string; priceNote?: string };
+export const optionals: Optional[] = [
+  {
+    icon: "camera",
+    title: "Shooting fotografico professionale",
+    text: "Servizio fotografico di qualità per valorizzare il tuo immobile.",
+    price: euro(40),
+  },
+  {
+    icon: "user",
+    title: "Gestione completa tramite agente convenzionato",
+    text: "Ti affianchiamo un agente professionista per tutta la vendita.",
+    price: "1,5% + 1,5%",
+    priceNote: "venditore + acquirente",
+  },
+];
 
 // Servizi extra: su preventivo, non compresi nel piano. Li fa un professionista incaricato da Ediligo.
 export type Extra = { name: string; when: string; price: string };

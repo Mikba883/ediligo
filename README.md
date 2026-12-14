@@ -6,7 +6,7 @@ Servizi per chi vende casa da privato a Milano: quotazione con dati OMI, control
 
 | Percorso | Contenuto |
 |---|---|
-| `/` | Home B (attuale): "Vendi casa da privato. Senza stress.", una sola azione: la consulenza gratuita. Le quattro cose che fa l'AI, il semaforo, professionisti, calcolatore, prezzi, domande |
+| `/` | Home B (attuale): "Vendi casa da privato. Al resto pensiamo noi.", con "Inizia a vendere casa" e la consulenza gratuita, il Pacchetto vendita Ediligo a 300 € e i suoi cinque passi (sopralluogo, verifica dei documenti, annuncio con l'attestazione Ediligo, proposta d'acquisto, notaio), il semaforo, professionisti, calcolatore, prezzi, domande |
 | `/consulenza` | Questionario della consulenza (indirizzo + 8 domande, poi nome e cellulare). Niente codice SMS: crea account e casa e porta all'area riservata |
 | `/area` | Area riservata semplificata: 1 consulenza (con un primo semaforo dalle risposte), 2 documenti letti e incrociati, 3 richieste e moduli (in arrivo), 4 professionisti |
 | `/v1` | Home A (la precedente, per i test A/B): "Vendi casa da privato. Senza stress.", campo indirizzo come CTA principale, telefono con l'app, griglia dei servizi, calcolatore della provvigione (venditore e acquirente), tre passi, prezzi, domande, barra CTA fissa su telefono |
