@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { AreaLogin } from "@/components/AreaLogin";
-import { PhotoUpload } from "@/components/app/PhotoUpload";
 import { Icon } from "@/components/Icon";
 import { isPremium, planLabel } from "@/lib/area";
 import { houseName, loadCasa } from "@/lib/casa-data";
@@ -71,66 +70,54 @@ export default async function VendiPage({ searchParams }: { searchParams: Promis
           <h2 id="h-immobili" className="app-h2">
             I tuoi immobili
           </h2>
-          <Link href="/consulenza" className="app-h2-link">
-            <Icon name="plus" size={16} /> Aggiungi
-          </Link>
         </div>
-        <ul className="house-cards">
+        <ul className="prop-rows">
           {cards.map(({ p, s }) => {
             const step = STEPS.find((x) => x.id === s.current.id)!;
             const done = s.states.filter((x) => x.done).length;
             const foto = fotoCasa(p);
             return (
-              <li key={p.id} className="house-card">
-                <div className="house-card-photo">
-                  {foto ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={foto} alt={`Foto di ${houseName(p)}`} />
-                  ) : (
-                    <Image src={DEFAULT_CASA} alt="" fill sizes="(min-width: 1000px) 460px, 100vw" />
-                  )}
-                  <span className={`plan-pill ${isPremium(p) ? "is-premium" : "is-free"}`}>
-                    {isPremium(p) && <Icon name="star" size={11} />}
-                    {planLabel(p)}
+              <li key={p.id}>
+                <Link href={`/area/casa/${p.id}`} className="prop-row">
+                  <span className="prop-row-img">
+                    {foto ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={foto} alt="" />
+                    ) : (
+                      <Image src={DEFAULT_CASA} alt="" fill sizes="72px" />
+                    )}
+                    <span className={`plan-pill ${isPremium(p) ? "is-premium" : "is-free"}`}>{planLabel(p)}</span>
                   </span>
-                  <PhotoUpload url={`/api/casa/${p.id}/foto`} className="house-card-cam" label={foto ? "Cambia la foto della casa" : "Aggiungi la foto della casa"}>
-                    <Icon name="camera" size={16} /> {foto ? "Cambia foto" : "Aggiungi foto"}
-                  </PhotoUpload>
-                </div>
-                <Link href={`/area/casa/${p.id}`} className="house-card-body">
-                  <strong className="house-card-name">{houseName(p)}</strong>
-                  <span className="house-card-city">
-                    <Icon name="pin" size={14} /> {comuneOf(p) ?? "Milano"}
-                  </span>
-                  <span className="house-card-bar" aria-hidden="true">
-                    {s.states.map((x) => (
-                      <i key={x.id} className={x.done ? "is-done" : x.id === s.current.id ? "is-now" : ""} />
-                    ))}
-                  </span>
-                  <span className="house-card-next">
-                    <span>
-                      <small>
-                        Passo {step.n} di 5 · {done} fatti
-                      </small>
-                      <b>{step.title}</b>
-                    </span>
-                    <span className="house-card-go" aria-hidden="true">
-                      <Icon name="arrow" size={18} />
+                  <span className="prop-row-text">
+                    <strong>{houseName(p)}</strong>
+                    <small>
+                      <Icon name="pin" size={13} /> {comuneOf(p) ?? "Milano"}
+                    </small>
+                    <span className="prop-row-step">
+                      <span className="prop-row-bar" aria-hidden="true">
+                        {s.states.map((x) => (
+                          <i key={x.id} className={x.done ? "is-done" : x.id === s.current.id ? "is-now" : ""} />
+                        ))}
+                      </span>
+                      <span className="prop-row-n">Passo {step.n} di 5 ·</span> <b>{step.title}</b>
+                      <span className="sr-only"> ({done} fatti)</span>
                     </span>
                   </span>
+                  <Icon name="chevron" size={18} />
                 </Link>
               </li>
             );
           })}
           <li>
-            <Link href="/consulenza" className="house-add">
-              <span className="house-add-ico" aria-hidden="true">
+            <Link href="/consulenza" className="prop-row prop-row-add">
+              <span className="prop-row-img prop-add-ico" aria-hidden="true">
                 <Icon name="plus" size={22} stroke={2.5} />
               </span>
-              <span>
-                <strong>{cards.length ? "Aggiungi un altro immobile" : "Aggiungi il tuo immobile"}</strong>
+              <span className="prop-row-text">
+                <strong>{cards.length ? "Aggiungi un immobile" : "Aggiungi il tuo immobile"}</strong>
                 <small>Due minuti di domande, poi lo trovi qui.</small>
               </span>
+              <Icon name="chevron" size={18} />
             </Link>
           </li>
         </ul>
@@ -161,16 +148,6 @@ export default async function VendiPage({ searchParams }: { searchParams: Promis
             <span>
               <strong>Servizi extra</strong>
               <small>APE, planimetria, pratiche: su preventivo</small>
-            </span>
-            <Icon name="chevron" size={18} />
-          </Link>
-          <Link href="/area/compra" className="svc-line">
-            <span className="svc-line-ico tone-sky">
-              <Icon name="bag" size={20} />
-            </span>
-            <span>
-              <strong>Vuoi comprare?</strong>
-              <small>Vedi i documenti di una casa con il codice</small>
             </span>
             <Icon name="chevron" size={18} />
           </Link>

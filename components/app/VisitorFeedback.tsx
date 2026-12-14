@@ -39,23 +39,26 @@ export function VisitorFeedback({
 
   return (
     <div className="vf">
-      <label className="vf-status">
-        <span>A che punto sei</span>
-        <select
-          value={st}
-          onChange={(e) => {
-            const v = e.target.value as SellerStatus;
-            setSt(v);
-            save({ status: v });
-          }}
-        >
-          {SELLER_STATUS.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.label}
-            </option>
+      <div className="vf-status" role="group" aria-label="Etichetta">
+        <span>Etichetta</span>
+        <div className="vf-tags">
+          {SELLER_STATUS.map((x) => (
+            <button
+              key={x.id}
+              type="button"
+              className={`vf-tag st-${x.id}${st === x.id ? " is-on" : ""}`}
+              aria-pressed={st === x.id}
+              onClick={() => {
+                if (st === x.id) return;
+                setSt(x.id);
+                save({ status: x.id });
+              }}
+            >
+              {x.label}
+            </button>
           ))}
-        </select>
-      </label>
+        </div>
+      </div>
 
       <div className="vf-rate" role="group" aria-label="Il tuo voto">
         <span>Il tuo voto</span>
@@ -80,7 +83,7 @@ export function VisitorFeedback({
       </div>
 
       <label className="vf-note">
-        <span>Le tue note</span>
+        <span>Note private (le vedi solo tu)</span>
         <textarea
           className="input"
           rows={2}

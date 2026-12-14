@@ -5,6 +5,7 @@ import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
 import { PremiumModal } from "@/components/PremiumModal";
 import { Avatar } from "@/components/app/Avatar";
+import { SIDE_SCRIPT, SideToggle } from "@/components/app/SideToggle";
 import type { CasaData } from "@/lib/casa-data";
 
 // L'app dopo il login, come un'app del telefono: barra in alto (indietro o logo, titolo, profilo)
@@ -35,6 +36,7 @@ export function AppShell({
   const pid = propertyId === undefined ? (d.active?.id ?? null) : propertyId;
   return (
     <div className="app">
+      <script dangerouslySetInnerHTML={{ __html: SIDE_SCRIPT }} />
       <a className="skip" href="#contenuto">
         Vai al contenuto
       </a>
@@ -59,15 +61,18 @@ export function AppShell({
       </main>
 
       <nav className="app-tabs" aria-label="Sezioni dell'app">
-        <Link href="/" className="logo app-side-logo" aria-label="Ediligo, torna al sito">
-          <Logo />
-        </Link>
+        <div className="app-side-head">
+          <Link href="/" className="logo app-side-logo" aria-label="Ediligo, torna al sito">
+            <Logo />
+          </Link>
+          <SideToggle />
+        </div>
         {TABS.map((t) => (
-          <Link key={t.id} href={t.href} className="app-tab" aria-current={tab === t.id ? "page" : undefined}>
+          <Link key={t.id} href={t.href} className="app-tab" title={t.label} aria-current={tab === t.id ? "page" : undefined}>
             <span className="app-tab-ico">
               <Icon name={t.icon} size={22} />
             </span>
-            {t.label}
+            <span className="app-tab-label">{t.label}</span>
           </Link>
         ))}
         <Link href="/area/account" className="app-side-me">

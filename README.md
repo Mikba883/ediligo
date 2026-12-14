@@ -136,3 +136,5 @@ Serve la migrazione `supabase/migrations/0012_compratori.sql` (tabelle `buyer_pr
 - Tab Compra (`/area/compra`): cerca un codice (`ED-XXXX`), le case viste, il profilo. Si trovano solo le case Premium con il codice.
 - `/area/compra/casa/[id]`: foto, annuncio, numeri, stato dei documenti (mai i file) e "Chiedi di vederla". Il proprietario riceve i contatti solo con il consenso di chi compra.
 - Venditore: `/area/casa/[id]/visitatori` ("Chi vuole vederla"): profilo di chi ha chiesto la visita, chiama / WhatsApp / email, stato, voto e note (le vede solo il venditore).
+- Account: "Cosa cerchi" (profilo di chi compra) e "I tuoi documenti" (identità, codice fiscale, delibera del mutuo) nello Storage privato, percorso `{account}/identita/{tipo}` (`lib/identita.ts`). Li vede solo il titolare; il venditore vede solo "Documento d'identità caricato".
+- Sul computer il menu a sinistra si chiude (restano le icone); la scelta resta salvata nel browser.

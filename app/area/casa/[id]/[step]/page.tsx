@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { AreaLogin } from "@/components/AreaLogin";
 import { AnnuncioEditor } from "@/components/app/AnnuncioEditor";
-import { ChatLink } from "@/components/app/ChatLink";
 import { CopyButton } from "@/components/app/CopyButton";
 import { OfferBox } from "@/components/app/OfferBox";
 import { PropostaStep } from "@/components/app/PropostaStep";
@@ -261,10 +260,6 @@ function Sopralluogo({ p, booked }: { p: Property; booked: boolean }) {
           <li>Le spese condominiali dell&apos;ultimo anno</li>
         </ul>
       </section>
-
-      <ChatLink className="app-help" text="Ho una domanda sul sopralluogo">
-        <Icon name="chat" size={18} /> Hai una domanda? Scrivici in chat
-      </ChatLink>
     </>
   );
 }
@@ -415,12 +410,6 @@ async function AnnuncioStep({
               </li>
             ))}
           </ul>
-          <ChatLink
-            className="app-help"
-            text="Mi aiutate a pubblicare l'annuncio?"
-          >
-            <Icon name="chat" size={18} /> Ti guidiamo in chat
-          </ChatLink>
         </section>
       </aside>
     </div>
@@ -445,13 +434,6 @@ function Notaio() {
         <li>Documenti d&apos;identità di chi vende e di chi compra</li>
         <li>Proposta d&apos;acquisto firmata</li>
       </ul>
-      <ChatLink
-        className="app-help"
-        text="Sono quasi al rogito: come mando i documenti al notaio?"
-      >
-        <Icon name="chat" size={18} /> Ci sei già? Scrivici e lo facciamo
-        insieme
-      </ChatLink>
     </section>
   );
 }
