@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 // Il percorso con Ediligo, dalla valutazione al rogito.
 // La linea si riempie mentre scorri; ogni passo si accende quando la linea lo raggiunge.
@@ -83,6 +83,15 @@ const STEPS: Step[] = [
   },
 ];
 
+// Colore di ogni passo: dal verde acceso (#00E784) al verde foresta (#00493E) man mano che si scende.
+const FROM = [0x00, 0xe7, 0x84];
+const TO = [0x00, 0x49, 0x3e];
+function shade(i: number, n: number) {
+  const t = n > 1 ? i / (n - 1) : 0;
+  const c = FROM.map((f, k) => Math.round(f + (TO[k] - f) * t));
+  return { color: `rgb(${c.join(",")})`, ink: t > 0.45 ? "#ffffff" : "#00493e" };
+}
+
 // steps: i passi da mostrare. Senza, quelli della home A (dalla valutazione al rogito).
 export function Timeline({ steps = STEPS }: { steps?: Step[] } = {}) {
   const list = useRef<HTMLOListElement>(null);
@@ -128,10 +137,14 @@ export function Timeline({ steps = STEPS }: { steps?: Step[] } = {}) {
   return (
     <ol className="tl" ref={list}>
       <span className="tl-line" aria-hidden="true">
-        <span style={{ transform: `scaleY(${fill})` }} />
+        <span style={{ clipPath: `inset(0 0 ${((1 - fill) * 100).toFixed(2)}% 0)` }} />
       </span>
       {steps.map((s, i) => (
-        <li key={s.title} className={`tl-step${i <= lit ? " on" : ""}${i % 2 ? " right" : ""}`}>
+        <li
+          key={s.title}
+          className={`tl-step${i <= lit ? " on" : ""}${i % 2 ? " right" : ""}`}
+          style={{ "--tl-c": shade(i, steps.length).color, "--tl-ink": shade(i, steps.length).ink } as CSSProperties}
+        >
           <span className="tl-dot" aria-hidden="true">
             {i + 1}
           </span>

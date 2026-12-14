@@ -13,6 +13,7 @@ Servizi per chi vende casa da privato a Milano: quotazione con dati OMI, control
 | `/valuta` | "Scopri quanto vale casa tua": indirizzo (o link dell'annuncio) → analisi dell'indirizzo → domande, una per schermata → nome e cellulare → codice SMS → valutazione. Si può aprire già con l'indirizzo: `/valuta?indirizzo=Via...` |
 | `/brand` | Studio grafico v2 (logo, colori, tinte dei servizi, caratteri) |
 | `/privacy` | Bozza di informativa, da validare con un legale |
+| `docs/studio-confronto.md` | Come è fatta la tabella di confronto della home (agenzia, fai da te, Ediligo) e perché |
 | `docs/studio-cliente.md` | Studio v2 dal punto di vista del cliente: paure, messaggio, direzione visiva, percorso |
 | `docs/studio-grafico.md` | Studio v1 (superato) con il benchmark dei concorrenti diretti e indiretti (`docs/benchmark/`) |
 | `docs/anteprima/` | Screenshot delle pagine |
@@ -25,6 +26,10 @@ npm run dev
 ```
 
 Poi apri http://localhost:3000.
+
+## Mappa di Milano
+
+La mappa 3D della home (`public/mappa/milano.svg` e `data/mappa-milano.json`) si genera con `npm run build-mappa` da: confini ISTAT dei comuni della Città metropolitana (openpolis/geojson-italy, CC BY 4.0), autostrade e tangenziali di Natural Earth (pubblico dominio) e zone OMI di Milano. I file di partenza sono in `data/geo-raw/`.
 
 ## Dati di zona
 

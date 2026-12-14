@@ -37,6 +37,7 @@ const paths: Record<string, string> = {
   percent: "M19 5L5 19M7 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
   trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5",
   refresh: "M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5",
+  helmet: "M3 17h18M5 17v-2a7 7 0 0 1 14 0v2M10 8.5V6h4v2.5",
   shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
 };
 

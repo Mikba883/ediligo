@@ -1,18 +1,14 @@
-// Simbolo: una casa disegnata con un solo tratto che diventa una spunta.
-// "Casa venduta, tutto a posto."
+// Simbolo: una casa con gli angoli smussati che sorride. "Casa venduta, tutto a posto."
+export const HOUSE_PATH =
+  "M8.6 15.3c0-.9.4-1.7 1.1-2.3l4.6-3.9a2.6 2.6 0 0 1 3.4 0l4.6 3.9c.7.6 1.1 1.4 1.1 2.3v6a2.9 2.9 0 0 1-2.9 2.9h-9a2.9 2.9 0 0 1-2.9-2.9z";
+export const SMILE_PATH = "M12.9 18.3c1.7 1.9 4.5 1.9 6.2 0";
+
 export function LogoMark({ size = 30 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
       <rect width="32" height="32" rx="10" fill="var(--blue)" />
-      <path
-        d="M8 16.5 L16 9.5 L24 16.5 M10.5 15 V23 H21.5 V15"
-        fill="none"
-        stroke="var(--on-blue)"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path d="M13 18.8 L15.3 21 L19.2 17" fill="none" stroke="white" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={HOUSE_PATH} fill="none" stroke="var(--on-blue)" strokeWidth="2.4" strokeLinejoin="round" />
+      <path d={SMILE_PATH} fill="none" stroke="var(--on-blue)" strokeWidth="2.4" strokeLinecap="round" />
     </svg>
   );
 }

@@ -1,10 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Confronto } from "@/components/Confronto";
 import { Icon } from "@/components/Icon";
+import { MappaMilano } from "@/components/MappaMilano";
 import { PhoneHero } from "@/components/PhoneHero";
 import { SidePromo } from "@/components/SidePromo";
 import { SlideCta } from "@/components/SlideCta";
 import { SavingsReceipt } from "@/components/SavingsReceipt";
+import { Sigillo } from "@/components/Sigillo";
 import { Timeline, type Step } from "@/components/Timeline";
 import { Footer, TopBar } from "@/components/Site";
 import { agencyRate, euro, unico, vatRate } from "@/lib/site";
@@ -46,7 +49,7 @@ const steps: Step[] = [
   {
     title: "Crea la proposta d'acquisto",
     text: "Generi la proposta d'acquisto in modo semplice, guidato e professionale.",
-    when: "Quando trovi chi compra",
+    when: "All'offerta",
     who: "L'app",
     you: "Decidi tu il prezzo",
     src: "/immagini/team/team-06-firma-contratto.jpg",
@@ -60,6 +63,38 @@ const steps: Step[] = [
     you: "Firmi e incassi",
     src: "/immagini/team/team-08-notaio-firma.jpg",
     alt: "Firma dal notaio",
+  },
+];
+
+const portals = [
+  // Versioni monocromatiche, tutte dello stesso colore; altezza scelta perché pesino uguale a colpo d'occhio
+  { name: "Immobiliare.it", src: "/immagini/loghi/logo-immobiliare-it-mono.png", w: 423, h: 70, show: 24 },
+  { name: "Idealista", src: "/immagini/loghi/logo-idealista-mono.png", w: 580, h: 108, show: 25 },
+  { name: "Casa.it", src: "/immagini/loghi/logo-casa-it-mono.png", w: 430, h: 145, show: 34 },
+  { name: "Subito", src: "/immagini/loghi/logo-subito-mono.png", w: 658, h: 156, show: 29 },
+];
+
+// Cosa ci guadagna chi compra una casa con il sigillo Ediligo.
+const buyer = [
+  {
+    icon: "percent",
+    title: "Zero provvigione anche per chi compra",
+    text: `Niente agenzia, quindi niente commissione: su una casa da 400.000 € sono circa ${euro(Math.round(400000 * agencyRate * (1 + vatRate)))} risparmiati.`,
+  },
+  {
+    icon: "shield",
+    title: "Zero sorprese",
+    text: "Planimetria, visura catastale, conformità urbanistica e APE controllati da un tecnico prima delle visite.",
+  },
+  {
+    icon: "user",
+    title: "Proprietario verificato",
+    text: "Controlliamo intestatari e ipoteche: sai con chi tratti e cosa compri.",
+  },
+  {
+    icon: "doc",
+    title: "Tutto pronto per il notaio",
+    text: "Documenti già in ordine per il tuo notaio e per la banca del mutuo. Si arriva al rogito più in fretta.",
   },
 ];
 
@@ -159,6 +194,19 @@ export default function Home() {
           </div>
         </section>
 
+        <section className="portals" aria-labelledby="portali-title">
+          <div className="wrap portals-row">
+            <p id="portali-title">Pubblichi tu, come privato, dove cercano tutti</p>
+            <ul>
+              {portals.map((p) => (
+                <li key={p.name}>
+                  <Image src={p.src} alt={p.name} width={p.w} height={p.h} style={{ height: p.show }} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
         <section className="section" id="servizi" aria-labelledby="servizi-title">
           <div className="wrap">
             <div className="head head-center">
@@ -170,6 +218,48 @@ export default function Home() {
               </p>
             </div>
             <Timeline steps={steps} />
+          </div>
+        </section>
+
+        <section className="section section-tight" id="confronto" aria-labelledby="confronto-title">
+          <div className="wrap">
+            <div className="head head-center">
+              <h2 id="confronto-title">Agenzia, fai da te o Ediligo?</h2>
+              <p className="sub">Le stesse cose, messe una accanto all&apos;altra. L&apos;esempio è una casa da 400.000 €.</p>
+            </div>
+            <Confronto />
+          </div>
+        </section>
+
+        <section className="section garanzia" aria-labelledby="garanzia-title">
+          <div className="wrap garanzia-grid">
+            <div className="garanzia-seal">
+              <Sigillo size={260} />
+            </div>
+            <div>
+              <p className="eyebrow">Il sigillo Ediligo</p>
+              <h2 id="garanzia-title">Una garanzia anche per chi compra.</h2>
+              <p className="sub">
+                Il sigillo va sull&apos;annuncio quando i documenti della casa sono stati controllati. Chi compra lo vede subito: la
+                casa è a posto e chi vende è affidabile.
+              </p>
+              <ul className="garanzia-list">
+                {buyer.map((b) => (
+                  <li key={b.title}>
+                    <span className="garanzia-ico" aria-hidden="true">
+                      <Icon name={b.icon} size={22} />
+                    </span>
+                    <div>
+                      <strong>{b.title}</strong>
+                      <p>{b.text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <p className="small garanzia-note">
+                Il sigillo attesta i controlli fatti da Ediligo prima della pubblicazione. Non sostituisce le verifiche del notaio.
+              </p>
+            </div>
           </div>
         </section>
 
@@ -212,6 +302,28 @@ export default function Home() {
                 </article>
               ))}
             </div>
+          </div>
+        </section>
+
+        <section className="section mappa-section" id="dove" aria-labelledby="dove-title">
+          <div className="wrap">
+            <div className="head head-center">
+              <p className="eyebrow">Dove siamo</p>
+              <h2 id="dove-title">Partiamo da Milano.</h2>
+              <p className="sub">
+                Oggi seguiamo le case nel Comune di Milano, con tecnici che conoscono ogni quartiere, il Comune e il Catasto. Poi
+                arriviamo nel resto della Città metropolitana.
+              </p>
+            </div>
+            <MappaMilano />
+            <ul className="map3d-legend">
+              <li>
+                <i className="is-on" /> Comune di Milano: attivo
+              </li>
+              <li>
+                <i /> Città metropolitana: in arrivo
+              </li>
+            </ul>
           </div>
         </section>
 

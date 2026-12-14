@@ -1,0 +1,72 @@
+{
+  "width": 1000,
+  "height": 851,
+  "towns": {
+    "Rho": [
+      41.45,
+      26.52
+    ],
+    "Legnano": [
+      25.2,
+      15.14
+    ],
+    "Magenta": [
+      19.85,
+      41.06
+    ],
+    "Abbiategrasso": [
+      25.15,
+      55.95
+    ],
+    "Sesto San Giovanni": [
+      63.31,
+      25.58
+    ],
+    "Cinisello Balsamo": [
+      60.08,
+      21.11
+    ],
+    "San Donato Milanese": [
+      63.7,
+      48.4
+    ],
+    "Melzo": [
+      82.53,
+      31.74
+    ],
+    "Rozzano": [
+      53.43,
+      54.05
+    ],
+    "Melegnano": [
+      71.63,
+      58.56
+    ],
+    "Gorgonzola": [
+      80.85,
+      27.11
+    ],
+    "Bollate": [
+      48.25,
+      22.62
+    ]
+  },
+  "places": {
+    "Milano": [
+      56.76,
+      30.99
+    ],
+    "Navigli": [
+      55.1,
+      40.78
+    ],
+    "Città Studi": [
+      60.84,
+      35.98
+    ],
+    "Isola": [
+      56.76,
+      34.13
+    ]
+  }
+}
