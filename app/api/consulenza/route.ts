@@ -4,6 +4,7 @@ import { cleanAnswers } from "@/lib/consulenza";
 import { saveLead } from "@/lib/leads";
 import { normalizeItalianMobile } from "@/lib/otp";
 import { SESSION_COOKIE, cookieOptions, createSessionValue } from "@/lib/session";
+import { isComuneServito } from "@/lib/comuni-milano";
 
 // Richiesta di consulenza gratuita (home B). Niente codice SMS:
 // - salva sempre il contatto con le risposte;
@@ -28,8 +29,8 @@ export async function POST(req: Request) {
   const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
   const name = str(body.name, 120);
   const address = str(body.address, 160);
-  // Per ora solo il Comune di Milano.
-  const city = "Milano";
+  // Milano e i comuni della Città metropolitana.
+  const city = str(body.city, 60) || "Milano";
   const email = str(body.email, 200);
   const phone = normalizeItalianMobile(str(body.phone, 30));
   const answers = cleanAnswers(body.answers);
@@ -39,6 +40,8 @@ export async function POST(req: Request) {
   if (!email || !EMAIL.test(email)) return NextResponse.json({ error: "L'email non sembra giusta." }, { status: 400 });
   if (body.privacyConsent !== true) return NextResponse.json({ error: "Serve il consenso privacy." }, { status: 400 });
   if (address.length < 4) return NextResponse.json({ error: "Manca l'indirizzo della casa." }, { status: 400 });
+  if (!isComuneServito(city))
+    return NextResponse.json({ error: "Per ora seguiamo le case nei comuni della Città metropolitana di Milano." }, { status: 400 });
 
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return NextResponse.json({ error: "Il modulo non è ancora collegato: riprova tra qualche giorno." }, { status: 503 });

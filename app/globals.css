@@ -9887,7 +9887,7 @@ label.prop-check {
 }
 .cmp thead th {
   position: sticky;
-  top: 4.5rem;
+  top: var(--sticky-top, 4.5rem);
   z-index: 2;
   padding: 1.4rem 0.8rem 1.1rem;
   background: white;
@@ -9908,8 +9908,11 @@ label.prop-check {
   color: var(--ink-3);
 }
 .cmp-corner {
+  position: sticky;
+  top: var(--sticky-top, 4.5rem);
+  z-index: 2;
   border-bottom: 0 !important;
-  background: transparent;
+  background: white;
 }
 .cmp tbody th {
   width: 30%;
@@ -10030,8 +10033,15 @@ label.prop-check {
   .cmp-corner {
     display: none;
   }
+  /* Su telefono resta fissa tutta l'intestazione (thead), non le singole celle */
+  .cmp thead {
+    position: sticky;
+    top: var(--sticky-top, 4rem);
+    z-index: 3;
+    background: white;
+  }
   .cmp thead th {
-    top: 4rem;
+    position: static;
     padding: 0.8rem 0.3rem 0.7rem;
   }
   .cmp thead th strong {
@@ -10186,7 +10196,7 @@ label.prop-check {
   object-fit: contain;
 }
 .map3d-town,
-.map3d-city {
+.map3d-sky {
   position: absolute;
   transform: translate(-50%, -100%) rotateZ(12deg) rotateX(-50deg);
   transform-origin: 50% 100%;
@@ -10198,16 +10208,6 @@ label.prop-check {
   font-weight: 600;
   color: rgba(255, 255, 255, 0.6);
   text-shadow: 0 1px 6px #021411;
-}
-.map3d-city {
-  padding: 0.3rem 0.8rem;
-  border-radius: 999px;
-  background: var(--blue);
-  color: var(--ink);
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 1.15rem;
-  box-shadow: 0 0 0 6px rgba(0, 231, 132, 0.25), 0 0 40px rgba(0, 231, 132, 0.6);
 }
 .map3d-pin {
   position: absolute;
@@ -10261,12 +10261,27 @@ label.prop-check {
   color: var(--ink);
 }
 .map3d-card-1 {
-  top: 22%;
-  right: 2%;
+  top: 12%;
+  right: 1%;
 }
 .map3d-card-2 {
-  bottom: 14%;
-  left: 2%;
+  bottom: 12%;
+  left: 1%;
+}
+.map3d-card-3 {
+  bottom: 4%;
+  right: 6%;
+}
+.map3d-sky {
+  width: 30%;
+  z-index: 1;
+}
+.skyline {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 10px rgba(255, 170, 80, 0.55)) drop-shadow(0 0 2px rgba(255, 220, 160, 0.8));
 }
 .map3d-legend {
   display: flex;
@@ -10316,11 +10331,23 @@ label.prop-check {
     margin: -10% 0 -6%;
   }
   .map3d-card-1 {
-    top: 0;
-    right: 0;
+    top: auto;
+    bottom: 0;
+    right: 50%;
+    transform: translateX(50%);
+    white-space: nowrap;
   }
-  .map3d-card-2 {
+  .map3d-pin {
+    width: 7px;
+    height: 7px;
+    margin: -3.5px 0 0 -3.5px;
+  }
+  .map3d-card-2,
+  .map3d-card-3 {
     display: none;
+  }
+  .map3d-sky {
+    width: 38%;
   }
 }
 @media (prefers-reduced-motion: reduce) {

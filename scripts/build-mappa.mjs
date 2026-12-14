@@ -60,7 +60,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" wid
 <clipPath id="area"><path d="${dComuni}${dMilano}"/></clipPath>
 <radialGradient id="city" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#0f5a47"/><stop offset="1" stop-color="#0b3f34"/></radialGradient>
 </defs>
-<path d="${dComuni}" fill="#0a2e27" stroke="#1d7a5c" stroke-opacity="0.75" stroke-width="1" stroke-linejoin="round"/>
+<path d="${dComuni}" fill="#0b3a31" stroke="#00e784" stroke-opacity="0.5" stroke-width="1" stroke-linejoin="round" filter="url(#soft)"/>
 <path d="${dMilano}" fill="url(#city)"/>
 <path d="${dZone}" fill="none" stroke="#00e784" stroke-opacity="0.55" stroke-width="0.8" stroke-linejoin="round" filter="url(#soft)"/>
 <g clip-path="url(#area)"><path d="${dStrade}" fill="none" stroke="#00e784" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/></g>
@@ -82,7 +82,7 @@ const pct = ([lon, lat]) => {
 const TOWNS = ["Rho", "Legnano", "Magenta", "Abbiategrasso", "Sesto San Giovanni", "Cinisello Balsamo", "San Donato Milanese", "Melzo", "Rozzano", "Melegnano", "Gorgonzola", "Bollate"];
 const towns = Object.fromEntries(TOWNS.map((n) => [n, pct(centro(comuni.features.find((f) => f.properties.name === n)))]));
 const places = {
-  Milano: pct([9.19, 45.505]),
+  Milano: pct([9.19, 45.462]),
   Navigli: pct([9.175, 45.452]),
   "Città Studi": pct([9.227, 45.478]),
   Isola: pct([9.19, 45.488]),

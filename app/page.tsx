@@ -17,7 +17,7 @@ import { agencyRate, euro, unico, vatRate } from "@/lib/site";
 
 const CONSULENZA = { href: "/consulenza", label: "Consulenza gratuita", short: "Consulenza" };
 
-// Il percorso della home B: i cinque passi, dal sopralluogo al notaio. Per ora solo nel Comune di Milano.
+// Il percorso della home B: i cinque passi, dal sopralluogo al notaio. Milano e tutta la Città metropolitana.
 const steps: Step[] = [
   {
     title: "Prenota il sopralluogo",
@@ -98,27 +98,6 @@ const buyer = [
   },
 ];
 
-const lights = [
-  {
-    light: "verde",
-    dot: "🟢",
-    title: "Tutto torna",
-    text: "Intestatari giusti, nessuna ipoteca, APE valido. Puoi andare avanti.",
-  },
-  {
-    light: "giallo",
-    dot: "🟡",
-    title: "Da gestire",
-    text: "Mutuo da chiudere, eredità da controllare, casa comprata da meno di 5 anni, APE vicino alla scadenza. Ti diciamo cosa fare.",
-  },
-  {
-    light: "rosso",
-    dot: "🔴",
-    title: "Serve un professionista",
-    text: "Intestatario diverso dal venditore, planimetria diversa dalla casa, lavori senza pratica. Ti mettiamo in contatto con chi lo sistema.",
-  },
-];
-
 const pros = [
   {
     title: "Geometra",
@@ -147,7 +126,7 @@ const faqs = [
   },
   {
     q: "Dove lavorate?",
-    a: "Per ora solo nel Comune di Milano: è lì che i nostri tecnici fanno il sopralluogo e conoscono Comune e Catasto. Se la tua casa è altrove, lasciaci comunque il contatto: ti avvisiamo quando arriviamo anche lì.",
+    a: "A Milano e in tutti i 133 comuni della Città metropolitana: i nostri tecnici vengono a fare il sopralluogo e conoscono Comuni e Catasto. Se la tua casa è altrove, lasciaci comunque il contatto: ti avvisiamo quando arriviamo anche lì.",
   },
   {
     q: "Ediligo è un'agenzia?",
@@ -159,7 +138,7 @@ const faqs = [
   },
   {
     q: "E se i documenti non sono in regola?",
-    a: "Meglio saperlo adesso che davanti al notaio. Il semaforo ti dice cosa non torna; ti diciamo quale servizio extra serve e quanto costa, con un preventivo scritto prima di iniziare. Decidi tu.",
+    a: "Meglio saperlo adesso che davanti al notaio. Il controllo dei documenti ti dice cosa non torna; ti diciamo quale servizio extra serve e quanto costa, con un preventivo scritto prima di iniziare. Decidi tu.",
   },
   {
     q: "Quanto costa?",
@@ -213,7 +192,7 @@ export default function Home() {
               <h2 id="servizi-title">Tutto quello che fa un&apos;agenzia. Tranne la provvigione.</h2>
               <p className="sub">
                 Dalla consulenza al rogito: dopo la chiacchierata gratuita un tecnico viene sempre a vedere la casa, poi ti seguiamo
-                solo nei passaggi che servono davvero. Per ora seguiamo le case nel Comune di Milano. L&apos;AI
+                solo nei passaggi che servono davvero. Seguiamo le case a Milano e in tutta la Città metropolitana. L&apos;AI
                 legge, incrocia, prepara e organizza; firme e certificati restano ai professionisti.
               </p>
             </div>
@@ -263,28 +242,6 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="section section-tight" aria-labelledby="semaforo-title">
-          <div className="wrap">
-            <div className="head">
-              <h2 id="semaforo-title">Il semaforo dei documenti.</h2>
-              <p className="sub">Sai subito se puoi vendere tranquillo o cosa va sistemato prima.</p>
-            </div>
-            <ul className="lights">
-              {lights.map((l) => (
-                <li key={l.light} className={`semaforo is-${l.light}`}>
-                  <div className="semaforo-head">
-                    <span className="semaforo-dot" aria-hidden="true">
-                      {l.dot}
-                    </span>
-                    <strong>{l.title}</strong>
-                  </div>
-                  <p>{l.text}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
         <section className="section section-tight" aria-labelledby="pro-title">
           <div className="wrap">
             <div className="head">
@@ -309,21 +266,13 @@ export default function Home() {
           <div className="wrap">
             <div className="head head-center">
               <p className="eyebrow">Dove siamo</p>
-              <h2 id="dove-title">Partiamo da Milano.</h2>
+              <h2 id="dove-title">Milano e tutta la Città metropolitana.</h2>
               <p className="sub">
-                Oggi seguiamo le case nel Comune di Milano, con tecnici che conoscono ogni quartiere, il Comune e il Catasto. Poi
-                arriviamo nel resto della Città metropolitana.
+                Seguiamo le case a Milano e nei 133 comuni della Città metropolitana, con tecnici che conoscono il territorio, i
+                Comuni e il Catasto.
               </p>
             </div>
             <MappaMilano />
-            <ul className="map3d-legend">
-              <li>
-                <i className="is-on" /> Comune di Milano: attivo
-              </li>
-              <li>
-                <i /> Città metropolitana: in arrivo
-              </li>
-            </ul>
           </div>
         </section>
 
@@ -379,7 +328,7 @@ export default function Home() {
                     Mai da solo
                   </h3>
                   <p>
-                    Se il semaforo trova qualcosa da sistemare, ti affianchiamo noi il professionista giusto: geometra, certificatore
+                    Se il controllo dei documenti trova qualcosa da sistemare, ti affianchiamo noi il professionista giusto: geometra, certificatore
                     APE o avvocato. Ti diciamo prima cosa serve e quanto costa, con un preventivo scritto. Decidi tu.
                   </p>
                 </div>

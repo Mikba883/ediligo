@@ -1,4 +1,5 @@
 import { Icon } from "./Icon";
+import { StickyTop } from "./StickyTop";
 import { agencyRate, euro, unico, vatRate } from "@/lib/site";
 
 // Tabella di confronto della home: agenzia, fai da te, Ediligo. Perché è fatta così: docs/studio-confronto.md
@@ -15,7 +16,7 @@ const ROWS: Row[] = [
     note: `casa da ${euro(PRICE)}`,
     cells: [
       { big: euro(agency), t: "provvigione 3% + IVA" },
-      { big: euro(0), t: "ma fai tutto da solo" },
+      { t: "" },
       { big: euro(unico.price), t: "una volta sola" },
     ],
   },
@@ -23,7 +24,7 @@ const ROWS: Row[] = [
     label: "Quanto paga chi compra",
     cells: [
       { big: euro(agency), t: "di solito, 3% + IVA" },
-      { big: euro(0), t: "niente provvigione" },
+      { t: "" },
       { big: euro(0), t: "niente provvigione" },
     ],
   },
@@ -41,7 +42,7 @@ const ROWS: Row[] = [
     cells: [
       { m: "forse", t: "Dipende dall'agenzia" },
       { m: "no", t: "A tuo rischio" },
-      { m: "si", t: "Tutti, con il semaforo" },
+      { m: "si", t: "Tutti, da un tecnico" },
     ],
   },
   {
@@ -100,6 +101,7 @@ const markLabel = { si: "Sì", no: "No", forse: "Dipende" } as const;
 export function Confronto() {
   return (
     <div className="cmp-wrap">
+      <StickyTop />
       <table className="cmp">
         <caption className="sr-only">Confronto tra agenzia, vendita da privato senza Ediligo e con Ediligo</caption>
         <thead>
