@@ -4,11 +4,11 @@ import { ChatWidget } from "@/components/ChatWidget";
 import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
 import { PremiumModal } from "@/components/PremiumModal";
-import { initials } from "@/lib/area";
+import { Avatar } from "@/components/app/Avatar";
 import type { CasaData } from "@/lib/casa-data";
 
 // L'app dopo il login, come un'app del telefono: barra in alto (indietro o logo, titolo, profilo)
-// e tre tab in basso: Vendi, Compra, Account. Sul computer resta una colonna centrale, stessa app.
+// e tre tab in basso: Vendi, Compra, Account. Sul computer le tab diventano un menu a sinistra.
 export type AppTab = "vendi" | "compra" | "account";
 
 const TABS: { id: AppTab; href: string; icon: string; label: string }[] = [
@@ -50,7 +50,7 @@ export function AppShell({
         )}
         {title && <span className="app-top-title">{title}</span>}
         <Link href="/area/account" className="app-me" aria-label="Il tuo account">
-          {initials(d.account.name)}
+          <Avatar name={d.account.name} />
         </Link>
       </header>
 
@@ -59,14 +59,24 @@ export function AppShell({
       </main>
 
       <nav className="app-tabs" aria-label="Sezioni dell'app">
+        <Link href="/" className="logo app-side-logo" aria-label="Ediligo, torna al sito">
+          <Logo />
+        </Link>
         {TABS.map((t) => (
-          <Link key={t.id} href={t.href} aria-current={tab === t.id ? "page" : undefined}>
+          <Link key={t.id} href={t.href} className="app-tab" aria-current={tab === t.id ? "page" : undefined}>
             <span className="app-tab-ico">
               <Icon name={t.icon} size={22} />
             </span>
             {t.label}
           </Link>
         ))}
+        <Link href="/area/account" className="app-side-me">
+          <Avatar name={d.account.name} />
+          <span>
+            <strong>{d.account.name || "Il tuo profilo"}</strong>
+            <small>Il tuo account</small>
+          </span>
+        </Link>
       </nav>
 
       <PremiumModal propertyId={pid} />

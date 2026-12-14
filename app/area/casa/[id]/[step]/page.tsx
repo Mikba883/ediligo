@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
@@ -16,7 +17,15 @@ import { houseName, loadCasa } from "@/lib/casa-data";
 import { primoControllo, type Answers } from "@/lib/consulenza";
 import { DOC_KINDS, type DocFacts, type HouseDoc } from "@/lib/documents";
 import type { Property } from "@/lib/accounts";
-import { annuncioOf, architettoOf, ensureCodice, houseState, isStep, STEPS, telefonoOf } from "@/lib/vendita";
+import {
+  annuncioOf,
+  architettoOf,
+  ensureCodice,
+  houseState,
+  isStep,
+  STEPS,
+  telefonoOf,
+} from "@/lib/vendita";
 
 // Un passo della vendita. In alto i 5 passi (si salta dove si vuole), sotto il contenuto, in fondo "indietro / avanti".
 
@@ -52,7 +61,13 @@ export default async function StepPage({
   const offer = step === "sopralluogo" && !premium;
 
   return (
-    <AppShell d={d} tab="vendi" back={{ href: base, label: "Torna alla tua casa" }} title={houseName(p)} propertyId={p.id}>
+    <AppShell
+      d={d}
+      tab="vendi"
+      back={{ href: base, label: "Torna alla tua casa" }}
+      title={houseName(p)}
+      propertyId={p.id}
+    >
       <nav className="step-tabs" aria-label="I 5 passi">
         {STEPS.map((x, j) => (
           <Link
@@ -61,24 +76,50 @@ export default async function StepPage({
             aria-current={x.id === step ? "step" : undefined}
             className={states[j].done ? "is-done" : undefined}
           >
-            <b>{states[j].done ? <Icon name="check" size={12} stroke={3.5} /> : x.n}</b>
+            <b>
+              {states[j].done ? (
+                <Icon name="check" size={12} stroke={3.5} />
+              ) : (
+                x.n
+              )}
+            </b>
             {x.short}
           </Link>
         ))}
       </nav>
 
       {!offer && (
-        <header className="step-head">
-          <small>Passo {s.n} di 5</small>
-          <h1>{s.title}</h1>
-          <p>{states[i].status}</p>
+        <header className={`step-head tone-${s.id}`}>
+          <div className="step-head-text">
+            <small>Passo {s.n} di 5</small>
+            <h1>{s.title}</h1>
+            <p>{states[i].status}</p>
+          </div>
+          <span className="step-head-img">
+            <Image
+              src={s.img}
+              alt=""
+              fill
+              sizes="(min-width: 1000px) 320px, 40vw"
+              priority
+            />
+          </span>
         </header>
       )}
 
       {step === "sopralluogo" &&
-        (premium ? <Sopralluogo p={p} booked={Boolean(sp.prenotato)} /> : <OfferBox propertyId={p.id} next={`${base}/sopralluogo?prenotato=1`} />)}
+        (premium ? (
+          <Sopralluogo p={p} booked={Boolean(sp.prenotato)} />
+        ) : (
+          <OfferBox
+            propertyId={p.id}
+            next={`${base}/sopralluogo?prenotato=1`}
+          />
+        ))}
       {step === "documenti" && <Documenti p={p} docs={docs} />}
-      {step === "annuncio" && <AnnuncioStep accountId={d.account.id} p={p} docs={docs} />}
+      {step === "annuncio" && (
+        <AnnuncioStep accountId={d.account.id} p={p} docs={docs} />
+      )}
       {step === "proposta" && <PropostaStep d={d} />}
       {step === "notaio" && <Notaio />}
 
@@ -107,8 +148,14 @@ function Locked({ what }: { what: string }) {
         <Icon name="lock" size={24} />
       </span>
       <h2>{what} è compreso in Premium</h2>
-      <p className="muted">Prenota la visita dell&apos;architetto e si sblocca tutta la vendita: documenti, annuncio, proposta e notaio.</p>
-      <PremiumButton className="btn btn-blue" reason={`${what}: compreso in Premium`}>
+      <p className="muted">
+        Prenota la visita dell&apos;architetto e si sblocca tutta la vendita:
+        documenti, annuncio, proposta e notaio.
+      </p>
+      <PremiumButton
+        className="btn btn-blue"
+        reason={`${what}: compreso in Premium`}
+      >
         Scopri Premium <Icon name="arrow" size={16} />
       </PremiumButton>
     </section>
@@ -125,7 +172,9 @@ function Sopralluogo({ p, booked }: { p: Property; booked: boolean }) {
           <Icon name="check" size={20} stroke={3} />
           <p>
             <strong>Prenotato!</strong> Sei Premium.{" "}
-            {a ? "Qui sotto trovi il tuo architetto: ti contatta lui per fissare il giorno." : "Ora ti assegniamo l'architetto: ti contatta lui per fissare il giorno."}
+            {a
+              ? "Qui sotto trovi il tuo architetto: ti contatta lui per fissare il giorno."
+              : "Ora ti assegniamo l'architetto: ti contatta lui per fissare il giorno."}
           </p>
         </div>
       )}
@@ -144,7 +193,8 @@ function Sopralluogo({ p, booked }: { p: Property; booked: boolean }) {
               </span>
             </div>
             <p className="arch-48">
-              <Icon name="clock" size={16} /> Ti contatterà entro <b>48 ore</b> per fissare il sopralluogo.
+              <Icon name="clock" size={16} /> Ti contatterà entro <b>48 ore</b>{" "}
+              per fissare il sopralluogo.
             </p>
             <div className="arch-actions">
               {tel && (
@@ -188,7 +238,8 @@ function Sopralluogo({ p, booked }: { p: Property; booked: boolean }) {
               </span>
             </div>
             <p className="arch-48">
-              <Icon name="clock" size={16} /> Appena assegnato lo vedi qui, con i contatti. Ti contatterà entro <b>48 ore</b> per fissare il
+              <Icon name="clock" size={16} /> Appena assegnato lo vedi qui, con
+              i contatti. Ti contatterà entro <b>48 ore</b> per fissare il
               sopralluogo.
             </p>
           </>
@@ -199,8 +250,14 @@ function Sopralluogo({ p, booked }: { p: Property; booked: boolean }) {
         <h2>Per la visita, tieni a portata di mano</h2>
         <ul className="app-checks">
           <li>Le chiavi di cantina, box e parti comuni</li>
-          <li>I documenti che hai già: rogito, planimetria, APE, pratiche dei lavori</li>
-          <li>L&apos;elenco dei lavori fatti in casa, anche piccoli, con l&apos;anno</li>
+          <li>
+            I documenti che hai già: rogito, planimetria, APE, pratiche dei
+            lavori
+          </li>
+          <li>
+            L&apos;elenco dei lavori fatti in casa, anche piccoli, con
+            l&apos;anno
+          </li>
           <li>Le spese condominiali dell&apos;ultimo anno</li>
         </ul>
       </section>
@@ -220,7 +277,13 @@ function Documenti({ p, docs }: { p: Property; docs: HouseDoc[] }) {
   const first = premium || !survey ? [] : primoControllo(survey);
   return (
     <>
-      <DocumentsPanel propertyId={p.id} kinds={DOC_KINDS} initial={docs} unlocked={premium} survey={survey} />
+      <DocumentsPanel
+        propertyId={p.id}
+        kinds={DOC_KINDS}
+        initial={docs}
+        unlocked={premium}
+        survey={survey}
+      />
       {first.length > 0 && (
         <section className="phase-box area-first">
           <h2>Primo controllo, da quello che ci hai detto</h2>
@@ -235,7 +298,9 @@ function Documenti({ p, docs }: { p: Property; docs: HouseDoc[] }) {
               </li>
             ))}
           </ul>
-          <p className="small muted">È solo un primo sguardo: la conferma arriva dai documenti.</p>
+          <p className="small muted">
+            È solo un primo sguardo: la conferma arriva dai documenti.
+          </p>
         </section>
       )}
     </>
@@ -250,11 +315,21 @@ const PORTALI = [
   { name: "Subito", href: "https://www.subito.it" },
 ];
 
-async function AnnuncioStep({ accountId, p, docs }: { accountId: string; p: Property; docs: HouseDoc[] }) {
+async function AnnuncioStep({
+  accountId,
+  p,
+  docs,
+}: {
+  accountId: string;
+  p: Property;
+  docs: HouseDoc[];
+}) {
   if (!isPremium(p)) return <Locked what="L'annuncio" />;
   const codice = await ensureCodice(accountId, p);
   const tel = telefonoOf(p);
-  const fact = <K extends keyof DocFacts>(k: K) => (docs.find((x) => x.kind === k)?.check?.fatti as DocFacts[K] | undefined) ?? null;
+  const fact = <K extends keyof DocFacts>(k: K) =>
+    (docs.find((x) => x.kind === k)?.check?.fatti as DocFacts[K] | undefined) ??
+    null;
   const prefill = {
     mq: fact("visura")?.superficie_mq ?? null,
     locali: fact("planimetria")?.locali ?? null,
@@ -262,69 +337,93 @@ async function AnnuncioStep({ accountId, p, docs }: { accountId: string; p: Prop
   };
 
   return (
-    <>
-      <section className="ann-ids" aria-label="Da mettere nell'annuncio">
-        <div className="ann-id">
-          <small>
-            <Icon name="phone" size={14} /> Numero dell&apos;annuncio
-          </small>
-          {tel ? (
-            <>
-              <strong>{tel}</strong>
-              <CopyButton text={tel} />
-            </>
-          ) : (
-            <>
-              <strong className="is-wait">In assegnazione</strong>
-              <span className="small muted">Te lo diamo noi: non mettere il tuo cellulare.</span>
-            </>
-          )}
-          <p className="small muted">Risponde la segretaria Ediligo: filtra chi chiama e fissa le visite.</p>
-        </div>
-        <div className="ann-id">
-          <small>
-            <Icon name="tag" size={14} /> Codice dell&apos;immobile
-          </small>
-          {codice ? (
-            <>
-              <strong className="ann-plate">{codice}</strong>
-              <CopyButton text={codice} />
-            </>
-          ) : (
-            <strong className="is-wait">In arrivo</strong>
-          )}
-          <p className="small muted">Chi compra lo inserisce nell&apos;app Ediligo e vede i documenti verificati.</p>
-        </div>
-      </section>
+    <div className="ann-layout">
+      <AnnuncioEditor
+        propertyId={p.id}
+        initial={annuncioOf(p)}
+        prefill={prefill}
+      />
+      <aside className="ann-side">
+        <section className="ann-ids" aria-label="Da mettere nell'annuncio">
+          <div className="ann-id">
+            <small>
+              <Icon name="phone" size={14} /> Numero dell&apos;annuncio
+            </small>
+            {tel ? (
+              <>
+                <strong>{tel}</strong>
+                <CopyButton text={tel} />
+              </>
+            ) : (
+              <>
+                <strong className="is-wait">In assegnazione</strong>
+                <span className="small muted">
+                  Te lo diamo noi: non mettere il tuo cellulare.
+                </span>
+              </>
+            )}
+            <p className="small muted">
+              Risponde la segretaria Ediligo: filtra chi chiama e fissa le
+              visite.
+            </p>
+          </div>
+          <div className="ann-id">
+            <small>
+              <Icon name="tag" size={14} /> Codice dell&apos;immobile
+            </small>
+            {codice ? (
+              <>
+                <strong className="ann-plate">{codice}</strong>
+                <CopyButton text={codice} />
+              </>
+            ) : (
+              <strong className="is-wait">In arrivo</strong>
+            )}
+            <p className="small muted">
+              Chi compra lo inserisce nell&apos;app Ediligo e vede i documenti
+              verificati.
+            </p>
+          </div>
+        </section>
 
-      <AnnuncioEditor propertyId={p.id} initial={annuncioOf(p)} prefill={prefill} />
-
-      <section className="ui-card ann-howto" aria-labelledby="h-pubblica">
-        <h2 id="h-pubblica">Come pubblicarlo</h2>
-        <ol className="ann-steps">
-          <li>Entra nel portale con un account da privato (è gratis) e tocca «Pubblica annuncio».</li>
-          <li>Scegli «Vendita», il tipo di casa e l&apos;indirizzo.</li>
-          <li>Incolla il titolo e la descrizione che hai copiato qui sopra.</li>
-          <li>Metti prezzo, metri, locali, piano e la classe energetica.</li>
-          <li>Carica almeno 10 foto orizzontali: prima la stanza più luminosa.</li>
-          <li>
-            Come contatto metti il <b>numero dell&apos;annuncio</b>, non il tuo cellulare.
-          </li>
-        </ol>
-        <ul className="ann-portals">
-          {PORTALI.map((x) => (
-            <li key={x.name}>
-              <a href={x.href} target="_blank" rel="noopener noreferrer">
-                {x.name} <Icon name="arrow" size={14} />
-              </a>
+        <section className="ui-card ann-howto" aria-labelledby="h-pubblica">
+          <h2 id="h-pubblica">Come pubblicarlo</h2>
+          <ol className="ann-steps">
+            <li>
+              Entra nel portale con un account da privato (è gratis) e tocca
+              «Pubblica annuncio».
             </li>
-          ))}
-        </ul>
-        <ChatLink className="app-help" text="Mi aiutate a pubblicare l'annuncio?">
-          <Icon name="chat" size={18} /> Ti blocchi? Ti guidiamo in chat
-        </ChatLink>
-      </section>
-    </>
+            <li>Scegli «Vendita», il tipo di casa e l&apos;indirizzo.</li>
+            <li>
+              Incolla il titolo e la descrizione che hai copiato qui sopra.
+            </li>
+            <li>Metti prezzo, metri, locali, piano e la classe energetica.</li>
+            <li>
+              Carica almeno 10 foto orizzontali: prima la stanza più luminosa.
+            </li>
+            <li>
+              Come contatto metti il <b>numero dell&apos;annuncio</b>, non il
+              tuo cellulare.
+            </li>
+          </ol>
+          <ul className="ann-portals">
+            {PORTALI.map((x) => (
+              <li key={x.name}>
+                <a href={x.href} target="_blank" rel="noopener noreferrer">
+                  {x.name} <Icon name="arrow" size={14} />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <ChatLink
+            className="app-help"
+            text="Mi aiutate a pubblicare l'annuncio?"
+          >
+            <Icon name="chat" size={18} /> Ti guidiamo in chat
+          </ChatLink>
+        </section>
+      </aside>
+    </div>
   );
 }
 
@@ -336,18 +435,23 @@ function Notaio() {
       </span>
       <h2>In arrivo</h2>
       <p className="muted">
-        Quando c&apos;è la proposta firmata, da qui mandi al notaio di chi compra tutta la documentazione già verificata: documenti della
-        casa, i tuoi documenti d&apos;identità e la proposta. Il notaio riceve tutto in ordine, in un solo invio.
+        Quando c&apos;è la proposta firmata, da qui mandi al notaio di chi
+        compra tutta la documentazione già verificata: documenti della casa, i
+        tuoi documenti d&apos;identità e la proposta. Il notaio riceve tutto in
+        ordine, in un solo invio.
       </p>
       <ul className="app-checks">
         <li>Documenti della casa verificati</li>
         <li>Documenti d&apos;identità di chi vende e di chi compra</li>
         <li>Proposta d&apos;acquisto firmata</li>
       </ul>
-      <ChatLink className="app-help" text="Sono quasi al rogito: come mando i documenti al notaio?">
-        <Icon name="chat" size={18} /> Ci sei già? Scrivici e lo facciamo insieme
+      <ChatLink
+        className="app-help"
+        text="Sono quasi al rogito: come mando i documenti al notaio?"
+      >
+        <Icon name="chat" size={18} /> Ci sei già? Scrivici e lo facciamo
+        insieme
       </ChatLink>
     </section>
   );
 }
-
