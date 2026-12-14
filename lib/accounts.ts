@@ -21,6 +21,7 @@ export type Property = {
   updated_at: string;
   address: string | null;
   mode: string | null;
+  account_id?: string;
   house: Record<string, unknown>;
   valuation: { low?: number | null; high?: number | null; timing?: string; [k: string]: unknown } | null;
   // Pacchetto scelto (migrazione 0007). Mancano se la migrazione non è ancora applicata.

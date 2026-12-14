@@ -4,7 +4,7 @@ import { Footer, TopBar } from "@/components/Site";
 const TOP = { cta: { href: "/consulenza", label: "Consulenza gratuita", short: "Consulenza" }, account: "/area" };
 
 // Area riservata senza sessione: il login. Qui resta il menu del sito, perché non sei ancora dentro.
-export function AreaLogin({ off }: { off: boolean }) {
+export function AreaLogin({ off, signup = "consulenza" }: { off: boolean; signup?: "consulenza" | "compra" }) {
   return (
     <>
       <TopBar {...TOP} />
@@ -15,7 +15,7 @@ export function AreaLogin({ off }: { off: boolean }) {
             <p className="sub">Le aree riservate non sono ancora attive. Riprova tra poco.</p>
           </>
         ) : (
-          <AccountLogin signup="consulenza" />
+          <AccountLogin signup={signup} />
         )}
       </main>
       <Footer />

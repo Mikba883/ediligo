@@ -12177,3 +12177,1302 @@ label.prop-check {
 .adm-err {
   color: var(--bad);
 }
+
+/* =====================================================================
+   Fase 2: chi compra. Pagina "Trova casa" (sito), modulo di registrazione,
+   tab Compra, scheda della casa in vendita e "Chi vuole vederla" per chi vende.
+   ===================================================================== */
+
+/* Menu del sito: "Trova casa" resta visibile anche sul telefono */
+.topnav a.topnav-buy {
+  display: inline-flex;
+  color: var(--ink);
+  background: var(--mint);
+  font-weight: 700;
+}
+.topnav a.topnav-buy:hover {
+  background: #c2f9dc;
+}
+@media (max-width: 560px) {
+  .topnav a.topnav-buy,
+  .topnav a.topnav-account {
+    padding: 0.45rem 0.7rem;
+    font-size: 0.88rem;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 380px) {
+  .topnav a.topnav-account {
+    display: none;
+  }
+}
+
+/* Trova casa: apertura */
+.bh-hero {
+  padding: clamp(1.5rem, 4vw, 3.5rem) 0 clamp(2rem, 5vw, 4rem);
+  overflow: hidden;
+}
+.bh-hero-grid {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .bh-hero-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+  }
+}
+.bh-hero h1 .soft {
+  display: block;
+  width: fit-content;
+  color: var(--ink);
+  background: linear-gradient(transparent 58%, var(--blue) 58%, var(--blue) 92%, transparent 92%);
+}
+.bh-hero .sub {
+  margin-top: 1.2rem;
+}
+.bh-code {
+  margin-top: 1.6rem;
+  padding: 1rem;
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(0, 73, 62, 0.07);
+  max-width: 520px;
+}
+.bh-code label {
+  display: block;
+  margin-bottom: 0.55rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+.bh-code-row {
+  display: flex;
+  gap: 0.6rem;
+}
+.bh-code-row input,
+.buy-code-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.7rem 0.9rem;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  color: #0d2b25;
+}
+.bh-code-row .btn,
+.buy-code-row .btn {
+  flex: none;
+  gap: 0.4rem;
+}
+.bh-code-note {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.7rem 0 0;
+  font-size: 0.92rem;
+  color: var(--ink-2);
+}
+.bh-hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-top: 1.4rem;
+}
+.bh-hero-cta .btn {
+  gap: 0.5rem;
+}
+.bh-free {
+  color: var(--ink-3);
+  font-size: 0.92rem;
+}
+.bh-hero-media {
+  position: relative;
+  aspect-ratio: 4 / 3.4;
+  border-radius: 28px;
+  overflow: visible;
+}
+.bh-hero-media > img {
+  border-radius: 28px;
+  object-fit: cover;
+}
+.bh-hero-badge {
+  position: absolute;
+  left: -0.8rem;
+  bottom: -1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.5rem 1rem 0.5rem 0.5rem;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 14px 36px rgba(0, 73, 62, 0.16);
+}
+.bh-hero-badge span {
+  display: grid;
+  line-height: 1.2;
+}
+.bh-hero-badge small {
+  color: var(--ink-3);
+}
+@media (max-width: 899px) {
+  .bh-hero-media {
+    aspect-ratio: 16 / 11;
+  }
+  .bh-hero-badge {
+    left: 0.8rem;
+  }
+}
+
+/* Trova casa: vantaggi */
+.bh-perks {
+  display: grid;
+  gap: 0.9rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 640px) {
+  .bh-perks {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 1000px) {
+  .bh-perks {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.bh-perks li {
+  padding: 1.3rem;
+  border-radius: 22px;
+  background: var(--tone);
+}
+.bh-perk-ico {
+  display: inline-grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--tone-ink);
+}
+.bh-perks strong {
+  display: block;
+  margin-top: 0.9rem;
+  font-size: 1.08rem;
+  color: #0d2b25;
+}
+.bh-perks p {
+  margin: 0.3rem 0 0;
+  color: #3d524d;
+  line-height: 1.5;
+}
+
+/* Trova casa: come funziona */
+.bh-how-grid {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .bh-how-grid {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 4rem;
+  }
+}
+.bh-how-media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 26px;
+  overflow: hidden;
+}
+.bh-how-media img {
+  object-fit: cover;
+}
+.bh-how-plate {
+  position: absolute;
+  left: 1rem;
+  top: 1rem;
+  padding: 0.3rem 0.8rem;
+  border: 2px solid #0d2b25;
+  border-radius: 10px;
+  background: #fff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.bh-how {
+  display: grid;
+  gap: 0.8rem;
+  margin: 1.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.bh-how li {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 1rem 1.1rem;
+  border-radius: 18px;
+  background: var(--surface);
+}
+.bh-how-n {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: var(--blue);
+  color: var(--ink);
+  font-weight: 800;
+}
+.bh-how li > span:last-child {
+  display: grid;
+  gap: 0.15rem;
+}
+.bh-how small {
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+
+/* Trova casa: registrazione */
+.bh-reg {
+  display: grid;
+  gap: 1.5rem;
+}
+@media (min-width: 900px) {
+  .bh-reg {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 3.5rem;
+    align-items: start;
+  }
+  .bh-reg-head {
+    position: sticky;
+    top: 6rem;
+  }
+}
+.bh-reg-list {
+  display: grid;
+  gap: 0.55rem;
+  margin: 1.3rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.bh-reg-list li {
+  display: flex;
+  gap: 0.55rem;
+  align-items: flex-start;
+  color: var(--ink-2);
+}
+.bh-reg-list svg {
+  flex: none;
+  margin-top: 0.2rem;
+  color: var(--ok);
+}
+.bh-reg-card {
+  padding: clamp(1.1rem, 3vw, 1.8rem);
+  border: 1.5px solid var(--line);
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 18px 44px rgba(0, 73, 62, 0.08);
+}
+
+/* Modulo di chi compra (sito e app) */
+.bs-form {
+  display: grid;
+  gap: 1.15rem;
+}
+.bs-grid {
+  display: grid;
+  gap: 0.9rem;
+}
+@media (min-width: 560px) {
+  .bs-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .bs-wide {
+    grid-column: 1 / -1;
+  }
+}
+.bs-in {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.bs-in > span,
+.bs-field legend {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.bs-in small {
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.bs-in .input {
+  width: 100%;
+  box-sizing: border-box;
+}
+.bs-field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.bs-field legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+}
+.bs-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.bs-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.55rem 0.9rem;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.bs-chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.bs-chip:hover {
+  border-color: #9fd8bf;
+}
+.bs-chip.is-on {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+.bs-chip:has(input:focus-visible) {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.bs-consents {
+  display: grid;
+  gap: 0.6rem;
+}
+.bs-submit {
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+.bs-login {
+  margin: 0;
+  text-align: center;
+}
+.bs-done {
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+}
+.bs-done p {
+  margin: 0.3rem 0 0.9rem;
+  color: var(--ink-2);
+}
+.bs-done .btn {
+  gap: 0.4rem;
+}
+.bs-done-ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 14px;
+  background: var(--mint);
+  color: var(--ink);
+}
+.app .bs-chip {
+  border-color: var(--app-gray-2);
+}
+.app .bs-chip.is-on {
+  border-color: var(--app-text);
+  background: var(--app-text);
+}
+
+/* Tab Compra */
+.buy-layout {
+  display: grid;
+  gap: 0.6rem;
+}
+@media (min-width: 1000px) {
+  .buy-layout {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 1.6rem;
+    align-items: start;
+  }
+  .buy-side {
+    position: sticky;
+    top: 1rem;
+  }
+}
+.buy-side .buy-perks {
+  grid-template-columns: 1fr;
+}
+.buy-search {
+  position: relative;
+  display: grid;
+  margin: 1rem 0 0;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--app-gray);
+}
+.buy-search-img {
+  position: relative;
+  display: block;
+  height: 130px;
+}
+.buy-search-img img {
+  object-fit: cover;
+}
+.buy-search-body {
+  display: grid;
+  gap: 0.8rem;
+  padding: 1.1rem 1.2rem 1.2rem;
+}
+.buy-search-body label {
+  display: grid;
+  gap: 0.2rem;
+}
+.buy-search-body label strong {
+  font-size: 1.1rem;
+}
+.buy-search-body label small {
+  color: var(--app-muted);
+}
+.buy-search-err {
+  display: flex;
+  gap: 0.4rem;
+  align-items: flex-start;
+  color: #a12748;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.buy-search-err svg {
+  flex: none;
+  margin-top: 0.15rem;
+}
+.app-h2-note {
+  color: var(--app-muted);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+.buy-history {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.buy-hcard {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.6rem 0.9rem 0.6rem 0.6rem;
+  border-radius: 18px;
+  background: var(--app-gray);
+  color: var(--app-text);
+  text-decoration: none;
+}
+.buy-hcard:hover {
+  background: var(--app-gray-2);
+}
+.buy-hcard-img {
+  position: relative;
+  flex: none;
+  width: 92px;
+  height: 78px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--app-gray-2);
+}
+.buy-hcard-img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.buy-hcard-text {
+  display: grid;
+  gap: 0.2rem;
+  flex: 1;
+  min-width: 0;
+}
+.buy-hcard-text strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.buy-hcard-text small {
+  color: var(--app-muted);
+}
+.buy-hcard-text small svg {
+  display: inline-block;
+  vertical-align: -2px;
+}
+.buy-tag {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--app-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.buy-tag.is-asked {
+  background: #ece7ff;
+  color: #4a39b8;
+}
+.buy-empty {
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+  margin: 0.6rem 0;
+  padding: 1.1rem;
+  border: 1.5px dashed var(--app-gray-2);
+  border-radius: 18px;
+}
+.buy-empty p {
+  margin: 0;
+  color: var(--app-muted);
+  line-height: 1.5;
+}
+.buy-empty strong {
+  color: var(--app-text);
+}
+.buy-empty-ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 14px;
+  background: #e4f0ff;
+  color: #1d4f91;
+}
+.buy-profile-head {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+.buy-profile-head h2 {
+  margin: 0;
+}
+.buy-profile-head small {
+  color: var(--app-muted);
+}
+.buy-profile-ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 14px;
+  background: #ffe6d5;
+  color: #a4441a;
+}
+.buy-profile-facts {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+}
+.buy-profile-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 12px;
+  background: #fff;
+}
+.buy-profile-facts dt {
+  color: var(--app-muted);
+}
+.buy-profile-facts dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+.buy-profile-note {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0 0 1rem;
+  color: #7a5600;
+  font-weight: 600;
+}
+.buy-profile-note svg {
+  flex: none;
+  margin-top: 0.15rem;
+}
+.buy-edit {
+  margin-top: 0.8rem;
+}
+.buy-edit summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  font-weight: 700;
+  list-style: none;
+}
+.buy-edit summary::-webkit-details-marker {
+  display: none;
+}
+.buy-edit[open] summary {
+  margin-bottom: 1rem;
+}
+
+/* Casa in vendita (vista di chi compra) */
+.sale-layout {
+  display: grid;
+  gap: 0.4rem;
+}
+@media (min-width: 1000px) {
+  .sale-layout {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 1.6rem;
+    align-items: start;
+  }
+  .sale-side {
+    position: sticky;
+    top: 1rem;
+  }
+}
+.sale-photo {
+  position: relative;
+  height: clamp(220px, 52vw, 380px);
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--app-gray);
+}
+.sale-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sale-code {
+  position: absolute;
+  left: 0.9rem;
+  top: 0.9rem;
+  padding: 0.2rem 0.7rem;
+  border: 2px solid var(--app-text);
+  border-radius: 9px;
+  background: #fff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.sale-seal {
+  position: absolute;
+  right: 0.7rem;
+  bottom: 0.7rem;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.2));
+}
+.sale-head {
+  padding: 1.1rem 0 0.4rem;
+}
+.sale-where {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+  color: var(--app-muted);
+  font-weight: 600;
+}
+.sale-head h1 {
+  margin: 0.3rem 0 0;
+  font-family: var(--display);
+  font-size: clamp(1.4rem, 5vw, 1.9rem);
+  line-height: 1.15;
+}
+.sale-price {
+  margin: 0.5rem 0 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+.sale-price.is-soft {
+  font-size: 1.1rem;
+  color: var(--app-muted);
+}
+.sale-zero {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: #d6ffea;
+  color: #00493e;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+.sale-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+}
+.sale-facts div {
+  padding: 0.75rem 0.9rem;
+  border-radius: 16px;
+  background: var(--app-gray);
+}
+.sale-facts dt {
+  color: var(--app-muted);
+  font-size: 0.82rem;
+}
+.sale-facts dd {
+  margin: 0.15rem 0 0;
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+.sale-plus {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sale-plus li {
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: #ffe6d5;
+  color: #a4441a;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+.sale-text p {
+  margin: 0 0 0.8rem;
+  line-height: 1.6;
+}
+.sale-text p:last-child {
+  margin-bottom: 0;
+}
+.sale-text .app-h2 {
+  margin-top: 0;
+}
+.sale-visit {
+  background: #ece7ff;
+}
+.sale-visit h2 {
+  margin-bottom: 0.25rem;
+}
+.sale-visit > p {
+  margin: 0 0 1rem;
+}
+.visit-btn {
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+.visit-box {
+  display: grid;
+  gap: 0.8rem;
+}
+.visit-box .input {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+}
+.visit-box .link-btn {
+  justify-self: center;
+}
+.visit-done {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.9rem;
+  border-radius: 16px;
+  background: #fff;
+}
+.visit-done > span:last-child {
+  display: grid;
+  gap: 0.15rem;
+}
+.visit-done small {
+  color: var(--app-muted);
+  line-height: 1.45;
+}
+.visit-done-ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: var(--blue);
+  color: var(--ink);
+}
+.sale-tel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.9rem;
+  color: var(--app-text);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.sale-tel b {
+  white-space: nowrap;
+}
+.sale-docs-head {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  margin-bottom: 0.9rem;
+}
+.sale-docs-head h2 {
+  margin: 0;
+}
+.sale-docs-head small {
+  color: var(--app-muted);
+}
+.sale-docs-ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 14px;
+  background: #fff1c2;
+  color: #7a5600;
+}
+.sale-docs-list {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0 0 0.9rem;
+  padding: 0;
+  list-style: none;
+}
+.sale-docs-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 0.94rem;
+}
+.sale-docs-list li > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.sale-docs-list b {
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.sale-doc-ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--app-gray-2);
+  color: var(--app-muted);
+}
+.sale-docs-list .is-ok .sale-doc-ico {
+  background: var(--blue);
+  color: var(--ink);
+}
+.sale-docs-list .is-ok b {
+  color: #0a7a3d;
+}
+.sale-docs-list .is-wait .sale-doc-ico {
+  background: #fff1c2;
+  color: #7a5600;
+}
+.sale-docs-list .is-wait b {
+  color: #7a5600;
+}
+.sale-docs-list .is-off b {
+  color: var(--app-muted);
+}
+
+/* La casa: "Chi vuole vederla" */
+.casa-visit {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 0.7rem;
+  padding: 0.8rem;
+  border-radius: 16px;
+  background: #ece7ff;
+  color: var(--app-text);
+  text-decoration: none;
+}
+.casa-visit:hover {
+  background: #e1daff;
+}
+.casa-visit > span:nth-child(2) {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.casa-visit small {
+  color: #4a39b8;
+}
+.casa-visit-ico {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: #fff;
+  color: #4a39b8;
+}
+.casa-visit-ico i {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 1.2rem;
+  height: 1.2rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: #e5484d;
+  color: #fff;
+  font-size: 0.72rem;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1.2rem;
+  text-align: center;
+}
+
+/* Visitatori (per chi vende) */
+.vis-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 760px) {
+  .vis-stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.vis-stats li {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 18px;
+  background: var(--tone);
+}
+.vis-stats b {
+  font-size: 1.6rem;
+  line-height: 1.1;
+  color: var(--tone-ink);
+}
+.vis-stats span {
+  color: var(--app-text);
+  font-size: 0.86rem;
+}
+.vis-off {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+}
+.vis-off > svg {
+  flex: none;
+  color: #a4441a;
+}
+.vis-off p {
+  margin: 0;
+  line-height: 1.5;
+}
+.vis-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 1rem 0 0;
+  color: var(--app-muted);
+  font-size: 0.92rem;
+}
+.vis-preview b {
+  color: var(--app-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.06em;
+}
+.vis-preview a {
+  color: var(--app-text);
+  font-weight: 700;
+}
+.vis-list {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 1000px) {
+  .vis-list {
+    grid-template-columns: 1fr 1fr;
+    gap: 0 1rem;
+  }
+}
+.vis-card {
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+  border: 2px solid transparent;
+}
+.vis-card.is-new {
+  border-color: #c9bfff;
+}
+.vis-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.vis-avatar {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  font-size: 1rem;
+}
+.vis-who {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.vis-who small {
+  color: var(--app-muted);
+  line-height: 1.35;
+}
+.vis-status {
+  flex: none;
+  align-self: flex-start;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.76rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.vis-status.st-nuovo {
+  background: #ffe3e9;
+  color: #a12748;
+}
+.vis-status.st-contattato,
+.vis-status.st-visita_fissata {
+  background: #e4f0ff;
+  color: #1d4f91;
+}
+.vis-status.st-visita_fatta,
+.vis-status.st-interessato {
+  background: #d6ffea;
+  color: #00493e;
+}
+.vis-status.st-non_interessato {
+  background: var(--app-gray-2);
+  color: var(--app-muted);
+}
+.vis-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vis-facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.vis-msg {
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border-left: 3px solid #c9bfff;
+  border-radius: 0 12px 12px 0;
+  background: #fff;
+  font-style: italic;
+  line-height: 1.5;
+}
+.vis-contacts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.vis-btn {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  padding: 0.65rem 0.4rem;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--app-text);
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-align: center;
+  text-decoration: none;
+}
+.vis-btn:hover {
+  background: var(--app-gray-2);
+}
+.vis-btn small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--app-muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+.vis-btn.is-wa {
+  background: #25d366;
+  color: #fff;
+}
+.vis-btn.is-wa:hover {
+  background: #1ebe5b;
+}
+.vf {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--app-gray-2);
+}
+.vf-status,
+.vf-note,
+.vf-rate {
+  display: grid;
+  gap: 0.3rem;
+}
+.vf-status > span,
+.vf-note > span,
+.vf-rate > span:first-child {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--app-muted);
+}
+.vf-status select {
+  padding: 0.6rem 0.7rem;
+  border: 1.5px solid var(--app-gray-2);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--app-text);
+  font: inherit;
+  font-weight: 700;
+}
+.vf-note .input {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+}
+.vf-stars {
+  display: flex;
+  gap: 0.2rem;
+}
+.vf-stars button {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  color: #c5cfcc;
+  cursor: pointer;
+}
+.vf-stars button.is-on {
+  color: #f5a524;
+}
+.vf-stars button.is-on svg {
+  fill: currentColor;
+}
+.vf-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.7rem;
+  min-height: 0;
+}
+.vf-foot:empty {
+  display: none;
+}
+.vf-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: #0a7a3d;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+.vf-err {
+  color: #a12748;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+.vis-privacy {
+  margin-top: 1.4rem;
+}
+/* Telefono: "Ti piace?" subito dopo prezzo e numeri, prima della descrizione */
+@media (max-width: 999px) {
+  .sale-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .sale-main,
+  .sale-side {
+    display: contents;
+  }
+  .sale-text {
+    order: 2;
+  }
+  .sale-docs {
+    order: 3;
+  }
+  .sale-main > p.small {
+    order: 2;
+  }
+}
+@media (max-width: 899px) {
+  .bh-hero-grid,
+  .bh-how-grid,
+  .bh-reg {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Telefono: con il pulsante in alto a destra, "La mia casa" lascia spazio a "Trova casa" */
+@media (max-width: 480px) {
+  .topnav:has(.btn) a.topnav-account {
+    display: none;
+  }
+  .topnav:has(.btn) .btn {
+    margin-left: 0.2rem;
+  }
+}
+.bh-hero h1 {
+  font-size: clamp(2.3rem, 5vw, 4rem);
+  line-height: 1.04;
+}

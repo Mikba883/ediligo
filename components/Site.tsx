@@ -69,6 +69,9 @@ export function TopBar({
           <Link href={`${home}#servizi`}>Servizi</Link>
           <Link href={`${home}#prezzi`}>Prezzi</Link>
           <Link href={`${home}#domande`}>Domande</Link>
+          <Link href="/compra-casa" className="topnav-buy">
+            Trova casa
+          </Link>
           <Link href={account} className="topnav-account">
             La mia casa
           </Link>
@@ -102,6 +105,7 @@ export function Footer() {
           </p>
         </div>
         <nav aria-label="Link utili">
+          <Link href="/compra-casa">Trova casa</Link>
           <Link href="/valuta">Valuta casa</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/brand">Studio grafico</Link>
