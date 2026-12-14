@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { AreaLogin } from "@/components/AreaLogin";
-import { AreaShell } from "@/components/AreaShell";
+import { AppShell } from "@/components/AppShell";
 import { ExtraRequest } from "@/components/ExtraRequest";
 import { Icon } from "@/components/Icon";
 import { loadCasa } from "@/lib/casa-data";
@@ -21,7 +21,7 @@ export default async function ExtraPage({ searchParams }: { searchParams: Promis
   if (d === "off" || !d) return <AreaLogin off={d === "off"} />;
 
   return (
-    <AreaShell d={d} section="extra">
+    <AppShell d={d} tab="vendi" back={{ href: "/area", label: "Torna ai tuoi immobili" }} title="Servizi extra">
       <div className="area-title">
         <h1>Servizi extra</h1>
         <p className="sub">
@@ -48,6 +48,6 @@ export default async function ExtraPage({ searchParams }: { searchParams: Promis
       <p className="small muted">
         Prezzi indicativi. Il prezzo definitivo è nel preventivo che ricevi prima di iniziare: decidi tu se procedere.
       </p>
-    </AreaShell>
+    </AppShell>
   );
 }

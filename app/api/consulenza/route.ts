@@ -3,7 +3,8 @@ import { createProperty, getAccount, upsertAccount } from "@/lib/accounts";
 import { cleanAnswers } from "@/lib/consulenza";
 import { saveLead } from "@/lib/leads";
 import { normalizeItalianMobile } from "@/lib/otp";
-import { SESSION_COOKIE, cookieOptions, createSessionValue } from "@/lib/session";
+import { SESSION_COOKIE, cookieOptions, createSessionValue, sessionPhone } from "@/lib/session";
+import { isComuneServito } from "@/lib/comuni-milano";
 
 // Richiesta di consulenza gratuita (home B). Niente codice SMS:
 // - salva sempre il contatto con le risposte;
@@ -28,8 +29,8 @@ export async function POST(req: Request) {
   const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
   const name = str(body.name, 120);
   const address = str(body.address, 160);
-  // Per ora solo il Comune di Milano.
-  const city = "Milano";
+  // Milano e i comuni della Città metropolitana.
+  const city = str(body.city, 60) || "Milano";
   const email = str(body.email, 200);
   const phone = normalizeItalianMobile(str(body.phone, 30));
   const answers = cleanAnswers(body.answers);
@@ -39,6 +40,8 @@ export async function POST(req: Request) {
   if (!email || !EMAIL.test(email)) return NextResponse.json({ error: "L'email non sembra giusta." }, { status: 400 });
   if (body.privacyConsent !== true) return NextResponse.json({ error: "Serve il consenso privacy." }, { status: 400 });
   if (address.length < 4) return NextResponse.json({ error: "Manca l'indirizzo della casa." }, { status: 400 });
+  if (!isComuneServito(city))
+    return NextResponse.json({ error: "Per ora seguiamo le case nei comuni della Città metropolitana di Milano." }, { status: 400 });
 
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return NextResponse.json({ error: "Il modulo non è ancora collegato: riprova tra qualche giorno." }, { status: 503 });
@@ -47,8 +50,10 @@ export async function POST(req: Request) {
   const existing = await getAccount(phone);
   const account = existing ?? (await upsertAccount(phone, name));
   const fullAddress = `${address}, ${city}`;
+  // Chi è già dentro con lo stesso numero aggiunge un altro immobile; un numero già registrato ma non loggato no.
+  const loggedIn = Boolean(existing && (await sessionPhone()) === phone);
   const propertyId =
-    account && !existing
+    account && (!existing || loggedIn)
       ? await createProperty(account.id, { address: fullAddress, city, survey: answers, email: email || null }, null, "consulenza")
       : null;
 
@@ -66,7 +71,7 @@ export async function POST(req: Request) {
     account_id: account?.id ?? null,
   });
 
-  if (existing) {
+  if (existing && !loggedIn) {
     return saved
       ? NextResponse.json({ ok: true, exists: true })
       : NextResponse.json({ error: "Non riusciamo a salvare la richiesta. Riprova tra poco." }, { status: 502 });
@@ -74,7 +79,7 @@ export async function POST(req: Request) {
   if (!account || !propertyId) {
     return NextResponse.json({ error: "Non riusciamo a creare la tua area. Riprova tra poco." }, { status: 502 });
   }
-  const out = NextResponse.json({ ok: true, saved });
+  const out = NextResponse.json({ ok: true, saved, propertyId });
   const session = createSessionValue(phone);
   if (session) out.cookies.set(SESSION_COOKIE, session, cookieOptions);
   return out;

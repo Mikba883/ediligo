@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
 import { QUESTIONS, type Answers } from "@/lib/consulenza";
+import { COMUNI_MILANO } from "@/lib/comuni-milano";
 
 // Il questionario della consulenza gratuita: una domanda per schermata, poi i contatti.
 // Niente codice SMS: appena inviato, nasce l'account e si entra nell'area riservata.
@@ -19,8 +20,8 @@ export function Consulenza() {
   // Dopo l'invio: "nuovo" = account appena creato (può entrare nell'area), "esiste" = numero già registrato.
   const [sent, setSent] = useState<"nuovo" | "esiste" | null>(null);
   const [address, setAddress] = useState("");
-  // Per ora seguiamo solo le case nel Comune di Milano.
-  const city = "Milano";
+  // Seguiamo le case in tutta la Città metropolitana di Milano.
+  const [city, setCity] = useState("Milano");
   const [answers, setAnswers] = useState<Answers>({});
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -76,7 +77,7 @@ export function Consulenza() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ address, city, answers, name, phone, email, privacyConsent: privacy, marketingConsent: marketing }),
     }).catch(() => null);
-    const data = (await res?.json().catch(() => null)) as { ok?: boolean; exists?: boolean; error?: string } | null;
+    const data = (await res?.json().catch(() => null)) as { ok?: boolean; exists?: boolean; error?: string; propertyId?: string | null } | null;
     if (res?.ok && data?.exists) {
       setSent("esiste");
       setBusy(false);
@@ -85,6 +86,11 @@ export function Consulenza() {
     if (!res?.ok || !data?.ok) {
       setError(data?.error ?? "Non riusciamo a inviare la richiesta. Riprova tra poco.");
       setBusy(false);
+      return;
+    }
+    // Dentro l'app: si apre subito l'offerta per prenotare la visita dell'architetto.
+    if (data.propertyId) {
+      router.push(`/area/offerta?c=${data.propertyId}`);
       return;
     }
     setSent("nuovo");
@@ -127,7 +133,7 @@ export function Consulenza() {
               <h1 ref={titleRef} tabIndex={-1}>
                 Dov&apos;è la casa che vuoi vendere?
               </h1>
-              <p className="sub">Per ora seguiamo solo le case nel Comune di Milano: è lì che il nostro tecnico viene a fare il sopralluogo.</p>
+              <p className="sub">Seguiamo le case a Milano e in tutti i comuni della Città metropolitana: il nostro tecnico viene a fare il sopralluogo.</p>
               <div className="q-body form">
                 <div className="field full">
                   <label htmlFor="s-address">Via e numero civico</label>
@@ -143,7 +149,13 @@ export function Consulenza() {
                 </div>
                 <div className="field full">
                   <label htmlFor="s-city">Comune</label>
-                  <input id="s-city" className="input" value="Milano" readOnly aria-readonly="true" />
+                  <select id="s-city" className="select" value={city} onChange={(e) => setCity(e.target.value)}>
+                    {COMUNI_MILANO.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 {error && (
                   <p className="err full" role="alert">

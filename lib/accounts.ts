@@ -163,3 +163,35 @@ export async function getReport(phone: string, id: string): Promise<SavedReport 
   const [row] = (await res.json()) as SavedReport[];
   return row ?? null;
 }
+
+// Aggiorna i dati della casa (colonna house, jsonb): legge, unisce e riscrive. Così le cose nuove dell'app
+// (annuncio, codice, architetto, numero dell'annuncio) non hanno bisogno di colonne nuove.
+// accountId null = admin (solo dal server, dopo requireAdmin).
+export async function patchHouse(accountId: string | null, id: string, patch: Record<string, unknown>): Promise<Property | null> {
+  const c = db();
+  if (!c || !/^[0-9a-f-]{36}$/.test(id)) return null;
+  const own = accountId ? `&account_id=eq.${q(accountId)}` : "";
+  const res = await dbFetch(`${c.url}/properties?select=${PROPERTY_FIELDS}&id=eq.${q(id)}${own}`, { headers: c.headers, cache: "no-store" });
+  if (!res.ok) return null;
+  const [row] = (await res.json()) as Property[];
+  if (!row) return null;
+  const house = { ...(row.house ?? {}), ...patch };
+  const up = await dbFetch(`${c.url}/properties?id=eq.${q(id)}${own}`, {
+    method: "PATCH",
+    headers: { ...c.headers, Prefer: "return=minimal" },
+    body: JSON.stringify({ house, updated_at: new Date().toISOString() }),
+  });
+  if (!up.ok) {
+    console.error("Casa non aggiornata:", up.status, await up.text().catch(() => ""));
+    return null;
+  }
+  return { ...row, house };
+}
+
+// Esiste già una casa con questo codice annuncio? (Il codice deve essere unico.)
+export async function codiceTaken(code: string): Promise<boolean> {
+  const c = db();
+  if (!c) return false;
+  const res = await dbFetch(`${c.url}/properties?select=id&house->>codice=eq.${q(code)}&limit=1`, { headers: c.headers, cache: "no-store" });
+  return res.ok ? ((await res.json()) as unknown[]).length > 0 : false;
+}

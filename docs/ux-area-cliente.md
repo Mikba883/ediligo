@@ -51,7 +51,7 @@ Come lavorano le app moderne con un livello gratuito e piani a pagamento (Spotif
 ### I nomi dei piani
 
 - **Gratis**: l'account. Valutazione, report completo, valutazioni salvate.
-- **Essenziale** (290 €): tutto quello che serve per vendere da soli con l'AI (documenti, annuncio, foto, segretaria AI, proposta su modelli controllati).
+- **Essenziale** (300 €): tutto quello che serve per vendere da soli con l'AI (documenti, annuncio, foto, segretaria AI, proposta su modelli controllati).
 - **Assistito** (990 €): l'Essenziale più le persone: certificatore APE, geometra, avvocato e una persona di Ediligo al tuo fianco.
 
 Nomi descrittivi e non tecnici: dicono *quanto aiuto ricevi*, non che cosa compri. Si cambiano in `lib/site.ts`.
