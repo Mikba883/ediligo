@@ -4,11 +4,14 @@ import { DeletePropertyButton, LogoutButton } from "@/components/AccountLogin";
 import { AppShell } from "@/components/AppShell";
 import { AreaLogin } from "@/components/AreaLogin";
 import { Avatar } from "@/components/app/Avatar";
-import { ChatLink } from "@/components/app/ChatLink";
 import { PhotoUpload } from "@/components/app/PhotoUpload";
 import { Icon } from "@/components/Icon";
 import { fmtPhone, isPremium, planLabel } from "@/lib/area";
-import { houseName, loadCasa } from "@/lib/casa-data";
+import { day, houseName, loadCasa } from "@/lib/casa-data";
+import { BuyerSignup } from "@/components/BuyerSignup";
+import { BuyerDocs } from "@/components/app/BuyerDocs";
+import { BUDGET, MUTUO, TEMPI, getBuyer, labelOf } from "@/lib/compratori";
+import { ID_DOCS, listIdentita } from "@/lib/identita";
 
 // Tab "Account": chi sei, i tuoi immobili con il piano, aiuto ed esci.
 
@@ -25,6 +28,11 @@ export default async function AccountPage() {
     timeZone: "Europe/Rome",
     month: "long",
     year: "numeric",
+  });
+  const [profile, files] = await Promise.all([getBuyer(d.account.id), listIdentita(d.account.id)]);
+  const docs = ID_DOCS.map((x) => {
+    const f = files.find((y) => y.kind === x.id);
+    return { id: x.id, name: x.name, hint: x.hint, required: x.required, at: f?.updated_at ? day(f.updated_at) : null };
   });
 
   return (
@@ -76,23 +84,58 @@ export default async function AccountPage() {
           </ul>
         </section>
 
+        <section className="app-section" id="profilo">
+          <h2 className="app-h2">Cosa cerchi</h2>
+          <div className="ui-card acc-card">
+            <p className="small muted acc-card-note">Se compri casa: lo vede il proprietario quando chiedi una visita.</p>
+            {profile ? (
+              <>
+                <dl className="buy-profile-facts">
+                  <div>
+                    <dt>Budget</dt>
+                    <dd>{labelOf(BUDGET, profile.budget) ?? "—"}</dd>
+                  </div>
+                  <div>
+                    <dt>Mutuo</dt>
+                    <dd>{labelOf(MUTUO, profile.mutuo) ?? "—"}</dd>
+                  </div>
+                  <div>
+                    <dt>Quando</dt>
+                    <dd>{labelOf(TEMPI, profile.tempi) ?? "—"}</dd>
+                  </div>
+                  {profile.zona && (
+                    <div>
+                      <dt>Zona</dt>
+                      <dd>{profile.zona}</dd>
+                    </div>
+                  )}
+                </dl>
+                <details className="buy-edit">
+                  <summary>
+                    <Icon name="sign" size={15} /> Modifica
+                  </summary>
+                  <BuyerSignup mode="profile" initial={profile} />
+                </details>
+              </>
+            ) : (
+              <BuyerSignup mode="profile" />
+            )}
+          </div>
+        </section>
+
+        <section className="app-section" id="documenti">
+          <h2 className="app-h2">I tuoi documenti</h2>
+          <div className="ui-card acc-card">
+            <p className="small muted acc-card-note">
+              Per la proposta d&apos;acquisto e il notaio. Li vedi solo tu: li condividi tu, quando serve.
+            </p>
+            <BuyerDocs docs={docs} />
+          </div>
+        </section>
+
         <section className="app-section">
           <h2 className="app-h2">Aiuto</h2>
           <ul className="acc-list">
-            <li>
-              <ChatLink className="acc-row-btn">
-                <span className="acc-ico tone-annuncio">
-                  <Icon name="chat" size={18} />
-                </span>
-                <span>
-                  <strong>Scrivici in chat</strong>
-                  <small>
-                    Ti risponde subito l&apos;assistente, e una persona quando
-                    serve
-                  </small>
-                </span>
-              </ChatLink>
-            </li>
             <li>
               <Link href="/area/extra">
                 <span className="acc-ico tone-notaio">

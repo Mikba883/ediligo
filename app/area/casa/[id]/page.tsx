@@ -4,7 +4,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { AreaLogin } from "@/components/AreaLogin";
-import { PhotoUpload } from "@/components/app/PhotoUpload";
 import { Icon } from "@/components/Icon";
 import { isPremium, planLabel } from "@/lib/area";
 import { houseName, loadCasa } from "@/lib/casa-data";
@@ -66,18 +65,6 @@ export default async function CasaPage({
                 priority
               />
             )}
-            <PhotoUpload
-              url={`/api/casa/${p.id}/foto`}
-              className="house-card-cam"
-              label={
-                foto
-                  ? "Cambia la foto della casa"
-                  : "Aggiungi la foto della casa"
-              }
-            >
-              <Icon name="camera" size={16} />{" "}
-              {foto ? "Cambia foto" : "Aggiungi foto"}
-            </PhotoUpload>
           </div>
           <div className="casa-top-body">
             <span

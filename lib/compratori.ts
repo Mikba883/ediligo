@@ -1,6 +1,7 @@
 import type { Account, Property } from "@/lib/accounts";
 import { isPremium } from "@/lib/area";
 import { DOC_KINDS, listDocs, type DocKindId } from "@/lib/documents";
+import { listIdentita } from "@/lib/identita";
 import { BUDGET, MUTUO, TEMPI, SELLER_STATUS, labelOf, pick, type BuyerInput, type SellerStatus } from "@/lib/compratori-opzioni";
 
 export { BUDGET, MUTUO, TEMPI, SELLER_STATUS, labelOf, pick };
@@ -184,7 +185,7 @@ export async function buyerHistory(buyerId: string): Promise<{ v: HouseView; p: 
 
 // ---------- I visitatori, per chi vende ----------
 
-export type Visitor = { v: HouseView; account: Account | null; profile: BuyerProfile | null };
+export type Visitor = { v: HouseView; account: Account | null; profile: BuyerProfile | null; idOk: boolean };
 
 export async function listVisitors(propertyId: string): Promise<{ visitors: Visitor[]; opened: number; views: number }> {
   if (!UUID.test(propertyId)) return { visitors: [], opened: 0, views: 0 };
@@ -199,10 +200,11 @@ export async function listVisitors(propertyId: string): Promise<{ visitors: Visi
     rows<Account>(`accounts?select=id,phone,name,created_at&id=in.(${ids})`),
     rows<BuyerProfile>(`buyer_profiles?select=*&account_id=in.(${ids})`),
   ]);
+  const ids_ok = await Promise.all(asked.map(async (v) => (await listIdentita(v.buyer_id)).some((f) => f.kind === "documento")));
   const acc = new Map(accounts.map((a) => [a.id, a]));
   const pro = new Map(profiles.map((p) => [p.account_id, p]));
   return {
-    visitors: asked.map((v) => ({ v, account: acc.get(v.buyer_id) ?? null, profile: pro.get(v.buyer_id) ?? null })),
+    visitors: asked.map((v, i) => ({ v, account: acc.get(v.buyer_id) ?? null, profile: pro.get(v.buyer_id) ?? null, idOk: ids_ok[i] })),
     opened: all.length,
     views,
   };

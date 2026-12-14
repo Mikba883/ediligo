@@ -10482,6 +10482,7 @@ label.prop-check {
   -webkit-backdrop-filter: blur(16px);
   border-top: 1px solid var(--app-gray-2);
 }
+.app-side-head,
 .app-side-logo,
 .app-side-me {
   display: none !important;
@@ -13475,4 +13476,369 @@ label.prop-check {
 .bh-hero h1 {
   font-size: clamp(2.3rem, 5vw, 4rem);
   line-height: 1.04;
+}
+
+/* Computer: il menu a sinistra si chiude e restano le icone */
+@media (min-width: 1000px) {
+  .app-side-head {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin: 0 0 1.4rem;
+  }
+  .app-side-head .app-side-logo {
+    margin: 0 0 0 0.6rem;
+  }
+  .app-side-toggle {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--app-gray);
+    color: var(--app-text);
+    cursor: pointer;
+  }
+  .app-side-toggle:hover {
+    background: var(--app-gray-2);
+  }
+  .app-side-toggle svg {
+    transition: transform 0.2s;
+  }
+  html[data-side="mini"] .app {
+    --side: 84px;
+  }
+  html[data-side="mini"] .app-tabs {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+  html[data-side="mini"] .app-side-head {
+    justify-content: center;
+  }
+  html[data-side="mini"] .app-side-head .app-side-logo,
+  html[data-side="mini"] .app-tab-label,
+  html[data-side="mini"] .app-side-me > span:last-child {
+    display: none !important;
+  }
+  html[data-side="mini"] .app-side-toggle svg {
+    transform: rotate(180deg);
+  }
+  html[data-side="mini"] .app-tab {
+    justify-content: center;
+    padding: 0.35rem;
+  }
+  html[data-side="mini"] .app-side-me {
+    left: 0.75rem;
+    right: 0.75rem;
+    justify-content: center;
+    padding: 0.4rem;
+  }
+}
+@media (max-width: 999px) {
+  .app-side-toggle {
+    display: none;
+  }
+}
+
+/* Vendi: un immobile per riga, sotto "Aggiungi un immobile" */
+.prop-rows {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.prop-row {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.65rem 0.9rem 0.65rem 0.65rem;
+  border-radius: 18px;
+  background: var(--app-gray);
+  color: var(--app-text);
+  text-decoration: none;
+}
+.prop-row:hover {
+  background: var(--app-gray-2);
+}
+.prop-row > svg {
+  flex: none;
+  color: var(--app-muted);
+}
+.prop-row-img {
+  position: relative;
+  flex: none;
+  width: 72px;
+  height: 64px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--app-gray-2);
+}
+.prop-row-img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.prop-row-text {
+  display: grid;
+  gap: 0.15rem;
+  flex: 1;
+  min-width: 0;
+}
+.prop-row-text strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.prop-row-text small {
+  color: var(--app-muted);
+}
+.prop-row-text small svg {
+  display: inline-block;
+  vertical-align: -2px;
+}
+.prop-row-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.5rem;
+  color: var(--app-muted);
+  font-size: 0.84rem;
+}
+.prop-row-step b {
+  color: var(--app-text);
+}
+.prop-row-bar {
+  display: inline-flex;
+  gap: 3px;
+}
+.prop-row-bar i {
+  width: 14px;
+  height: 5px;
+  border-radius: 3px;
+  background: #d5ddda;
+}
+.prop-row-bar i.is-done {
+  background: var(--blue);
+}
+.prop-row-bar i.is-now {
+  background: var(--app-text);
+}
+.prop-row .plan-pill {
+  position: static;
+  flex: none;
+}
+.prop-row-add {
+  background: #fff;
+  border: 1.5px dashed #c9d4d0;
+}
+.prop-row-add:hover {
+  background: var(--app-gray);
+}
+.prop-row-add .prop-row-img {
+  display: grid;
+  place-items: center;
+  background: var(--blue);
+  color: var(--ink);
+}
+
+/* Visitatori: etichette */
+.vf-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.vf-tag {
+  padding: 0.4rem 0.75rem;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--app-muted);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.vf-tag:hover {
+  border-color: var(--app-gray-2);
+}
+.vf-tag.is-on {
+  border-color: currentColor;
+}
+.vf-tag.is-on.st-nuovo {
+  background: #ffe3e9;
+  color: #a12748;
+}
+.vf-tag.is-on.st-contattato,
+.vf-tag.is-on.st-visita_fissata {
+  background: #e4f0ff;
+  color: #1d4f91;
+}
+.vf-tag.is-on.st-visita_fatta,
+.vf-tag.is-on.st-interessato {
+  background: #d6ffea;
+  color: #00493e;
+}
+.vf-tag.is-on.st-non_interessato {
+  background: var(--app-gray-2);
+  color: var(--app-text);
+}
+.vis-facts li.vis-id {
+  background: #d6ffea;
+  color: #00493e;
+}
+
+/* Compra: invito a completare il profilo */
+.buy-nudge {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0 0 0.4rem;
+  padding: 0.85rem 1rem;
+  border-radius: 16px;
+  background: #fff1c2;
+  color: #5c4100;
+  text-decoration: none;
+}
+.buy-nudge > span {
+  display: grid;
+  flex: 1;
+}
+.buy-nudge small {
+  color: #7a5600;
+}
+.buy-layout,
+.sale-layout {
+  max-width: 100%;
+}
+.buy-layout {
+  grid-template-columns: minmax(0, 1fr) !important;
+  max-width: 760px;
+}
+.bs-saved {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  color: #0a7a3d;
+  font-weight: 700;
+}
+
+/* Account: profilo di chi compra e documenti */
+.acc-card {
+  margin-top: 0;
+}
+.acc-card-note {
+  margin: 0 0 1rem;
+}
+.bd-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bd-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: 14px;
+  background: #fff;
+}
+.bd-ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: var(--app-gray);
+  color: var(--app-muted);
+}
+.bd-row.is-ok .bd-ico {
+  background: var(--blue);
+  color: var(--ink);
+}
+.bd-text {
+  display: grid;
+  gap: 0.1rem;
+  flex: 1;
+  min-width: 0;
+}
+.bd-text strong {
+  font-size: 0.95rem;
+}
+.bd-text strong small {
+  color: var(--app-muted);
+  font-weight: 500;
+}
+.bd-text > small {
+  color: var(--app-muted);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+.bd-err {
+  color: #a12748;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.bd-actions {
+  display: flex;
+  flex: none;
+  gap: 0.3rem;
+}
+.bd-btn {
+  display: inline-grid;
+  place-items: center;
+  min-height: 2.1rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--app-gray);
+  color: var(--app-text);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.bd-btn:hover {
+  background: var(--app-gray-2);
+}
+.bd-btn.is-main {
+  background: var(--blue);
+  color: var(--ink);
+}
+.bd-del {
+  padding: 0 0.6rem;
+  color: #a12748;
+}
+.prop-row-img .plan-pill {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  z-index: 1;
+}
+.prop-row-img .plan-pill.is-free {
+  border: 0;
+}
+@media (max-width: 560px) {
+  .prop-row-n {
+    display: none;
+  }
+  .prop-row-step {
+    font-size: 0.8rem;
+  }
+}
+.buy-search,
+.buy-search-body,
+.buy-main {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
 }

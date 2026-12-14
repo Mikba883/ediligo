@@ -34,7 +34,7 @@ export function VisitRequest({ propertyId, askedOn, hasProfile }: { propertyId: 
     return (
       <div className="visit-box">
         <p className="small">Per chiedere una visita completa prima il tuo profilo: budget, mutuo e tempi.</p>
-        <Link href="/area/compra#h-profilo" className="btn btn-blue btn-lg visit-btn">
+        <Link href="/area/account#profilo" className="btn btn-blue btn-lg visit-btn">
           Completa il profilo <Icon name="arrow" size={18} />
         </Link>
       </div>

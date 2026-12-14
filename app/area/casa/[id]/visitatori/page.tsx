@@ -82,7 +82,7 @@ export default async function Visitatori({ params }: { params: Promise<{ id: str
 
       {visitors.length ? (
         <ul className="vis-list">
-          {visitors.map(({ v, account, profile }) => {
+          {visitors.map(({ v, account, profile, idOk }) => {
             const name = account?.name || "Senza nome";
             const phone = account?.phone ?? null;
             const wa = phone
@@ -127,6 +127,11 @@ export default async function Visitatori({ params }: { params: Promise<{ id: str
                   {profile?.zona && (
                     <li>
                       <Icon name="pin" size={14} /> {profile.zona}
+                    </li>
+                  )}
+                  {idOk && (
+                    <li className="vis-id">
+                      <Icon name="shield" size={14} /> Documento d&apos;identità caricato
                     </li>
                   )}
                 </ul>

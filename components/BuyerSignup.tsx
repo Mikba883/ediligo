@@ -51,6 +51,7 @@ export function BuyerSignup({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [exists, setExists] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
   const signup = mode === "signup";
 
   async function submit(e: React.FormEvent) {
@@ -81,6 +82,13 @@ export function BuyerSignup({
     if (data.exists) {
       setExists(data.next ?? "/area/compra");
       setBusy(false);
+      return;
+    }
+    if (!signup) {
+      // Già dentro: resta sulla pagina, si aggiorna il riepilogo.
+      setBusy(false);
+      setSaved(true);
+      router.refresh();
       return;
     }
     router.push(data.next ?? "/area/compra");
@@ -166,6 +174,11 @@ export function BuyerSignup({
       {error && (
         <p className="err" role="alert">
           {error}
+        </p>
+      )}
+      {saved && (
+        <p className="bs-saved" role="status">
+          <Icon name="check" size={15} stroke={3} /> Profilo salvato
         </p>
       )}
       <button className="btn btn-blue btn-lg bs-submit" disabled={busy}>

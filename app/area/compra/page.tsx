@@ -4,15 +4,14 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { AreaLogin } from "@/components/AreaLogin";
-import { BuyerSignup } from "@/components/BuyerSignup";
 import { Icon } from "@/components/Icon";
 import { day, loadCasa } from "@/lib/casa-data";
-import { BUDGET, MUTUO, TEMPI, buyerHistory, findByCodice, getBuyer, labelOf, normCodice } from "@/lib/compratori";
+import { buyerHistory, findByCodice, getBuyer, normCodice } from "@/lib/compratori";
 import { listingPhoto, listingTitle } from "@/lib/listing";
 import { euro } from "@/lib/site";
 import { annuncioOf, comuneOf } from "@/lib/vendita";
 
-// Tab "Compra": il codice dell'annuncio, le case che hai aperto (con le richieste di visita) e il tuo profilo di chi compra.
+// Tab "Compra": il codice dell'annuncio e le case che hai aperto, con le richieste di visita. Profilo e documenti stanno nell'Account.
 
 export const metadata: Metadata = {
   title: "Compra — La tua app Ediligo",
@@ -49,6 +48,17 @@ export default async function CompraPage({ searchParams }: { searchParams: Promi
             <strong>Benvenuto!</strong> Inserisci il codice di un annuncio Ediligo per vedere la casa e chiedere la visita.
           </p>
         </div>
+      )}
+
+      {!profile && (
+        <Link href="/area/account#profilo" className="buy-nudge">
+          <Icon name="user" size={18} />
+          <span>
+            <strong>Dicci cosa cerchi</strong>
+            <small>Budget, mutuo e tempi: servono per chiedere le visite.</small>
+          </span>
+          <Icon name="chevron" size={18} />
+        </Link>
       )}
 
       <div className="buy-layout">
@@ -144,94 +154,6 @@ export default async function CompraPage({ searchParams }: { searchParams: Promi
           </section>
         </div>
 
-        <aside className="buy-side">
-          <section className="ui-card buy-profile" aria-labelledby="h-profilo">
-            <div className="buy-profile-head">
-              <span className="buy-profile-ico" aria-hidden="true">
-                <Icon name="user" size={20} />
-              </span>
-              <span>
-                <h2 id="h-profilo">Il tuo profilo</h2>
-                <small>Lo vede il proprietario quando chiedi una visita.</small>
-              </span>
-            </div>
-            {profile ? (
-              <>
-                <dl className="buy-profile-facts">
-                  <div>
-                    <dt>Budget</dt>
-                    <dd>{labelOf(BUDGET, profile.budget) ?? "—"}</dd>
-                  </div>
-                  <div>
-                    <dt>Mutuo</dt>
-                    <dd>{labelOf(MUTUO, profile.mutuo) ?? "—"}</dd>
-                  </div>
-                  <div>
-                    <dt>Quando</dt>
-                    <dd>{labelOf(TEMPI, profile.tempi) ?? "—"}</dd>
-                  </div>
-                  {profile.zona && (
-                    <div>
-                      <dt>Zona</dt>
-                      <dd>{profile.zona}</dd>
-                    </div>
-                  )}
-                </dl>
-                <details className="buy-edit">
-                  <summary>
-                    <Icon name="sign" size={15} /> Modifica il profilo
-                  </summary>
-                  <BuyerSignup mode="profile" initial={profile} />
-                </details>
-              </>
-            ) : (
-              <>
-                <p className="small buy-profile-note">
-                  <Icon name="alert" size={15} /> Completa il profilo: serve per chiedere le visite.
-                </p>
-                <BuyerSignup mode="profile" />
-              </>
-            )}
-          </section>
-
-          <section className="app-section" aria-labelledby="h-perche">
-            <h2 id="h-perche" className="app-h2">
-              Perché con Ediligo
-            </h2>
-            <ul className="buy-perks">
-              <li>
-                <Icon name="percent" size={20} />
-                <span>
-                  <strong>Nessuna provvigione</strong>
-                  <small>Compri dal proprietario: non paghi l&apos;agenzia.</small>
-                </span>
-              </li>
-              <li>
-                <Icon name="shield" size={20} />
-                <span>
-                  <strong>Documenti controllati</strong>
-                  <small>Planimetria, visura, conformità e APE visti da un tecnico.</small>
-                </span>
-              </li>
-              <li>
-                <Icon name="calendar" size={20} />
-                <span>
-                  <strong>Visita in un tocco</strong>
-                  <small>Il proprietario riceve il tuo profilo e ti richiama.</small>
-                </span>
-              </li>
-              <li>
-                <Icon name="key" size={20} />
-                <span>
-                  <strong>Proposta e mutuo</strong>
-                  <small>
-                    <span className="soon-pill">In arrivo</span> I tuoi documenti una volta sola, fino al notaio.
-                  </small>
-                </span>
-              </li>
-            </ul>
-          </section>
-        </aside>
       </div>
     </AppShell>
   );
