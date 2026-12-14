@@ -1,0 +1,76 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { ChatWidget } from "@/components/ChatWidget";
+import { Icon } from "@/components/Icon";
+import { Logo } from "@/components/Logo";
+import { PremiumModal } from "@/components/PremiumModal";
+import { initials } from "@/lib/area";
+import type { CasaData } from "@/lib/casa-data";
+
+// L'app dopo il login, come un'app del telefono: barra in alto (indietro o logo, titolo, profilo)
+// e tre tab in basso: Vendi, Compra, Account. Sul computer resta una colonna centrale, stessa app.
+export type AppTab = "vendi" | "compra" | "account";
+
+const TABS: { id: AppTab; href: string; icon: string; label: string }[] = [
+  { id: "vendi", href: "/area", icon: "home", label: "Vendi" },
+  { id: "compra", href: "/area/compra", icon: "bag", label: "Compra" },
+  { id: "account", href: "/area/account", icon: "user", label: "Account" },
+];
+
+export function AppShell({
+  d,
+  tab,
+  title,
+  back,
+  propertyId,
+  children,
+}: {
+  d: CasaData;
+  tab: AppTab;
+  title?: string;
+  back?: { href: string; label: string };
+  propertyId?: string | null;
+  children: ReactNode;
+}) {
+  const pid = propertyId === undefined ? (d.active?.id ?? null) : propertyId;
+  return (
+    <div className="app">
+      <a className="skip" href="#contenuto">
+        Vai al contenuto
+      </a>
+      <header className="app-top">
+        {back ? (
+          <Link href={back.href} className="app-back" aria-label={back.label}>
+            <Icon name="back" size={20} />
+          </Link>
+        ) : (
+          <Link href="/" className="logo app-logo" aria-label="Ediligo, torna al sito">
+            <Logo />
+          </Link>
+        )}
+        {title && <span className="app-top-title">{title}</span>}
+        <Link href="/area/account" className="app-me" aria-label="Il tuo account">
+          {initials(d.account.name)}
+        </Link>
+      </header>
+
+      <main id="contenuto" className="app-main">
+        {children}
+      </main>
+
+      <nav className="app-tabs" aria-label="Sezioni dell'app">
+        {TABS.map((t) => (
+          <Link key={t.id} href={t.href} aria-current={tab === t.id ? "page" : undefined}>
+            <span className="app-tab-ico">
+              <Icon name={t.icon} size={22} />
+            </span>
+            {t.label}
+          </Link>
+        ))}
+      </nav>
+
+      <PremiumModal propertyId={pid} />
+      <ChatWidget userName={d.account.name} houseId={pid} />
+    </div>
+  );
+}

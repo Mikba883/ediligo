@@ -38,6 +38,13 @@ const paths: Record<string, string> = {
   trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5",
   refresh: "M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5",
   helmet: "M3 17h18M5 17v-2a7 7 0 0 1 14 0v2M10 8.5V6h4v2.5",
+  sign: "M4 19c2-3 3.5-3 4.5-1.5S11 20 12.5 17 15 14 16 16M14 4l6 6-7 7H7v-6z",
+  copy: "M9 9h11v11H9zM5 15V4h11",
+  bag: "M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2",
+  plus: "M12 5v14M5 12h14",
+  search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4",
+  mail: "M4 6h16v12H4zM4 7l8 6 8-6",
+  chevron: "M9 6l6 6-6 6",
   shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
 };
 

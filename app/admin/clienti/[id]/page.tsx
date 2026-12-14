@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdminChat } from "@/components/admin/AdminChat";
+import { AssegnaCasa } from "@/components/admin/AssegnaCasa";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { DocViewer, type AdminDocRow } from "@/components/admin/DocViewer";
 import { Icon } from "@/components/Icon";
@@ -9,6 +10,7 @@ import { adminDocs, loadClient } from "@/lib/admin-db";
 import { fmtPhone } from "@/lib/area";
 import { listChat } from "@/lib/chat-db";
 import { DOC_KINDS, ID_KINDS, type IdCheck } from "@/lib/documents";
+import { architettoOf, codiceOf, telefonoOf } from "@/lib/vendita";
 
 // Prima i documenti della casa nell'ordine solito, poi i documenti d'identità.
 const rank = (kind: string) => {
@@ -76,6 +78,23 @@ export default async function AdminCliente({ params }: { params: Promise<{ id: s
           Scheda CRM e note <Icon name="arrow" size={14} />
         </Link>
       </header>
+
+      <section className="adm-card">
+        <h2>
+          Sopralluogo e annuncio{" "}
+          <small className="adm-sub">{codiceOf(p) ? `codice ${codiceOf(p)}` : "codice non ancora creato"}</small>
+        </h2>
+        <AssegnaCasa
+          propertyId={p.id}
+          initial={{
+            nome: architettoOf(p)?.nome ?? "",
+            studio: architettoOf(p)?.studio ?? "",
+            telefono: architettoOf(p)?.telefono ?? "",
+            email: architettoOf(p)?.email ?? "",
+            telefono_annuncio: telefonoOf(p) ?? "",
+          }}
+        />
+      </section>
 
       <section className="adm-card">
         <h2>

@@ -77,7 +77,7 @@ export function Consulenza() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ address, city, answers, name, phone, email, privacyConsent: privacy, marketingConsent: marketing }),
     }).catch(() => null);
-    const data = (await res?.json().catch(() => null)) as { ok?: boolean; exists?: boolean; error?: string } | null;
+    const data = (await res?.json().catch(() => null)) as { ok?: boolean; exists?: boolean; error?: string; propertyId?: string | null } | null;
     if (res?.ok && data?.exists) {
       setSent("esiste");
       setBusy(false);
@@ -86,6 +86,11 @@ export function Consulenza() {
     if (!res?.ok || !data?.ok) {
       setError(data?.error ?? "Non riusciamo a inviare la richiesta. Riprova tra poco.");
       setBusy(false);
+      return;
+    }
+    // Dentro l'app: si apre subito l'offerta per prenotare la visita dell'architetto.
+    if (data.propertyId) {
+      router.push(`/area/offerta?c=${data.propertyId}`);
       return;
     }
     setSent("nuovo");

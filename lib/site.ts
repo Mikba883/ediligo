@@ -20,7 +20,7 @@ export type Package = {
 
 // Piani: Gratis (account), Essenziale (fai tu con l'AI), Assistito (con i professionisti e una persona al tuo fianco).
 // Chi ha già l'Essenziale passa all'Assistito pagando solo la differenza.
-const annuncioPrice = 290;
+const annuncioPrice = 300;
 const completoPrice = 990;
 export const upgradeEuro = completoPrice - annuncioPrice;
 

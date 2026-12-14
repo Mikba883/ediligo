@@ -89,7 +89,7 @@ Dopo la valutazione, chi ha verificato il cellulare può caricare fino a 12 foto
 
 ## Pacchetti nell'area cliente
 
-Nelle fasi comprese in un pacchetto, `/casa/fase/...` mostra "Sblocca con Annuncio · 290 €" (o "Passa al Completo · 700 €" per chi ha già l'Annuncio). Dopo la conferma il pacchetto si attiva subito sulla casa, a prezzo intero (`/api/casa/[id]/pacchetto`), e le fasi comprese si sbloccano. Il pagamento online (Stripe) non c'è ancora: il pacchetto resta "da saldare" (`paid_at` vuoto) e il cliente viene contattato per il pagamento. Colonne nella migrazione `0007_packages.sql`, da applicare su Supabase.
+Nelle fasi comprese in un pacchetto, `/casa/fase/...` mostra "Sblocca con Annuncio · 300 €" (o "Passa al Completo · 700 €" per chi ha già l'Annuncio). Dopo la conferma il pacchetto si attiva subito sulla casa, a prezzo intero (`/api/casa/[id]/pacchetto`), e le fasi comprese si sbloccano. Il pagamento online (Stripe) non c'è ancora: il pacchetto resta "da saldare" (`paid_at` vuoto) e il cliente viene contattato per il pagamento. Colonne nella migrazione `0007_packages.sql`, da applicare su Supabase.
 
 ## Documenti: cosa fa l'AI
 
@@ -117,3 +117,13 @@ I documenti letti prima di questa versione non hanno `fatti`: vanno ricaricati p
 - Se il numero ha già un account la sessione **non** si apre: chiunque potrebbe scrivere il numero di un altro. Il contatto si salva lo stesso e per entrare serve il codice SMS.
 - Chi ha solo case della consulenza e apre `/casa` viene mandato a `/area`.
 - Domande e primo semaforo dalle risposte: `lib/consulenza.ts`.
+
+## App dopo il login (fase 1: venditore)
+
+`/area` è un'app in stile telefono con tre tab in basso: **Vendi**, **Compra** (anteprima, fase 2) e **Account**.
+
+- Dopo il quiz (`/consulenza`) si apre `/area/offerta`: prenota la visita dell'architetto a 300 €. Il bottone attiva subito Premium (il pagamento lo gestiamo a mano, Stripe dopo).
+- Vendi: le schede degli immobili; "Aggiungi un altro immobile" rifà il quiz (chi è già dentro aggiunge la casa al suo account).
+- `/area/casa/[id]`: i 5 passi, `/area/casa/[id]/[passo]` (sopralluogo, documenti, annuncio, proposta, notaio).
+- Architetto, numero dell'annuncio, codice dell'immobile e annuncio stanno in `properties.house` (jsonb): **nessuna migrazione nuova**. L'admin assegna architetto e numero dalla scheda cliente (`/admin/clienti/[id]`).
+- L'annuncio lo scrive l'AI (`lib/ai-annuncio.ts`) con le regole di `docs/studio-annuncio.md`.
