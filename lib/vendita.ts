@@ -7,12 +7,12 @@ import { listDocs, type HouseDoc } from "@/lib/documents";
 
 export type StepId = "sopralluogo" | "documenti" | "annuncio" | "proposta" | "notaio";
 
-export const STEPS: { id: StepId; n: number; title: string; short: string; icon: string; text: string }[] = [
-  { id: "sopralluogo", n: 1, title: "Sopralluogo", short: "Sopralluogo", icon: "helmet", text: "Un architetto viene a casa e la verifica." },
-  { id: "documenti", n: 2, title: "Verifica documentale", short: "Documenti", icon: "doc", text: "Carichi i documenti, li controlliamo." },
-  { id: "annuncio", n: 3, title: "Annuncio", short: "Annuncio", icon: "megaphone", text: "L'AI scrive l'annuncio, tu lo pubblichi." },
-  { id: "proposta", n: 4, title: "Proposta d'acquisto", short: "Proposta", icon: "key", text: "Prepari la proposta quando arriva un'offerta." },
-  { id: "notaio", n: 5, title: "Documenti al notaio", short: "Notaio", icon: "sign", text: "Tutto in ordine, pronto per il rogito." },
+export const STEPS: { id: StepId; n: number; title: string; short: string; icon: string; text: string; img: string }[] = [
+  { id: "sopralluogo", n: 1, title: "Sopralluogo", short: "Sopralluogo", icon: "helmet", text: "Un architetto viene a casa e la verifica.", img: "/immagini/team/team-05-ingegneri-sopralluogo.jpg" },
+  { id: "documenti", n: 2, title: "Verifica documentale", short: "Documenti", icon: "doc", text: "Carichi i documenti, li controlliamo.", img: "/immagini/team/team-04-progetto-architetto.jpg" },
+  { id: "annuncio", n: 3, title: "Annuncio", short: "Annuncio", icon: "megaphone", text: "L'AI scrive l'annuncio, tu lo pubblichi.", img: "/immagini/annunci/annunci-03-soggiorno-luminoso.jpg" },
+  { id: "proposta", n: 4, title: "Proposta d'acquisto", short: "Proposta", icon: "key", text: "Prepari la proposta quando arriva un'offerta.", img: "/immagini/team/team-06-firma-contratto.jpg" },
+  { id: "notaio", n: 5, title: "Documenti al notaio", short: "Notaio", icon: "sign", text: "Tutto in ordine, pronto per il rogito.", img: "/immagini/team/team-08-notaio-firma.jpg" },
 ];
 export const isStep = (s: string): s is StepId => STEPS.some((x) => x.id === s);
 
@@ -93,4 +93,11 @@ export async function houseState(accountId: string, p: Property): Promise<{ docs
   const missing = missingRequired(docs);
   const states = stepStates(p, { present: REQUIRED.length - missing.length, total: REQUIRED.length }, premium && missing.length === 0);
   return { docs, states, current: currentStep(states) };
+}
+
+// Foto della casa: quella caricata dal venditore, altrimenti una foto di Milano.
+export const DEFAULT_CASA = "/immagini/annunci/annunci-08-palazzo-milano.jpg";
+export function fotoCasa(p: Property): string | null {
+  const v = str(p.house?.foto);
+  return v ? `/api/casa/${p.id}/foto?v=${encodeURIComponent(v)}` : null;
 }

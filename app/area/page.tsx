@@ -1,21 +1,30 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { AreaLogin } from "@/components/AreaLogin";
+import { PhotoUpload } from "@/components/app/PhotoUpload";
 import { Icon } from "@/components/Icon";
-import { LogoMark } from "@/components/Logo";
 import { isPremium, planLabel } from "@/lib/area";
 import { houseName, loadCasa } from "@/lib/casa-data";
-import { comuneOf, houseState, STEPS } from "@/lib/vendita";
+import { euro, unico } from "@/lib/site";
+import { comuneOf, DEFAULT_CASA, fotoCasa, houseState, STEPS } from "@/lib/vendita";
 
-// Tab "Vendi": in alto le schede dei tuoi immobili (quello della consulenza c'è già, con l'indirizzo),
-// sotto "Aggiungi un immobile". Tocchi la scheda e si aprono i 5 passi della vendita.
+// Tab "Vendi", come la home di un'app: le schede dei tuoi immobili con la foto (quello della consulenza c'è già),
+// "Aggiungi un immobile", e sotto i servizi in riquadri colorati. Tocchi la scheda e si aprono i 5 passi.
 
 export const metadata: Metadata = {
   title: "Vendi — La tua app Ediligo",
   robots: { index: false },
 };
 export const dynamic = "force-dynamic";
+
+const TILES = [
+  { step: "sopralluogo", title: "Sopralluogo", text: "L'architetto a casa tua", tone: "sky", img: STEPS[0].img },
+  { step: "documenti", title: "Documenti", text: "Carica e verifica", tone: "butter", img: STEPS[1].img },
+  { step: "annuncio", title: "Annuncio", text: "Scritto dall'AI", tone: "peach", img: STEPS[2].img },
+  { step: "proposta", title: "Proposta", text: "Quando arriva l'offerta", tone: "lilac", img: STEPS[3].img },
+] as const;
 
 export default async function VendiPage({ searchParams }: { searchParams: Promise<{ nuovo?: string }> }) {
   const sp = await searchParams;
@@ -24,12 +33,15 @@ export default async function VendiPage({ searchParams }: { searchParams: Promis
 
   const first = d.account.name?.split(" ")[0];
   const cards = await Promise.all(d.properties.map(async (p) => ({ p, s: await houseState(d.account.id, p) })));
+  const main = d.properties[0] ?? null;
+  const free = d.properties.find((p) => !isPremium(p)) ?? null;
+  const tileHref = (step: string) => (main ? `/area/casa/${main.id}/${step}` : "/consulenza");
 
   return (
     <AppShell d={d} tab="vendi">
       <div className="app-hello">
-        <p className="app-kicker">Vendi casa</p>
-        <h1>Ciao{first ? `, ${first}` : ""}</h1>
+        <h1>Ciao{first ? `, ${first}` : ""} 👋</h1>
+        <p>Vendi casa da privato, senza provvigione.</p>
       </div>
 
       {sp.nuovo && (
@@ -41,26 +53,51 @@ export default async function VendiPage({ searchParams }: { searchParams: Promis
         </div>
       )}
 
+      {free && (
+        <Link href={`/area/offerta?c=${free.id}`} className="promo">
+          <Image src={STEPS[0].img} alt="" fill sizes="(min-width: 1000px) 900px, 100vw" className="promo-img" />
+          <span className="promo-text">
+            <small>Il primo passo</small>
+            <strong>Prenota la visita dell&apos;architetto</strong>
+            <span className="promo-cta">
+              {euro(unico.price)} · Prenota <Icon name="arrow" size={16} />
+            </span>
+          </span>
+        </Link>
+      )}
+
       <section aria-labelledby="h-immobili">
-        <h2 id="h-immobili" className="app-h2">
-          I tuoi immobili
-        </h2>
+        <div className="app-h2-row">
+          <h2 id="h-immobili" className="app-h2">
+            I tuoi immobili
+          </h2>
+          <Link href="/consulenza" className="app-h2-link">
+            <Icon name="plus" size={16} /> Aggiungi
+          </Link>
+        </div>
         <ul className="house-cards">
           {cards.map(({ p, s }) => {
             const step = STEPS.find((x) => x.id === s.current.id)!;
             const done = s.states.filter((x) => x.done).length;
+            const foto = fotoCasa(p);
             return (
-              <li key={p.id}>
-                <Link href={`/area/casa/${p.id}`} className="house-card">
-                  <span className="house-card-top">
-                    <span className="house-card-mark" aria-hidden="true">
-                      <LogoMark size={44} />
-                    </span>
-                    <span className={`plan-pill ${isPremium(p) ? "is-premium" : "is-free"}`}>
-                      {isPremium(p) && <Icon name="star" size={11} />}
-                      {planLabel(p)}
-                    </span>
+              <li key={p.id} className="house-card">
+                <div className="house-card-photo">
+                  {foto ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={foto} alt={`Foto di ${houseName(p)}`} />
+                  ) : (
+                    <Image src={DEFAULT_CASA} alt="" fill sizes="(min-width: 1000px) 460px, 100vw" />
+                  )}
+                  <span className={`plan-pill ${isPremium(p) ? "is-premium" : "is-free"}`}>
+                    {isPremium(p) && <Icon name="star" size={11} />}
+                    {planLabel(p)}
                   </span>
+                  <PhotoUpload url={`/api/casa/${p.id}/foto`} className="house-card-cam" label={foto ? "Cambia la foto della casa" : "Aggiungi la foto della casa"}>
+                    <Icon name="camera" size={16} /> {foto ? "Cambia foto" : "Aggiungi foto"}
+                  </PhotoUpload>
+                </div>
+                <Link href={`/area/casa/${p.id}`} className="house-card-body">
                   <strong className="house-card-name">{houseName(p)}</strong>
                   <span className="house-card-city">
                     <Icon name="pin" size={14} /> {comuneOf(p) ?? "Milano"}
@@ -101,18 +138,41 @@ export default async function VendiPage({ searchParams }: { searchParams: Promis
 
       <section aria-labelledby="h-servizi" className="app-section">
         <h2 id="h-servizi" className="app-h2">
-          Altro per la tua vendita
+          I servizi per la tua vendita
         </h2>
-        <div className="app-tiles">
-          <Link href="/area/extra" className="app-tile">
-            <Icon name="tool" size={22} />
-            <strong>Servizi extra</strong>
-            <small>APE, planimetria, pratiche</small>
+        <div className="svc-grid">
+          {TILES.map((t) => (
+            <Link key={t.step} href={tileHref(t.step)} className={`svc tone-${t.tone}`}>
+              <span className="svc-text">
+                <strong>{t.title}</strong>
+                <small>{t.text}</small>
+              </span>
+              <span className="svc-img">
+                <Image src={t.img} alt="" fill sizes="160px" />
+              </span>
+            </Link>
+          ))}
+        </div>
+        <div className="svc-row">
+          <Link href="/area/extra" className="svc-line">
+            <span className="svc-line-ico tone-rose">
+              <Icon name="tool" size={20} />
+            </span>
+            <span>
+              <strong>Servizi extra</strong>
+              <small>APE, planimetria, pratiche: su preventivo</small>
+            </span>
+            <Icon name="chevron" size={18} />
           </Link>
-          <Link href="/area/compra" className="app-tile">
-            <Icon name="bag" size={22} />
-            <strong>Vuoi comprare?</strong>
-            <small>Vedi i documenti con il codice</small>
+          <Link href="/area/compra" className="svc-line">
+            <span className="svc-line-ico tone-sky">
+              <Icon name="bag" size={20} />
+            </span>
+            <span>
+              <strong>Vuoi comprare?</strong>
+              <small>Vedi i documenti di una casa con il codice</small>
+            </span>
+            <Icon name="chevron" size={18} />
           </Link>
         </div>
       </section>
