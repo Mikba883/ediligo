@@ -6,7 +6,7 @@ import { useState, type ReactNode } from "react";
 
 // Accesso con il cellulare: niente password, arriva un codice via SMS.
 // signup: dove nasce l'account (valutazione nella home A, consulenza nella home B).
-export function AccountLogin({ signup = "valuta" }: { signup?: "valuta" | "consulenza" } = {}) {
+export function AccountLogin({ signup = "valuta" }: { signup?: "valuta" | "consulenza" | "compra" } = {}) {
   const router = useRouter();
   const [phone, setPhone] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -62,11 +62,23 @@ export function AccountLogin({ signup = "valuta" }: { signup?: "valuta" | "consu
 
   return (
     <div className="login-card">
-      <h1>La mia casa</h1>
-      <p className="sub">
-        Entra con il cellulare che hai usato per la valutazione. Niente password: ti mandiamo un codice via SMS e ritrovi casa,
-        valutazioni e report.
-      </p>
+      {signup === "compra" ? (
+        <>
+          <h1>Entra nell&apos;app</h1>
+          <p className="sub">
+            Entra con il cellulare con cui ti sei registrato. Niente password: ti mandiamo un codice via SMS e ritrovi le case che
+            hai visto e le tue richieste di visita.
+          </p>
+        </>
+      ) : (
+        <>
+          <h1>La mia casa</h1>
+          <p className="sub">
+            Entra con il cellulare che hai usato per la valutazione. Niente password: ti mandiamo un codice via SMS e ritrovi casa,
+            valutazioni e report.
+          </p>
+        </>
+      )}
 
       {!sentTo ? (
         <form onSubmit={send} className="login-form">
@@ -133,7 +145,11 @@ export function AccountLogin({ signup = "valuta" }: { signup?: "valuta" | "consu
 
       <p className="small muted login-new">
         Non hai ancora un account?{" "}
-        {signup === "consulenza" ? (
+        {signup === "compra" ? (
+          <>
+            <Link href="/compra-casa#registrati">Registrati gratis</Link>: un minuto e sei dentro.
+          </>
+        ) : signup === "consulenza" ? (
           <>
             <Link href="/consulenza">Chiedi la consulenza gratuita</Link>: l&apos;account nasce lì.
           </>

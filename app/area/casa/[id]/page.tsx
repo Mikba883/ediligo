@@ -8,6 +8,7 @@ import { PhotoUpload } from "@/components/app/PhotoUpload";
 import { Icon } from "@/components/Icon";
 import { isPremium, planLabel } from "@/lib/area";
 import { houseName, loadCasa } from "@/lib/casa-data";
+import { listVisitors } from "@/lib/compratori";
 import {
   codiceOf,
   comuneOf,
@@ -39,6 +40,8 @@ export default async function CasaPage({
   const done = states.filter((x) => x.done).length;
   const code = codiceOf(p);
   const foto = fotoCasa(p);
+  const vis = await listVisitors(p.id);
+  const nuovi = vis.visitors.filter((v) => v.v.seller_status === "nuovo").length;
 
   return (
     <AppShell
@@ -105,6 +108,23 @@ export default async function CasaPage({
                 <strong>{STEPS.find((s) => s.id === current.id)!.title}</strong>
               </span>
             </div>
+            <Link href={`/area/casa/${p.id}/visitatori`} className="casa-visit">
+              <span className="casa-visit-ico" aria-hidden="true">
+                <Icon name="users" size={20} />
+                {nuovi > 0 && <i>{nuovi}</i>}
+              </span>
+              <span>
+                <strong>Chi vuole vederla</strong>
+                <small>
+                  {vis.visitors.length
+                    ? `${vis.visitors.length} ${vis.visitors.length === 1 ? "richiesta" : "richieste"} di visita${nuovi ? ` · ${nuovi} da contattare` : ""}`
+                    : vis.opened
+                      ? `Aperta da ${vis.opened} ${vis.opened === 1 ? "persona" : "persone"} con il codice`
+                      : "Qui arrivano le richieste di visita"}
+                </small>
+              </span>
+              <Icon name="chevron" size={18} />
+            </Link>
           </div>
         </section>
 

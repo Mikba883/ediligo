@@ -120,10 +120,19 @@ I documenti letti prima di questa versione non hanno `fatti`: vanno ricaricati p
 
 ## App dopo il login (fase 1: venditore)
 
-`/area` è un'app in stile telefono con tre tab in basso: **Vendi**, **Compra** (anteprima, fase 2) e **Account**.
+`/area` è un'app in stile telefono con tre tab in basso: **Vendi**, **Compra** e **Account**.
 
 - Dopo il quiz (`/consulenza`) si apre `/area/offerta`: prenota la visita dell'architetto a 300 €. Il bottone attiva subito Premium (il pagamento lo gestiamo a mano, Stripe dopo).
 - Vendi: le schede degli immobili; "Aggiungi un altro immobile" rifà il quiz (chi è già dentro aggiunge la casa al suo account).
 - `/area/casa/[id]`: i 5 passi, `/area/casa/[id]/[passo]` (sopralluogo, documenti, annuncio, proposta, notaio).
 - Architetto, numero dell'annuncio, codice dell'immobile e annuncio stanno in `properties.house` (jsonb): **nessuna migrazione nuova**. L'admin assegna architetto e numero dalla scheda cliente (`/admin/clienti/[id]`).
 - L'annuncio lo scrive l'AI (`lib/ai-annuncio.ts`) con le regole di `docs/studio-annuncio.md`.
+
+## Chi compra (fase 2)
+
+Serve la migrazione `supabase/migrations/0012_compratori.sql` (tabelle `buyer_profiles` e `house_views`). Senza, le pagine si aprono ma il profilo e le richieste di visita non si salvano.
+
+- `/compra-casa` ("Trova casa" nel menu del sito): i vantaggi per chi compra, il codice dell'annuncio e la registrazione (nome, cellulare, email, budget, mutuo, tempi, zona). Come la consulenza: un numero nuovo entra subito nell'app; un numero già registrato deve entrare con il codice SMS.
+- Tab Compra (`/area/compra`): cerca un codice (`ED-XXXX`), le case viste, il profilo. Si trovano solo le case Premium con il codice.
+- `/area/compra/casa/[id]`: foto, annuncio, numeri, stato dei documenti (mai i file) e "Chiedi di vederla". Il proprietario riceve i contatti solo con il consenso di chi compra.
+- Venditore: `/area/casa/[id]/visitatori` ("Chi vuole vederla"): profilo di chi ha chiesto la visita, chiama / WhatsApp / email, stato, voto e note (le vede solo il venditore).

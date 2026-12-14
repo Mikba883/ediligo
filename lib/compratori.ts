@@ -1,0 +1,240 @@
+import type { Account, Property } from "@/lib/accounts";
+import { isPremium } from "@/lib/area";
+import { DOC_KINDS, listDocs, type DocKindId } from "@/lib/documents";
+import { BUDGET, MUTUO, TEMPI, SELLER_STATUS, labelOf, pick, type BuyerInput, type SellerStatus } from "@/lib/compratori-opzioni";
+
+export { BUDGET, MUTUO, TEMPI, SELLER_STATUS, labelOf, pick };
+export type { SellerStatus };
+
+// Fase 2, chi compra (migrazione 0012): il profilo di chi cerca casa, le case aperte con il codice
+// e le richieste di visita, che il venditore vede tra i "visitatori" con stato, voto e note.
+// Solo il server legge e scrive. Se la migrazione non c'è ancora, le liste restano vuote e le pagine non cadono.
+
+function db() {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return null;
+  return {
+    url: `${url}/rest/v1`,
+    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+  };
+}
+
+const q = encodeURIComponent;
+const UUID = /^[0-9a-f-]{36}$/;
+
+async function dbFetch(input: string, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(input, { cache: "no-store", ...init });
+  } catch (err) {
+    console.error("Supabase non raggiungibile:", err instanceof Error ? err.message : err);
+    return new Response(null, { status: 503 });
+  }
+}
+
+async function rows<T>(path: string): Promise<T[]> {
+  const c = db();
+  if (!c) return [];
+  const res = await dbFetch(`${c.url}/${path}`, { headers: c.headers });
+  return res.ok ? ((await res.json()) as T[]) : [];
+}
+
+// ---------- Il profilo di chi compra ----------
+
+export type BuyerProfile = {
+  account_id: string;
+  created_at: string;
+  updated_at: string;
+  email: string | null;
+  budget: string | null;
+  mutuo: string | null;
+  tempi: string | null;
+  zona: string | null;
+  note: string | null;
+};
+export type { BuyerInput } from "@/lib/compratori-opzioni";
+
+export async function getBuyer(accountId: string): Promise<BuyerProfile | null> {
+  if (!UUID.test(accountId)) return null;
+  const [row] = await rows<BuyerProfile>(`buyer_profiles?select=*&account_id=eq.${q(accountId)}`);
+  return row ?? null;
+}
+
+export async function saveBuyer(accountId: string, input: BuyerInput): Promise<boolean> {
+  const c = db();
+  if (!c) return false;
+  const res = await dbFetch(`${c.url}/buyer_profiles?on_conflict=account_id`, {
+    method: "POST",
+    headers: { ...c.headers, Prefer: "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify({ account_id: accountId, ...input, updated_at: new Date().toISOString() }),
+  });
+  if (!res.ok) console.error("Profilo di chi compra non salvato:", res.status, await res.text().catch(() => ""));
+  return res.ok;
+}
+
+// ---------- Le case in vendita, trovate con il codice ----------
+
+export type Listing = Property & { account_id: string };
+
+export const normCodice = (v: unknown) => {
+  if (typeof v !== "string") return null;
+  const s = v.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const body = s.startsWith("ED") ? s.slice(2) : s;
+  return /^[A-Z0-9]{4}$/.test(body) ? `ED-${body}` : null;
+};
+
+// Si trova solo una casa Premium che ha il codice dell'annuncio: le altre non sono in vendita con noi.
+const forSale = (p: Listing | undefined) => (p && isPremium(p) && typeof p.house?.codice === "string" ? p : null);
+
+export async function findByCodice(code: string): Promise<Listing | null> {
+  const [p] = await rows<Listing>(`properties?select=*&house->>codice=eq.${q(code)}&limit=1`);
+  return forSale(p);
+}
+
+export async function getListing(id: string): Promise<Listing | null> {
+  if (!UUID.test(id)) return null;
+  const [p] = await rows<Listing>(`properties?select=*&id=eq.${q(id)}`);
+  return forSale(p);
+}
+
+// Lo stato dei documenti come lo vede chi compra: solo se ci sono e se il tecnico li ha controllati.
+// Mai i file, mai i dati personali dentro i documenti.
+export type BuyerDoc = { id: DocKindId; name: string; state: "verificato" | "in_verifica" | "in_arrivo" };
+export async function buyerDocs(p: Listing): Promise<BuyerDoc[]> {
+  const docs = await listDocs(p.account_id, p.id);
+  const by = new Map(docs.map((d) => [d.kind, d.status]));
+  return DOC_KINDS.map((k) => {
+    const st = by.get(k.id);
+    const state = st === "ok" || st === "attenzione" ? "verificato" : st ? "in_verifica" : "in_arrivo";
+    return { id: k.id, name: k.name, state };
+  });
+}
+
+// ---------- Case viste e richieste di visita ----------
+
+export type HouseView = {
+  id: string;
+  buyer_id: string;
+  property_id: string;
+  viewed_at: string;
+  views: number;
+  visit_requested_at: string | null;
+  visit_message: string | null;
+  seller_status: SellerStatus;
+  seller_rating: number | null;
+  seller_feedback: string | null;
+  seller_updated_at: string | null;
+};
+
+async function getView(buyerId: string, propertyId: string): Promise<HouseView | null> {
+  const [v] = await rows<HouseView>(`house_views?select=*&buyer_id=eq.${q(buyerId)}&property_id=eq.${q(propertyId)}`);
+  return v ?? null;
+}
+
+// Chi compra apre una casa: la segniamo nella sua cronologia (e il venditore vede quante volte è stata aperta).
+export async function recordView(buyerId: string, propertyId: string): Promise<HouseView | null> {
+  const c = db();
+  if (!c) return null;
+  const now = new Date().toISOString();
+  const old = await getView(buyerId, propertyId);
+  if (old) {
+    await dbFetch(`${c.url}/house_views?id=eq.${q(old.id)}`, {
+      method: "PATCH",
+      headers: { ...c.headers, Prefer: "return=minimal" },
+      body: JSON.stringify({ viewed_at: now, views: (old.views ?? 1) + 1 }),
+    });
+    return { ...old, viewed_at: now, views: (old.views ?? 1) + 1 };
+  }
+  const res = await dbFetch(`${c.url}/house_views`, {
+    method: "POST",
+    headers: { ...c.headers, Prefer: "return=representation" },
+    body: JSON.stringify({ buyer_id: buyerId, property_id: propertyId, viewed_at: now, views: 1 }),
+  });
+  if (!res.ok) return null;
+  const [v] = (await res.json()) as HouseView[];
+  return v ?? null;
+}
+
+export async function requestVisit(buyerId: string, propertyId: string, message: string): Promise<boolean> {
+  const c = db();
+  if (!c) return false;
+  const v = (await getView(buyerId, propertyId)) ?? (await recordView(buyerId, propertyId));
+  if (!v) return false;
+  const res = await dbFetch(`${c.url}/house_views?id=eq.${q(v.id)}`, {
+    method: "PATCH",
+    headers: { ...c.headers, Prefer: "return=minimal" },
+    body: JSON.stringify({ visit_requested_at: new Date().toISOString(), visit_message: message || null }),
+  });
+  if (!res.ok) console.error("Richiesta di visita non salvata:", res.status, await res.text().catch(() => ""));
+  return res.ok;
+}
+
+// La cronologia di chi compra, con le case (solo quelle ancora in vendita).
+export async function buyerHistory(buyerId: string): Promise<{ v: HouseView; p: Listing }[]> {
+  if (!UUID.test(buyerId)) return [];
+  const views = await rows<HouseView>(`house_views?select=*&buyer_id=eq.${q(buyerId)}&order=viewed_at.desc&limit=50`);
+  if (!views.length) return [];
+  const props = await rows<Listing>(`properties?select=*&id=in.(${views.map((v) => q(v.property_id)).join(",")})`);
+  const by = new Map(props.map((p) => [p.id, p]));
+  return views.flatMap((v) => {
+    const p = forSale(by.get(v.property_id));
+    return p ? [{ v, p }] : [];
+  });
+}
+
+// ---------- I visitatori, per chi vende ----------
+
+export type Visitor = { v: HouseView; account: Account | null; profile: BuyerProfile | null };
+
+export async function listVisitors(propertyId: string): Promise<{ visitors: Visitor[]; opened: number; views: number }> {
+  if (!UUID.test(propertyId)) return { visitors: [], opened: 0, views: 0 };
+  const all = await rows<HouseView>(`house_views?select=*&property_id=eq.${q(propertyId)}&order=viewed_at.desc`);
+  const asked = all
+    .filter((v) => v.visit_requested_at)
+    .sort((a, b) => (b.visit_requested_at ?? "").localeCompare(a.visit_requested_at ?? ""));
+  const views = all.reduce((n, v) => n + (v.views ?? 1), 0);
+  if (!asked.length) return { visitors: [], opened: all.length, views };
+  const ids = asked.map((v) => q(v.buyer_id)).join(",");
+  const [accounts, profiles] = await Promise.all([
+    rows<Account>(`accounts?select=id,phone,name,created_at&id=in.(${ids})`),
+    rows<BuyerProfile>(`buyer_profiles?select=*&account_id=in.(${ids})`),
+  ]);
+  const acc = new Map(accounts.map((a) => [a.id, a]));
+  const pro = new Map(profiles.map((p) => [p.account_id, p]));
+  return {
+    visitors: asked.map((v) => ({ v, account: acc.get(v.buyer_id) ?? null, profile: pro.get(v.buyer_id) ?? null })),
+    opened: all.length,
+    views,
+  };
+}
+
+export async function updateVisitor(
+  propertyId: string,
+  viewId: string,
+  patch: { seller_status?: SellerStatus; seller_rating?: number | null; seller_feedback?: string | null },
+): Promise<boolean> {
+  const c = db();
+  if (!c || !UUID.test(propertyId) || !UUID.test(viewId)) return false;
+  const res = await dbFetch(`${c.url}/house_views?id=eq.${q(viewId)}&property_id=eq.${q(propertyId)}`, {
+    method: "PATCH",
+    headers: { ...c.headers, Prefer: "return=representation" },
+    body: JSON.stringify({ ...patch, seller_updated_at: new Date().toISOString() }),
+  });
+  return res.ok && ((await res.json()) as unknown[]).length > 0;
+}
+
+// Quanti visitatori nuovi (da contattare): per il pallino sulla scheda della casa.
+export async function newVisitors(propertyId: string): Promise<number> {
+  if (!UUID.test(propertyId)) return 0;
+  const r = await rows<{ id: string }>(
+    `house_views?select=id&property_id=eq.${q(propertyId)}&visit_requested_at=not.is.null&seller_status=eq.nuovo`,
+  );
+  return r.length;
+}
+
+// Una richiesta di visita di questa casa (per la foto di chi l'ha fatta).
+export async function getVisit(propertyId: string, viewId: string): Promise<HouseView | null> {
+  if (!UUID.test(propertyId) || !UUID.test(viewId)) return null;
+  const [v] = await rows<HouseView>(`house_views?select=*&id=eq.${q(viewId)}&property_id=eq.${q(propertyId)}`);
+  return v?.visit_requested_at ? v : null;
+}

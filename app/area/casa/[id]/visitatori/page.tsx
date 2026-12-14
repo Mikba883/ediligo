@@ -1,0 +1,184 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { AppShell } from "@/components/AppShell";
+import { AreaLogin } from "@/components/AreaLogin";
+import { Avatar } from "@/components/app/Avatar";
+import { VisitorFeedback } from "@/components/app/VisitorFeedback";
+import { Icon } from "@/components/Icon";
+import { fmtPhone, isPremium } from "@/lib/area";
+import { houseName, loadCasa } from "@/lib/casa-data";
+import { BUDGET, MUTUO, SELLER_STATUS, TEMPI, labelOf, listVisitors } from "@/lib/compratori";
+import { codiceOf } from "@/lib/vendita";
+
+// "Chi vuole vederla": le persone che hanno aperto la casa con il codice e hanno chiesto la visita.
+// Per ognuna: profilo (budget, mutuo, tempi, zona), messaggio, chiama / WhatsApp / email, e il feedback del venditore.
+
+export const metadata: Metadata = {
+  title: "Chi vuole vedere la tua casa — Ediligo",
+  robots: { index: false },
+};
+export const dynamic = "force-dynamic";
+
+const when = (d: string) =>
+  new Date(d).toLocaleString("it-IT", { timeZone: "Europe/Rome", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+export default async function Visitatori({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const d = await loadCasa(id);
+  if (d === "off" || !d) return <AreaLogin off={d === "off"} />;
+  const p = d.active;
+  if (!p || p.id !== id) notFound();
+
+  const { visitors, opened, views } = await listVisitors(p.id);
+  const code = codiceOf(p);
+  const live = isPremium(p) && Boolean(code);
+  const nuovi = visitors.filter((v) => v.v.seller_status === "nuovo").length;
+  const first = (n: string | null | undefined) => n?.split(" ")[0] ?? "";
+
+  return (
+    <AppShell d={d} tab="vendi" back={{ href: `/area/casa/${p.id}`, label: "Torna alla casa" }} title="Chi vuole vederla" propertyId={p.id}>
+      <div className="app-hello">
+        <p className="app-kicker">{houseName(p)}</p>
+        <h1>Chi vuole vederla</h1>
+      </div>
+
+      <ul className="vis-stats">
+        <li className="tone-sky">
+          <b>{views}</b>
+          <span>{views === 1 ? "apertura" : "aperture"} dell&apos;annuncio</span>
+        </li>
+        <li className="tone-butter">
+          <b>{opened}</b>
+          <span>{opened === 1 ? "persona" : "persone"} con il codice</span>
+        </li>
+        <li className="tone-lilac">
+          <b>{visitors.length}</b>
+          <span>{visitors.length === 1 ? "richiesta" : "richieste"} di visita</span>
+        </li>
+        <li className="tone-peach">
+          <b>{nuovi}</b>
+          <span>da contattare</span>
+        </li>
+      </ul>
+
+      {!live && (
+        <div className="ui-card vis-off">
+          <Icon name="megaphone" size={22} />
+          <p>
+            <strong>Le richieste arrivano quando pubblichi l&apos;annuncio.</strong> Chi compra apre la casa con il codice che trovi nel
+            passo Annuncio, e da lì ti chiede la visita.{" "}
+            <Link href={`/area/casa/${p.id}/annuncio`}>Vai all&apos;annuncio</Link>
+          </p>
+        </div>
+      )}
+
+      {live && (
+        <p className="vis-preview">
+          <Icon name="search" size={15} /> Codice <b>{code}</b> ·{" "}
+          <Link href={`/area/compra/casa/${p.id}`}>Guarda la casa come la vede chi compra</Link>
+        </p>
+      )}
+
+      {visitors.length ? (
+        <ul className="vis-list">
+          {visitors.map(({ v, account, profile }) => {
+            const name = account?.name || "Senza nome";
+            const phone = account?.phone ?? null;
+            const wa = phone
+              ? `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(
+                  `Ciao ${first(account?.name)}, sono il proprietario della casa ${code ?? ""} che hai visto su Ediligo. Quando ti andrebbe di venire a vederla?`,
+                )}`
+              : null;
+            const mail = profile?.email
+              ? `mailto:${profile.email}?subject=${encodeURIComponent(`La casa ${code ?? ""} su Ediligo`)}`
+              : null;
+            const status = SELLER_STATUS.find((s) => s.id === v.seller_status);
+            return (
+              <li key={v.id} className={`ui-card vis-card${v.seller_status === "nuovo" ? " is-new" : ""}`}>
+                <div className="vis-head">
+                  <Avatar name={name} src={`/api/casa/${p.id}/visitatori/${v.id}/foto`} className="vis-avatar" />
+                  <span className="vis-who">
+                    <strong>{name}</strong>
+                    <small>
+                      Visita chiesta: {when(v.visit_requested_at!)}
+                      {v.views > 1 ? ` · ${v.views} visualizzazioni` : ""}
+                    </small>
+                  </span>
+                  <span className={`vis-status st-${v.seller_status}`}>{status?.label}</span>
+                </div>
+
+                <ul className="vis-facts">
+                  {profile?.budget && (
+                    <li>
+                      <Icon name="euro" size={14} /> {labelOf(BUDGET, profile.budget)}
+                    </li>
+                  )}
+                  {profile?.mutuo && (
+                    <li>
+                      <Icon name="key" size={14} /> Mutuo: {labelOf(MUTUO, profile.mutuo)?.replace(/^Sì, /, "")}
+                    </li>
+                  )}
+                  {profile?.tempi && (
+                    <li>
+                      <Icon name="clock" size={14} /> {labelOf(TEMPI, profile.tempi)}
+                    </li>
+                  )}
+                  {profile?.zona && (
+                    <li>
+                      <Icon name="pin" size={14} /> {profile.zona}
+                    </li>
+                  )}
+                </ul>
+
+                {v.visit_message && <blockquote className="vis-msg">“{v.visit_message}”</blockquote>}
+
+                <div className="vis-contacts">
+                  {phone && (
+                    <a href={`tel:${phone}`} className="vis-btn">
+                      <Icon name="phone" size={16} /> Chiama
+                      <small>{fmtPhone(phone)}</small>
+                    </a>
+                  )}
+                  {wa && (
+                    <a href={wa} className="vis-btn is-wa" target="_blank" rel="noopener noreferrer">
+                      <Icon name="chat" size={16} /> WhatsApp
+                    </a>
+                  )}
+                  {mail && (
+                    <a href={mail} className="vis-btn">
+                      <Icon name="mail" size={16} /> Email
+                      <small>{profile!.email}</small>
+                    </a>
+                  )}
+                </div>
+
+                <VisitorFeedback
+                  propertyId={p.id}
+                  viewId={v.id}
+                  status={v.seller_status}
+                  rating={v.seller_rating}
+                  feedback={v.seller_feedback}
+                />
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <div className="buy-empty">
+          <span className="buy-empty-ico" aria-hidden="true">
+            <Icon name="users" size={22} />
+          </span>
+          <p>
+            <strong>Ancora nessuna richiesta di visita.</strong> Quando qualcuno apre la tua casa con il codice e chiede di vederla, lo
+            trovi qui con il suo profilo e i contatti per richiamarlo.
+          </p>
+        </div>
+      )}
+
+      <p className="small muted vis-privacy">
+        I contatti di chi compra li vedi perché ha chiesto la visita della tua casa. Usali solo per questa vendita.
+      </p>
+    </AppShell>
+  );
+}
