@@ -4175,9 +4175,9 @@ textarea.input {
 .tl-line span {
   display: block;
   height: 100%;
-  background: linear-gradient(180deg, var(--lime), var(--blue));
-  transform-origin: top;
-  transition: transform 0.12s linear;
+  /* Dal verde acceso al verde foresta, scendendo: si scopre man mano che scorri */
+  background: linear-gradient(180deg, #00e784, #00493e);
+  transition: clip-path 0.12s linear;
 }
 .tl-step {
   position: relative;
@@ -4203,9 +4203,9 @@ textarea.input {
   transition: background 0.35s, border-color 0.35s, color 0.35s, transform 0.35s;
 }
 .tl-step.on .tl-dot {
-  background: var(--blue);
-  border-color: var(--blue);
-  color: var(--on-blue);
+  background: var(--tl-c, var(--blue));
+  border-color: var(--tl-c, var(--blue));
+  color: var(--tl-ink, var(--on-blue));
   transform: scale(1.08);
   box-shadow: 0 0 0 8px rgba(0, 231, 132, 0.14);
 }
@@ -9854,4 +9854,477 @@ label.prop-check {
   font-size: 0.95rem;
   line-height: 1.55;
   color: var(--ink-2, #3b4657);
+}
+
+/* Etichetta sopra i titoli */
+.eyebrow {
+  margin: 0 0 0.8rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #00a862;
+}
+
+/* Tabella di confronto: agenzia, fai da te, Ediligo (docs/studio-confronto.md) */
+.cmp-wrap {
+  max-width: 1040px;
+  margin: 0 auto;
+}
+.cmp {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: 0.95rem;
+}
+.cmp th,
+.cmp td {
+  padding: 0.95rem 1rem;
+  text-align: center;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--line);
+}
+.cmp thead th {
+  position: sticky;
+  top: 4.5rem;
+  z-index: 2;
+  padding: 1.4rem 0.8rem 1.1rem;
+  background: white;
+  border-bottom: 2px solid var(--line);
+  border-radius: var(--r-m) var(--r-m) 0 0;
+}
+.cmp thead th strong {
+  display: block;
+  font-family: var(--display);
+  font-size: 1.3rem;
+  letter-spacing: -0.02em;
+}
+.cmp thead th > span:last-child {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.cmp-corner {
+  border-bottom: 0 !important;
+  background: transparent;
+}
+.cmp tbody th {
+  width: 30%;
+  text-align: left;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.cmp tbody th small {
+  display: block;
+  margin-top: 0.15rem;
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: var(--ink-3);
+}
+.cmp td {
+  color: var(--ink-2);
+  line-height: 1.3;
+}
+.cmp .cmp-us {
+  background: var(--ink);
+  color: white;
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+.cmp thead .cmp-us {
+  background: var(--ink);
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+.cmp thead .cmp-us > span:last-child {
+  color: rgba(255, 255, 255, 0.7);
+}
+.cmp tbody tr:last-child .cmp-us {
+  border-radius: 0 0 var(--r-m) var(--r-m);
+}
+.cmp-best {
+  display: inline-block;
+  margin-bottom: 0.45rem;
+  padding: 0.15rem 0.65rem;
+  border-radius: 999px;
+  background: var(--blue);
+  color: var(--on-blue);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.cmp-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-bottom: 0.3rem;
+  border-radius: 50%;
+}
+.cmp-mark.is-si {
+  background: var(--mint);
+  color: var(--ok);
+}
+.cmp-mark.is-no {
+  background: #ffe8e8;
+  color: var(--bad);
+}
+.cmp-mark.is-forse {
+  background: #fff3d6;
+  color: #b7770a;
+}
+.cmp .cmp-us .cmp-mark.is-si {
+  background: var(--blue);
+  color: var(--ink);
+}
+.cmp-text {
+  display: block;
+  font-size: 0.88rem;
+}
+.cmp-big {
+  display: block;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.cmp .cmp-us .cmp-big {
+  color: var(--blue);
+}
+.cmp-total th,
+.cmp-total td {
+  border-bottom: 0;
+  background: var(--surface);
+  padding-top: 1.2rem;
+  padding-bottom: 1.2rem;
+}
+.cmp-total th {
+  border-radius: 0 0 0 var(--r-m);
+}
+.cmp-total .cmp-big {
+  font-size: 1.9rem;
+}
+.cmp-total td:nth-child(2) .cmp-big {
+  color: var(--bad);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+.cmp-foot {
+  margin-top: 1rem;
+  text-align: center;
+}
+@media (max-width: 720px) {
+  .cmp,
+  .cmp thead,
+  .cmp tbody {
+    display: block;
+  }
+  .cmp tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .cmp-corner {
+    display: none;
+  }
+  .cmp thead th {
+    top: 4rem;
+    padding: 0.8rem 0.3rem 0.7rem;
+  }
+  .cmp thead th strong {
+    font-size: 1rem;
+  }
+  .cmp thead th > span:last-child {
+    font-size: 0.7rem;
+  }
+  .cmp-best {
+    font-size: 0.6rem;
+    padding: 0.1rem 0.45rem;
+  }
+  .cmp tbody th {
+    grid-column: 1 / -1;
+    width: auto;
+    padding: 1rem 0.2rem 0.35rem;
+    border-bottom: 0;
+    background: white !important;
+    text-align: center;
+  }
+  .cmp td {
+    padding: 0.5rem 0.35rem 0.9rem;
+  }
+  .cmp-big {
+    font-size: 1.1rem;
+  }
+  .cmp-total .cmp-big {
+    font-size: 1.25rem;
+  }
+  .cmp-text {
+    font-size: 0.78rem;
+  }
+  .cmp tbody tr:last-child .cmp-us {
+    border-radius: 0 0 var(--r-s) var(--r-s);
+  }
+}
+
+/* Il sigillo Ediligo: una garanzia anche per chi compra */
+.garanzia {
+  background: linear-gradient(180deg, #ffffff, var(--mint) 18%, var(--mint) 82%, #ffffff);
+}
+.garanzia-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+}
+.garanzia-seal {
+  display: grid;
+  place-items: center;
+}
+.sigillo {
+  width: min(100%, 320px);
+  height: auto;
+  filter: drop-shadow(0 30px 40px rgba(0, 73, 62, 0.25));
+  transform: rotate(-8deg);
+}
+.garanzia h2 {
+  font-size: clamp(2rem, 4.4vw, 3.3rem);
+}
+.garanzia .sub {
+  margin-top: 1rem;
+}
+.garanzia-list {
+  list-style: none;
+  margin: 2rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+.garanzia-list li {
+  display: flex;
+  gap: 0.8rem;
+  padding: 1.1rem;
+  border-radius: var(--r-m);
+  background: white;
+  box-shadow: 0 14px 30px -24px rgba(0, 73, 62, 0.5);
+}
+.garanzia-list strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-family: var(--display);
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+.garanzia-list p {
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.garanzia-ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--blue);
+}
+.garanzia-note {
+  margin-top: 1.1rem;
+  color: var(--ink-3);
+}
+@media (max-width: 900px) {
+  .garanzia-grid {
+    grid-template-columns: 1fr;
+  }
+  .sigillo {
+    width: 200px;
+  }
+}
+@media (max-width: 600px) {
+  .garanzia-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Mappa di Milano in 3D */
+.mappa-section {
+  margin: 0 clamp(0.5rem, 2vw, 1.5rem) var(--section);
+  border-radius: clamp(28px, 4vw, 48px);
+  background: radial-gradient(120% 90% at 50% 60%, #0b3a31 0%, #04201b 60%, #021411 100%);
+  color: white;
+  overflow: hidden;
+}
+.mappa-section h2 {
+  color: white;
+}
+.mappa-section .sub {
+  color: rgba(255, 255, 255, 0.75);
+}
+.mappa-section .eyebrow {
+  color: var(--blue);
+}
+.map3d {
+  position: relative;
+  max-width: 1000px;
+  margin: 0 auto;
+  perspective: 1400px;
+}
+.map3d-tilt {
+  position: relative;
+  width: 100%;
+  transform: rotateX(50deg) rotateZ(-12deg) scale(1.15);
+  transform-origin: 50% 50%;
+  transform-style: preserve-3d;
+  margin: -16% 0 -14%;
+}
+.map3d-tilt img {
+  object-fit: contain;
+}
+.map3d-town,
+.map3d-city {
+  position: absolute;
+  transform: translate(-50%, -100%) rotateZ(12deg) rotateX(-50deg);
+  transform-origin: 50% 100%;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.map3d-town {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.6);
+  text-shadow: 0 1px 6px #021411;
+}
+.map3d-city {
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: var(--blue);
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.15rem;
+  box-shadow: 0 0 0 6px rgba(0, 231, 132, 0.25), 0 0 40px rgba(0, 231, 132, 0.6);
+}
+.map3d-pin {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 0 4px rgba(0, 231, 132, 0.7), 0 0 18px #00e784;
+  animation: map-pulse 2.4s ease-in-out infinite;
+}
+.map3d-pin:nth-of-type(2n) {
+  animation-delay: 0.8s;
+}
+@keyframes map-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 4px rgba(0, 231, 132, 0.7), 0 0 18px #00e784;
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(0, 231, 132, 0), 0 0 28px #00e784;
+  }
+}
+.map3d-card {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 0.95rem;
+  border-radius: 16px;
+  background: rgba(2, 20, 17, 0.88);
+  border: 1px solid rgba(0, 231, 132, 0.35);
+  backdrop-filter: blur(6px);
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.7);
+}
+.map3d-card strong {
+  display: block;
+  color: white;
+  font-size: 0.92rem;
+}
+.map3d-card .ico {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--blue);
+  color: var(--ink);
+}
+.map3d-card-1 {
+  top: 22%;
+  right: 2%;
+}
+.map3d-card-2 {
+  bottom: 14%;
+  left: 2%;
+}
+.map3d-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem 2rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.75);
+}
+.map3d-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.map3d-legend i {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: #0a2e27;
+  border: 1.5px solid #1d7a5c;
+}
+.map3d-legend i.is-on {
+  background: #0f5a47;
+  border-color: var(--blue);
+  box-shadow: 0 0 10px var(--blue);
+}
+@media (max-width: 700px) {
+  .map3d-town {
+    display: none;
+  }
+  .map3d-card {
+    font-size: 0.7rem;
+    padding: 0.5rem 0.7rem;
+  }
+  .map3d-card strong {
+    font-size: 0.8rem;
+  }
+  .map3d-card .ico {
+    width: 28px;
+    height: 28px;
+  }
+  .map3d-tilt {
+    transform: rotateX(50deg) rotateZ(-12deg) scale(1.45);
+    margin: -10% 0 -6%;
+  }
+  .map3d-card-1 {
+    top: 0;
+    right: 0;
+  }
+  .map3d-card-2 {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map3d-pin {
+    animation: none;
+  }
 }

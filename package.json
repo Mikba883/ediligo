@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "build-omi": "node scripts/build-omi.mjs",
-    "geocode-zones": "node scripts/geocode-zones.mjs"
+    "geocode-zones": "node scripts/geocode-zones.mjs",
+    "build-mappa": "node scripts/build-mappa.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",
