@@ -1636,7 +1636,7 @@ export function Funnel({
                       <li key={n}>{n}</li>
                     ))}
                   </ul>
-                  <p className="small">Con Premium controlliamo tutti i documenti e ti diciamo cosa manca per il rogito.</p>
+                  <p className="small">Con la Vendita Completa controlliamo tutti i documenti e ti diciamo cosa manca per il rogito.</p>
                 </div>
               )}
               {zoneTrend(result.zone, 5) && (

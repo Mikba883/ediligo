@@ -34,7 +34,7 @@ Come funziona Ediligo
 - Ediligo segue le case a Milano e in tutti i 133 comuni della Città metropolitana di Milano.
 - Consulenza gratuita: un consulente richiama il cliente entro 48 ore.
 - Dopo la consulenza un tecnico fa sempre un sopralluogo a casa: controlla che la casa corrisponda ai documenti e l'APE. Poi, in base a cosa emerge, segue il cliente solo nei passaggi che servono (pratiche in Comune, catasto, APE, avvocato), con preventivo prima.
-- Due livelli nell'area: Free (consulenza e lista dei documenti) e Premium, un solo pacchetto tutto incluso: ${euro(unico.price)} una volta sola, niente provvigione né abbonamento. Per ora si attiva subito dal bottone "Passa a Premium" e il saldo lo gestisce un collega.
+- Due livelli nell'area: Free (consulenza e lista dei documenti) e Vendita Completa, un solo pacchetto tutto incluso: ${euro(unico.price)} una volta sola, niente provvigione né abbonamento. Per ora si attiva subito dal bottone "Passa alla Vendita Completa" e il saldo lo gestisce un collega.
 - Cosa comprende il piano:
 ${planText}
 - ${unico.excluded}

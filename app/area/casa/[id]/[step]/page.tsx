@@ -146,16 +146,16 @@ function Locked({ what }: { what: string }) {
       <span className="app-locked-ico" aria-hidden="true">
         <Icon name="lock" size={24} />
       </span>
-      <h2>{what} è compreso in Premium</h2>
+      <h2>{what} è compreso nella Vendita Completa</h2>
       <p className="muted">
         Prenota la visita dell&apos;architetto e si sblocca tutta la vendita:
         documenti, annuncio, proposta e notaio.
       </p>
       <PremiumButton
         className="btn btn-blue"
-        reason={`${what}: compreso in Premium`}
+        reason={`${what}: compreso nella Vendita Completa`}
       >
-        Scopri Premium <Icon name="arrow" size={16} />
+        Scopri la Vendita Completa <Icon name="arrow" size={16} />
       </PremiumButton>
     </section>
   );
@@ -170,7 +170,7 @@ function Sopralluogo({ p, booked }: { p: Property; booked: boolean }) {
         <div className="area-welcome" role="status">
           <Icon name="check" size={20} stroke={3} />
           <p>
-            <strong>Prenotato!</strong> Sei Premium.{" "}
+            <strong>Prenotato!</strong> Hai la Vendita Completa.{" "}
             {a
               ? "Qui sotto trovi il tuo architetto: ti contatta lui per fissare il giorno."
               : "Ora ti assegniamo l'architetto: ti contatta lui per fissare il giorno."}

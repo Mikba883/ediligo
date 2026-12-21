@@ -6,7 +6,7 @@ import { DOC_KINDS, type DocKindId, type DocStatus } from "@/lib/documents";
 // l'AI li legge, semaforo, proposta e preliminare precompilati.
 
 export const isPremium = (p: Property | null) => p?.package === "base" || p?.package === "completo";
-export const planLabel = (p: Property | null) => (isPremium(p) ? "Premium" : "Free");
+export const planLabel = (p: Property | null) => (isPremium(p) ? "Vendita Completa" : "Free");
 
 export const initials = (name: string | null | undefined) =>
   (name ?? "")

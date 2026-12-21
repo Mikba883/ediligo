@@ -21,7 +21,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!account) return NextResponse.json({ error: "Accedi con il tuo cellulare." }, { status: 401 });
   const p = await getProperty(account.id, (await params).id);
   if (!p) return NextResponse.json({ error: "Casa non trovata." }, { status: 404 });
-  if (!isPremium(p)) return NextResponse.json({ error: "L'annuncio è compreso in Premium." }, { status: 403 });
+  if (!isPremium(p)) return NextResponse.json({ error: "L'annuncio è compreso nella Vendita Completa." }, { status: 403 });
 
   const b = ((await req.json().catch(() => null)) ?? {}) as Record<string, unknown>;
   const input: AnnuncioInput = {

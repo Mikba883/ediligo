@@ -77,9 +77,9 @@ export function stepStates(p: Property, docs: { present: number; total: number }
     {
       id: "documenti",
       done: premium && docs.present >= docs.total,
-      status: !premium ? "Con Premium" : `${docs.present} di ${docs.total} obbligatori`,
+      status: !premium ? "Con la Vendita Completa" : `${docs.present} di ${docs.total} obbligatori`,
     },
-    { id: "annuncio", done: Boolean(annuncioOf(p)), status: annuncioOf(p) ? "Pronto da pubblicare" : premium ? "Da creare" : "Con Premium" },
+    { id: "annuncio", done: Boolean(annuncioOf(p)), status: annuncioOf(p) ? "Pronto da pubblicare" : premium ? "Da creare" : "Con la Vendita Completa" },
     { id: "proposta", done: false, status: proposalReady ? "Pronta quando arriva un'offerta" : "Dopo i documenti" },
     { id: "notaio", done: false, status: "In arrivo" },
   ];

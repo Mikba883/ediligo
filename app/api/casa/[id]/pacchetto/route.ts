@@ -14,7 +14,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const pack = body?.pack;
   // C'è un solo piano a pagamento, Premium (pacchetto "base"). L'Assistito ("completo") non si attiva più:
   // resta valido solo per chi l'aveva già.
-  if (pack === "completo") return NextResponse.json({ error: "Questo piano non c'è più: passa a Premium." }, { status: 400 });
+  if (pack === "completo") return NextResponse.json({ error: "Questo piano non c'è più: passa alla Vendita Completa." }, { status: 400 });
   if (pack !== "base") return NextResponse.json({ error: "Pacchetto non valido." }, { status: 400 });
 
   const property = await getProperty(account.id, (await params).id);
