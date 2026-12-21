@@ -10,8 +10,8 @@ function closed(): boolean {
   return process.env.NODE_ENV === "production" && process.env.VERCEL_ENV !== "preview";
 }
 
-// Quello che serve anche a sito chiuso: privacy, modulo "avvisami" e admin.
-const OPEN = ["/privacy", "/api/lead", "/admin", "/api/admin"];
+// Quello che serve anche a sito chiuso: solo l'admin.
+const OPEN = ["/admin", "/api/admin"];
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;

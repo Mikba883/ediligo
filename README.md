@@ -33,7 +33,6 @@ Finché il sito non apre, in produzione si vede solo la pagina `/in-arrivo` (al 
 
 - **Aprire il sito:** su Vercel, `SITO_APERTO=1` nelle variabili d'ambiente di Production, poi un nuovo deploy.
 - **Vederlo prima:** entra da `/admin/accesso` (il sito resta aperto su quel browser), oppure usa le anteprime di Vercel e `npm run dev`, dove è sempre aperto.
-- **Contatti:** chi lascia nome ed email o cellulare finisce nei lead dell'admin, provenienza "Pagina in arrivo".
 
 ## Mappa di Milano
 

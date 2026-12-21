@@ -13843,58 +13843,62 @@ label.prop-check {
   min-width: 0;
 }
 
-/* Pagina "in arrivo" */
+/* Pagina "in arrivo": gli stessi colori della sezione con la mappa (.mappa-section) */
 .soon {
   min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 2rem;
   overflow: hidden;
-  background: var(--ink);
+  background: radial-gradient(120% 90% at 50% 60%, #0b3a31 0%, #04201b 60%, #021411 100%);
   color: white;
 }
-.soon-grid {
-  width: 100%;
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: clamp(2rem, 5vw, 4.5rem);
+.soon-text {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  padding-top: clamp(1.75rem, 6vw, 5rem);
+  padding-top: clamp(1.75rem, 4vw, 3rem);
+  text-align: center;
 }
 .soon-text h1 {
-  font-size: clamp(2.6rem, 5.6vw, 4.6rem);
+  max-width: 14ch;
+  font-size: clamp(2.6rem, 6vw, 4.75rem);
 }
 .soon-text .sub {
   margin-top: 1.25rem;
-  max-width: 34rem;
-  color: #cfe6de;
+  max-width: 36rem;
+  color: rgba(255, 255, 255, 0.75);
 }
 .soon-tag {
-  margin: clamp(1.75rem, 4vw, 3rem) 0 1rem;
+  margin: clamp(1.75rem, 4vw, 2.75rem) 0 0.9rem;
   font-weight: 600;
   color: var(--blue);
 }
-.soon-card {
-  padding: clamp(1.4rem, 3vw, 2.25rem);
-  border-radius: var(--r-l);
-  background: white;
-  color: var(--ink);
+.soon-map {
+  padding: 1.5rem clamp(0.5rem, 2vw, 1.5rem) 2.5rem;
 }
-.soon-card h2 {
-  margin-bottom: 1.4rem;
-  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+.soon .map3d {
+  display: flow-root;
 }
-.soon-sky {
-  width: min(560px, 100%);
-  margin: 0 auto;
+@media (min-width: 701px) {
+  .soon .map3d-card-1 {
+    top: 9%;
+    right: -4%;
+  }
+  .soon .map3d-card-2 {
+    bottom: 2%;
+  }
 }
-.soon-sky .skyline {
-  width: 100%;
-  height: auto;
+@media (max-width: 700px) {
+  .soon {
+    display: flex;
+    flex-direction: column;
+  }
+  .soon-map {
+    margin: auto 0;
+  }
 }
-@media (max-width: 860px) {
-  .soon-grid {
-    grid-template-columns: minmax(0, 1fr);
+@media (min-width: 701px) and (max-width: 1100px) {
+  .soon .map3d-card-1 {
+    display: none;
   }
 }

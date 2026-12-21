@@ -5,6 +5,5 @@ const SOURCE_LABEL: Record<string, string> = {
   consulenza: "Consulenza",
   valuta: "Valutazione",
   "area-chat": "Chat area",
-  "in-arrivo": "Pagina in arrivo",
 };
 export const sourceLabel = (s: string | null) => (s ? (SOURCE_LABEL[s] ?? s) : "—");
