@@ -16,7 +16,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const property = await getProperty(account.id, (await params).id);
   if (!property) return NextResponse.json({ error: "Casa non trovata." }, { status: 404 });
   if (!isPremium(property)) {
-    return NextResponse.json({ error: "Per caricare i documenti serve il piano Premium." }, { status: 403 });
+    return NextResponse.json({ error: "Per caricare i documenti serve il Supporto Completo." }, { status: 403 });
   }
 
   const body = (await req.json().catch(() => null)) as { kind?: unknown; filename?: unknown; mime?: unknown; size?: unknown } | null;

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "@/components/Icon";
 import { euro, unico } from "@/lib/site";
 
-// Popup "Passa a Premium": si apre da qualunque punto dell'area con openPremium() (evento sul window),
+// Popup "Passa al Supporto Completo": si apre da qualunque punto dell'area con openPremium() (evento sul window),
 // così il bottone "Carica" dei documenti, il menu e la pagina della proposta usano lo stesso popup.
 // Pagamento: per ora "Paga" attiva subito il piano (pacchetto "base"); il pagamento online arriverà dopo.
 
@@ -84,14 +84,14 @@ export function PremiumModal({ propertyId }: { propertyId: string | null }) {
             <span className="pm-done-ico">
               <Icon name="check" size={30} stroke={3} />
             </span>
-            <h2 id="pm-title">Sei Premium!</h2>
+            <h2 id="pm-title">Hai il Supporto Completo!</h2>
             <p>Ora puoi caricare i documenti.</p>
           </div>
         ) : (
           <>
             <div className="pm-head">
               <span className="pm-badge">
-                <Icon name="star" size={14} /> Premium
+                <Icon name="star" size={14} /> Supporto Completo
               </span>
               <h2 id="pm-title">{reason ?? "Sblocca tutta l'area"}</h2>
               <p>Tutto quello che serve per vendere casa da privato, senza provvigione.</p>

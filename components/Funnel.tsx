@@ -437,9 +437,10 @@ export function Funnel({
           // Navigazione privata senza sessionStorage: il report con l'AI non sarà disponibile.
         }
       }
-      // Account creato: si entra nella propria area riservata, con la casa appena salvata.
+      // Account creato con la casa appena salvata: si apre subito l'offerta Premium per quella casa
+      // (come dopo la consulenza). "Non ora" porta nell'area.
       if (json.account) {
-        window.location.assign(typeof json.propertyId === "string" ? `/casa?c=${json.propertyId}&benvenuto=1` : "/casa?benvenuto=1");
+        window.location.assign(typeof json.propertyId === "string" ? `/area/offerta?c=${json.propertyId}` : "/casa?benvenuto=1");
         return;
       }
       next();
@@ -473,7 +474,8 @@ export function Funnel({
         // sessionStorage non disponibile: il report si riprende da "La mia casa"
       }
       if (typeof json.propertyId === "string") {
-        window.location.assign(`/casa?c=${json.propertyId}&salvata=1`);
+        // Nuova casa: ognuna ha il suo piano, quindi si apre subito l'offerta anche qui.
+        window.location.assign(`/area/offerta?c=${json.propertyId}`);
         return;
       }
       setIndex(flow.indexOf("result"));
@@ -1635,7 +1637,7 @@ export function Funnel({
                       <li key={n}>{n}</li>
                     ))}
                   </ul>
-                  <p className="small">Con Premium controlliamo tutti i documenti e ti diciamo cosa manca per il rogito.</p>
+                  <p className="small">Con il Supporto Completo controlliamo tutti i documenti e ti diciamo cosa manca per il rogito.</p>
                 </div>
               )}
               {zoneTrend(result.zone, 5) && (
