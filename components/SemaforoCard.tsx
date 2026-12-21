@@ -74,7 +74,7 @@ export function SemaforoCard({
             : `Ci siamo quasi: ${plural(missingReq.length, "documento obbligatorio", "documenti obbligatori")} da caricare`;
 
   const next = locked
-    ? { text: "Passa alla Vendita Completa e carica il rogito: è il primo che chiede il notaio.", who: null }
+    ? { text: "Passa al Supporto Completo e carica il rogito: è il primo che chiede il notaio.", who: null }
     : reds[0]
       ? { text: reds[0].text, who: reds[0].who ?? null }
       : yellows[0]

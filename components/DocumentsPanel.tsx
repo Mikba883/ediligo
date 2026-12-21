@@ -167,7 +167,7 @@ export function DocumentsPanel({
   );
   const loaded = kinds.filter((k) => docs[k.id]).length;
   const lock = () =>
-    lockedHref ? window.location.assign(lockedHref) : openPremium("Per caricare i documenti passa alla Vendita Completa");
+    lockedHref ? window.location.assign(lockedHref) : openPremium("Per caricare i documenti passa al Supporto Completo");
   return (
     <div className="docs-stack">
       <SemaforoCard
@@ -361,7 +361,7 @@ export function DocumentsPanel({
         <p className="small muted">
           {unlocked
             ? `PDF o foto, fino a 10 MB. Li usiamo solo per preparare la vendita della tua casa, nel rispetto della privacy: non li pubblichiamo e non li diffondiamo. Puoi cancellarli quando vuoi.${loaded ? "" : " Puoi caricarli anche in giorni diversi."}`
-            : "Con la Vendita Completa carichi qui i documenti: l'AI li legge, incrocia i dati e accende il semaforo. Restano salvati e puoi aggiungerli anche in giorni diversi."}
+            : "Con il Supporto Completo carichi qui i documenti: l'AI li legge, incrocia i dati e accende il semaforo. Restano salvati e puoi aggiungerli anche in giorni diversi."}
         </p>
       </section>
     </div>

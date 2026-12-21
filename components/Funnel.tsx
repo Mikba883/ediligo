@@ -474,7 +474,8 @@ export function Funnel({
         // sessionStorage non disponibile: il report si riprende da "La mia casa"
       }
       if (typeof json.propertyId === "string") {
-        window.location.assign(`/casa?c=${json.propertyId}&salvata=1`);
+        // Nuova casa: ognuna ha il suo piano, quindi si apre subito l'offerta anche qui.
+        window.location.assign(`/area/offerta?c=${json.propertyId}`);
         return;
       }
       setIndex(flow.indexOf("result"));
@@ -1636,7 +1637,7 @@ export function Funnel({
                       <li key={n}>{n}</li>
                     ))}
                   </ul>
-                  <p className="small">Con la Vendita Completa controlliamo tutti i documenti e ti diciamo cosa manca per il rogito.</p>
+                  <p className="small">Con il Supporto Completo controlliamo tutti i documenti e ti diciamo cosa manca per il rogito.</p>
                 </div>
               )}
               {zoneTrend(result.zone, 5) && (

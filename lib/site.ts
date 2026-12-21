@@ -41,7 +41,7 @@ export const packages: Package[] = [
   },
   {
     id: "base",
-    name: "Vendita Completa",
+    name: "Supporto Completo",
     price: annuncioPrice,
     summary: "Documenti, annuncio e foto pronti. Tu lo pubblichi, la segretaria AI ti fissa le visite.",
     includes: [
@@ -62,7 +62,7 @@ export const packages: Package[] = [
       "Segretaria AI che fissa le visite",
       "Proposta e compromesso pronti",
     ],
-    cta: "Scegli Vendita Completa",
+    cta: "Scegli Supporto Completo",
   },
   {
     id: "completo",
@@ -107,13 +107,13 @@ export function whatsappHref(text: string) {
   return `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(text)}`;
 }
 
-// Home B: un solo pacchetto, tutto incluso: "Vendita Completa" (pacchetto "base"; nel codice resta "premium").
+// Home B: un solo pacchetto, tutto incluso: "Supporto Completo" (pacchetto "base"; nel codice resta "premium").
 // Prezzi e contenuti sono ipotesi da validare con i primi clienti: per cambiarli basta toccare questo blocco.
 export type ServiceGroup = { icon: string; title: string; items: string[] };
 
 export const unico = {
   id: "base" as const,
-  name: "Vendita Completa",
+  name: "Supporto Completo",
   price: annuncioPrice,
   summary: "Valore, documenti, proposta e preliminare, con un professionista al tuo fianco quando serve.",
   groups: [
