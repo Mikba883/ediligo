@@ -13842,3 +13842,63 @@ label.prop-check {
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 }
+
+/* Pagina "in arrivo": gli stessi colori della sezione con la mappa (.mappa-section) */
+.soon {
+  min-height: 100svh;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 60%, #0b3a31 0%, #04201b 60%, #021411 100%);
+  color: white;
+}
+.soon-text {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: clamp(1.75rem, 4vw, 3rem);
+  text-align: center;
+}
+.soon-text h1 {
+  max-width: 14ch;
+  font-size: clamp(2.6rem, 6vw, 4.75rem);
+}
+.soon-text .sub {
+  margin-top: 1.25rem;
+  max-width: 36rem;
+  color: rgba(255, 255, 255, 0.75);
+}
+.soon-tag {
+  margin: clamp(1.75rem, 4vw, 2.75rem) 0 0.9rem;
+  font-weight: 600;
+  color: var(--blue);
+}
+.soon-map {
+  padding: 1.5rem clamp(0.5rem, 2vw, 1.5rem) 2.5rem;
+}
+.soon .map3d {
+  display: flow-root;
+}
+@media (min-width: 701px) {
+  .soon .map3d-card-1 {
+    top: 9%;
+    right: -4%;
+  }
+  .soon .map3d-card-2 {
+    bottom: 2%;
+  }
+}
+@media (max-width: 700px) {
+  .soon {
+    display: flex;
+    flex-direction: column;
+  }
+  .soon-map {
+    margin: auto 0;
+  }
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+  .soon .map3d-card-1 {
+    display: none;
+  }
+}

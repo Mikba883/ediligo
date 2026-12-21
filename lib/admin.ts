@@ -53,7 +53,7 @@ export function createAdminValue(phone: string): string | null {
   return `${body}.${sign(body, key)}`;
 }
 
-function readAdminValue(value: string | undefined): string | null {
+export function readAdminValue(value: string | undefined): string | null {
   const key = secret();
   if (!key || !value) return null;
   const parts = value.split(".");
