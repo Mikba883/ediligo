@@ -437,9 +437,10 @@ export function Funnel({
           // Navigazione privata senza sessionStorage: il report con l'AI non sarà disponibile.
         }
       }
-      // Account creato: si entra nella propria area riservata, con la casa appena salvata.
+      // Account creato con la casa appena salvata: si apre subito l'offerta Premium per quella casa
+      // (come dopo la consulenza). "Non ora" porta nell'area.
       if (json.account) {
-        window.location.assign(typeof json.propertyId === "string" ? `/casa?c=${json.propertyId}&benvenuto=1` : "/casa?benvenuto=1");
+        window.location.assign(typeof json.propertyId === "string" ? `/area/offerta?c=${json.propertyId}` : "/casa?benvenuto=1");
         return;
       }
       next();
