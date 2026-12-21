@@ -13842,3 +13842,59 @@ label.prop-check {
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 }
+
+/* Pagina "in arrivo" */
+.soon {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  overflow: hidden;
+  background: var(--ink);
+  color: white;
+}
+.soon-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+  padding-top: clamp(1.75rem, 6vw, 5rem);
+}
+.soon-text h1 {
+  font-size: clamp(2.6rem, 5.6vw, 4.6rem);
+}
+.soon-text .sub {
+  margin-top: 1.25rem;
+  max-width: 34rem;
+  color: #cfe6de;
+}
+.soon-tag {
+  margin: clamp(1.75rem, 4vw, 3rem) 0 1rem;
+  font-weight: 600;
+  color: var(--blue);
+}
+.soon-card {
+  padding: clamp(1.4rem, 3vw, 2.25rem);
+  border-radius: var(--r-l);
+  background: white;
+  color: var(--ink);
+}
+.soon-card h2 {
+  margin-bottom: 1.4rem;
+  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+}
+.soon-sky {
+  width: min(560px, 100%);
+  margin: 0 auto;
+}
+.soon-sky .skyline {
+  width: 100%;
+  height: auto;
+}
+@media (max-width: 860px) {
+  .soon-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

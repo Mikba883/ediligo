@@ -10,9 +10,10 @@ type Props = {
   zone?: string;
   sourcePage: string;
   submitLabel?: string;
+  sentMessage?: string;
 };
 
-export function LeadForm({ need, payload, zone, sourcePage, submitLabel = "Invia" }: Props) {
+export function LeadForm({ need, payload, zone, sourcePage, submitLabel = "Invia", sentMessage = "Fatto. Ti scriviamo entro un giorno lavorativo." }: Props) {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [message, setMessage] = useState("");
   const wa = whatsappHref("Ciao, vorrei vendere casa da privato a Milano.");
@@ -43,7 +44,7 @@ export function LeadForm({ need, payload, zone, sourcePage, submitLabel = "Invia
         return;
       }
       setState("sent");
-      setMessage("Fatto. Ti scriviamo entro un giorno lavorativo.");
+      setMessage(sentMessage);
     } catch {
       setState("error");
       setMessage("Sei offline. Controlla la connessione e riprova.");

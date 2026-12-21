@@ -27,6 +27,14 @@ npm run dev
 
 Poi apri http://localhost:3000.
 
+## Sito in arrivo
+
+Finché il sito non apre, in produzione si vede solo la pagina `/in-arrivo` (al posto della home; gli altri indirizzi portano lì). La regola è in `proxy.ts`.
+
+- **Aprire il sito:** su Vercel, `SITO_APERTO=1` nelle variabili d'ambiente di Production, poi un nuovo deploy.
+- **Vederlo prima:** entra da `/admin/accesso` (il sito resta aperto su quel browser), oppure usa le anteprime di Vercel e `npm run dev`, dove è sempre aperto.
+- **Contatti:** chi lascia nome ed email o cellulare finisce nei lead dell'admin, provenienza "Pagina in arrivo".
+
 ## Mappa di Milano
 
 La mappa 3D della home (`public/mappa/milano.svg` e `data/mappa-milano.json`) si genera con `npm run build-mappa` da: confini ISTAT dei comuni della Città metropolitana (openpolis/geojson-italy, CC BY 4.0), autostrade e tangenziali di Natural Earth (pubblico dominio) e zone OMI di Milano. I file di partenza sono in `data/geo-raw/`.
