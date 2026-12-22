@@ -62,8 +62,8 @@ export const PHASES: Phase[] = [
     title: "Visite con chi è serio",
     short: "Visite",
     icon: "calendar",
-    text: "La segretaria AI risponde, chiede budget e mutuo e fissa le visite negli orari che scegli tu.",
-    who: "Segretaria AI",
+    text: "La segretaria virtuale risponde al posto tuo e chiede budget e mutuo. Il tuo numero resta privato.",
+    who: "Segretaria virtuale",
     you: "Fai vedere casa",
     when: "Finché serve",
     pack: "base",
@@ -112,8 +112,8 @@ export const PHASE_GETS: Record<PhaseId, string[]> = {
     "Pubblicazione guidata dal tuo account privato",
   ],
   visite: [
-    "La segretaria AI risponde ai contatti al posto tuo",
-    "Filtra chi ha budget e mutuo e fissa le visite negli orari che scegli",
+    "In arrivo: la segretaria virtuale risponde al posto tuo, il tuo numero resta privato",
+    "Chiede budget, mutuo e tempi, poi ti manda la richiesta",
     "Calendario delle visite con promemoria",
   ],
   proposta: [

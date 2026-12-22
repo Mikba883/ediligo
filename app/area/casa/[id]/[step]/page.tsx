@@ -355,13 +355,13 @@ async function AnnuncioStep({
               <>
                 <strong className="is-wait">In assegnazione</strong>
                 <span className="small muted">
-                  Te lo diamo noi: non mettere il tuo cellulare.
+                  Te lo diamo noi: così il tuo cellulare resta privato.
                 </span>
               </>
             )}
             <p className="small muted">
-              Risponde la segretaria Ediligo: filtra chi chiama e fissa le
-              visite.
+              In arrivo la segretaria virtuale: risponde lei e ti manda le
+              richieste. Il tuo numero non compare nell&apos;annuncio.
             </p>
           </div>
           <div className="ann-id">

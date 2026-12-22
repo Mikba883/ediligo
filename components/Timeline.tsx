@@ -55,9 +55,9 @@ const STEPS: Step[] = [
   },
   {
     title: "Visite con chi è serio",
-    text: "La segretaria AI risponde, chiede budget e mutuo e fissa le visite negli orari che scegli tu.",
+    text: "La segretaria virtuale risponde al posto tuo e chiede budget e mutuo. Il tuo numero resta privato.",
     when: "Finché serve",
-    who: "Segretaria AI",
+    who: "Segretaria virtuale",
     you: "Fai vedere casa",
     src: "/immagini/team/team-10-coppia-nuova-casa.jpg",
     alt: "Coppia nella casa nuova",
