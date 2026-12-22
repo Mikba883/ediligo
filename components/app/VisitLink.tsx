@@ -28,7 +28,7 @@ export function VisitLink({ propertyId, visitors, views }: { propertyId: string;
           {n > 0 && (
             <span className="visit-card-faces" aria-hidden="true">
               {faces.map((x) => (
-                <Avatar key={x.v.id} name={x.account?.name ?? null} src={`/api/casa/${propertyId}/visitatori/${x.v.id}/foto`} />
+                <Avatar key={x.v.id} name={x.account?.name ?? null} src={x.call ? null : `/api/casa/${propertyId}/visitatori/${x.v.id}/foto`} />
               ))}
               {n > faces.length && <i>+{n - faces.length}</i>}
             </span>

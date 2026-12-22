@@ -13733,6 +13733,7 @@ label.prop-check {
 }
 .vis-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.2rem;
   margin: 0.4rem 0 0;
   padding: 0;
@@ -13740,7 +13741,7 @@ label.prop-check {
 }
 @media (min-width: 1000px) {
   .vis-list {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 1rem;
   }
 }
@@ -13830,7 +13831,8 @@ label.prop-check {
 }
 .vis-contacts {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 0.5rem;
 }
 .vis-btn {
@@ -15073,4 +15075,24 @@ label.prop-check {
 }
 .segr h2 span {
   display: block;
+}
+
+/* Chi è interessato: cosa ha detto alla segretaria virtuale */
+.vis-call {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.8rem 0.9rem;
+  border-radius: 14px;
+  background: #fff;
+}
+.vis-call dt {
+  color: var(--app-muted);
+  font-size: 0.8rem;
+}
+.vis-call dd {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
