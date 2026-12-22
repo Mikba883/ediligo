@@ -29,10 +29,10 @@ Poi apri http://localhost:3000.
 
 ## Sito in arrivo
 
-Finché il sito non apre, in produzione si vede solo la pagina `/in-arrivo` (al posto della home; gli altri indirizzi portano lì). La regola è in `proxy.ts`.
+Finché il sito non apre, sul dominio pubblico (ediligo.it) si vede solo la pagina `/in-arrivo` (al posto della home; gli altri indirizzi portano lì). La regola è in `proxy.ts`.
 
 - **Aprire il sito:** su Vercel, `SITO_APERTO=1` nelle variabili d'ambiente di Production, poi un nuovo deploy.
-- **Vederlo prima:** entra da `/admin/accesso` (il sito resta aperto su quel browser), oppure usa le anteprime di Vercel e `npm run dev`, dove è sempre aperto.
+- **Vederlo prima:** apri `ediligo.vercel.app`, sempre aperto a chi ha il link e fuori da Google (i dati sono quelli veri). Su ediligo.it entra da `/admin/accesso` (il sito resta aperto su quel browser), oppure usa le anteprime di Vercel e `npm run dev`, dove è sempre aperto.
 
 ## App sul telefono (PWA)
 

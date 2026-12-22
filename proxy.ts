@@ -3,11 +3,14 @@ import { ADMIN_COOKIE, readAdminValue } from "@/lib/admin";
 
 // Sito in arrivo: finché non apriamo, sul sito pubblico si vede solo la pagina /in-arrivo.
 // Per aprire: SITO_APERTO=1 su Vercel (Production) e un nuovo deploy. SITO_APERTO=0 lo chiude ovunque (per provarlo).
-// Restano aperti in sviluppo e nelle anteprime di Vercel, e per chi è entrato da /admin/accesso.
-function closed(): boolean {
+// Restano aperti in sviluppo, sugli indirizzi *.vercel.app (ediligo.vercel.app e le anteprime: è il sito di prova,
+// fuori da Google) e per chi è entrato da /admin/accesso.
+const isTest = (req: NextRequest) => /\.vercel\.app(:\d+)?$/i.test(req.headers.get("host") ?? "");
+
+function closed(req: NextRequest): boolean {
   if (process.env.SITO_APERTO === "1") return false;
   if (process.env.SITO_APERTO === "0") return true;
-  return process.env.NODE_ENV === "production" && process.env.VERCEL_ENV !== "preview";
+  return process.env.NODE_ENV === "production" && process.env.VERCEL_ENV !== "preview" && !isTest(req);
 }
 
 // Quello che serve anche a sito chiuso: solo l'admin.
@@ -15,7 +18,11 @@ const OPEN = ["/admin", "/api/admin"];
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  if (!closed()) return NextResponse.next();
+  if (!closed(req)) {
+    const res = NextResponse.next();
+    if (isTest(req)) res.headers.set("X-Robots-Tag", "noindex");
+    return res;
+  }
   if (OPEN.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return NextResponse.next();
   if (readAdminValue(req.cookies.get(ADMIN_COOKIE)?.value)) return NextResponse.next();
   if (pathname.startsWith("/api/")) {
