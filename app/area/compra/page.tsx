@@ -8,7 +8,7 @@ import { InstallInvite } from "@/components/InstallApp";
 import { Icon } from "@/components/Icon";
 import { day, loadCasa } from "@/lib/casa-data";
 import { buyerHistory, findByCodice, getBuyer, normCodice } from "@/lib/compratori";
-import { listingPhoto, listingTitle } from "@/lib/listing";
+import { listingMap, listingPhoto, listingTitle } from "@/lib/listing";
 import { euro } from "@/lib/site";
 import { annuncioOf, comuneOf } from "@/lib/vendita";
 
@@ -113,12 +113,8 @@ export default async function CompraPage({ searchParams }: { searchParams: Promi
                     <li key={v.id}>
                       <Link href={`/area/compra/casa/${p.id}`} className="buy-hcard">
                         <span className="buy-hcard-img">
-                          {foto ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={foto} alt="" />
-                          ) : (
-                            <Image src="/immagini/annunci/annunci-02-soggiorno.jpg" alt="" fill sizes="120px" />
-                          )}
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={foto ?? listingMap(p, true)} alt="" />
                         </span>
                         <span className="buy-hcard-text">
                           <strong>{listingTitle(p)}</strong>

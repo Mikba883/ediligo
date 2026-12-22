@@ -76,6 +76,7 @@ Prezzi dei pacchetti: `lib/site.ts`.
 ## Indirizzi e verifica del cellulare
 
 - **Indirizzi:** `/api/geocode` cerca l'indirizzo nel Comune di Milano con OpenStreetMap (Nominatim) e assegna la zona più vicina. Nominatim va bene per il prototipo (max 1 richiesta al secondo, niente autocompletamento); per la produzione serve Google Places o Mapbox, e con i dati OMI reali i confini ufficiali delle zone.
+- **Foto della casa:** la carica il proprietario dalla scheda dell'immobile. Finché non c'è si vede una mappa stilizzata (`lib/mappa-casa.ts`), disegnata una volta con i dati di OpenStreetMap (Nominatim per l'indirizzo, Overpass per strade e palazzi) e salvata in `properties.house.mappa`. Chi compra vede solo la zona, senza segnaposto e con il centro spostato. Se i server non rispondono compare un disegno generico e si riprova dopo un'ora. Con tanti immobili serve un servizio a pagamento.
 - **Codice SMS:** `/api/otp/send` e `/api/otp/verify` usano Twilio Verify (`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VERIFY_SERVICE_SID`). Senza Twilio, con `OTP_DEMO=1` (o in sviluppo) la verifica è in modalità prova: nessun SMS, codice `123456`, e la pagina lo dice. In produzione senza Twilio e senza `OTP_DEMO` la verifica è disattivata.
 - Dopo la verifica il contatto viene salvato su Supabase con `phone_verified = true` (migrazione `0002_phone_verified.sql`).
 

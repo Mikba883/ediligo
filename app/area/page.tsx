@@ -8,7 +8,7 @@ import { Icon } from "@/components/Icon";
 import { isPremium, planLabel } from "@/lib/area";
 import { houseName, loadCasa } from "@/lib/casa-data";
 import { euro, unico } from "@/lib/site";
-import { comuneOf, DEFAULT_CASA, fotoCasa, houseState, OFFERTA_IMG, STEPS } from "@/lib/vendita";
+import { comuneOf, fotoCasa, houseState, mappaCasa, OFFERTA_IMG, STEPS } from "@/lib/vendita";
 
 // Tab "Vendi", come la home di un'app: le schede dei tuoi immobili con la foto (quello della consulenza c'è già),
 // i servizi in riquadri colorati e, in fondo, "Aggiungi un immobile" (in alto solo per chi non ne ha ancora). Tocchi la scheda e si aprono i 5 passi.
@@ -93,12 +93,8 @@ export default async function VendiPage({ searchParams }: { searchParams: Promis
               <li key={p.id}>
                 <Link href={`/area/casa/${p.id}`} className="prop-row">
                   <span className="prop-row-img">
-                    {foto ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={foto} alt="" />
-                    ) : (
-                      <Image src={DEFAULT_CASA} alt="" fill sizes="72px" />
-                    )}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={foto ?? mappaCasa(p, true)} alt="" />
                     <span className={`plan-pill ${isPremium(p) ? "is-premium" : "is-free"}`}>{planLabel(p)}</span>
                   </span>
                   <span className="prop-row-text">

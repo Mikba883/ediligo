@@ -2,6 +2,7 @@ import { randomInt } from "node:crypto";
 import { codiceTaken, patchHouse, type Property } from "@/lib/accounts";
 import { isPremium, missingRequired, REQUIRED } from "@/lib/area";
 import { listDocs, type HouseDoc } from "@/lib/documents";
+import { mappaVersion } from "@/lib/mappa-casa";
 
 // L'app del venditore: i 5 passi della vendita e i dati nuovi della casa, salvati in properties.house.
 
@@ -98,8 +99,8 @@ export async function houseState(accountId: string, p: Property): Promise<{ docs
 // Foto della prenotazione: diversa da quella del passo 1, così le due pagine non si confondono.
 export const OFFERTA_IMG = "/immagini/team/team-02-architetta-cantiere.jpg";
 
-// Foto della casa: quella caricata dal venditore, altrimenti una foto di Milano.
-export const DEFAULT_CASA = "/immagini/annunci/annunci-08-palazzo-milano.jpg";
+// Foto della casa: quella caricata dal venditore. Senza, si vede la mappa della zona (mai la foto di un'altra casa).
+export const mappaCasa = (p: Property, mini = false) => `/api/casa/${p.id}/mappa?v=${encodeURIComponent(mappaVersion(p))}${mini ? "&mini" : ""}`;
 export function fotoCasa(p: Property): string | null {
   const v = str(p.house?.foto);
   return v ? `/api/casa/${p.id}/foto?v=${encodeURIComponent(v)}` : null;
