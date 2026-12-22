@@ -107,6 +107,7 @@ export function Footer() {
         <nav aria-label="Link utili">
           <Link href="/compra-casa">Trova casa</Link>
           <Link href="/valuta">Valuta casa</Link>
+          <Link href="/app">Scarica l&apos;app</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/brand">Studio grafico</Link>
         </nav>

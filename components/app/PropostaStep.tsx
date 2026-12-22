@@ -21,7 +21,6 @@ export async function PropostaStep({ d, chosen }: { d: CasaData; chosen?: string
   const [docs, ids] = p && premium ? await Promise.all([listDocs(d.account.id, p.id), listIdDocs(d.account.id, p.id)]) : [[], []];
   // Chi ha chiesto la visita: da qui si sceglie con chi fare la proposta.
   const vis = p ? await listVisitors(p.id) : { visitors: [], opened: 0, views: 0 };
-  const nuovi = vis.visitors.filter((x) => x.v.seller_status === "nuovo").length;
   const buyers = vis.visitors
     .filter((x) => x.v.seller_status !== "non_interessato" && x.account?.name)
     .map((x) => ({
@@ -111,7 +110,7 @@ export async function PropostaStep({ d, chosen }: { d: CasaData; chosen?: string
 
   return (
     <>
-      {p && <VisitLink propertyId={p.id} requests={vis.visitors.length} nuovi={nuovi} views={vis.views} />}
+      {p && <VisitLink propertyId={p.id} visitors={vis.visitors} views={vis.views} />}
       {ready ? (
         <>
           {(warnings.length > 0 || owners > 1) && (

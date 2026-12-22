@@ -13,8 +13,9 @@ import { LogoMark } from "@/components/Logo";
 // la conversazione resta solo in questo browser (localStorage), una per casa.
 // Altre parti dell'area possono aprirla con un messaggio pronto: openChat("Vorrei un preventivo per…").
 
-// Il nome è quello del servizio, non di una persona: risponde un assistente virtuale (AI), e quando serve un operatore.
-export const AGENT = { name: "Supporto Ediligo", role: "Assistente virtuale (AI)" };
+// Il nome è quello del servizio, non di una persona. Il saluto va dritto al punto: che risponde un'AI lo dice, in piccolo,
+// la riga sotto il nome. Quella riga resta: chi scrive deve poterlo sapere (AI Act, articolo 50).
+export const AGENT = { name: "Supporto Ediligo", role: "Assistente AI" };
 
 const EVENT = "ediligo:chat";
 export const openChat = (text?: string) => window.dispatchEvent(new CustomEvent(EVENT, { detail: text ?? null }));
@@ -33,13 +34,24 @@ const lastRead = () => Number(localStorage.getItem(READ_KEY) ?? 0) || 0;
 const hhmm = (t: number) => new Date(t).toLocaleTimeString("it-IT", { timeZone: "Europe/Rome", hour: "2-digit", minute: "2-digit" });
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+const buying = () => window.location.pathname.startsWith("/area/compra");
+
 function hello(name: string | null): Msg {
+  const ciao = `Ciao${name ? ` ${name.split(" ")[0]}` : ""}! 👋`;
   return {
     from: "lei",
     at: Date.now(),
-    text: `Ciao${name ? ` ${name.split(" ")[0]}` : ""}! Qui è il ${AGENT.name}: sono un assistente virtuale, un'intelligenza artificiale, non una persona. Scrivimi qui per qualunque dubbio su documenti, piano o vendita: ti rispondo subito, e se serve ti passo a un collega in carne e ossa.`,
+    text: buying()
+      ? `${ciao} Hai trovato una casa che ti piace? Chiedimi come funziona la visita, i documenti o la proposta.`
+      : `${ciao} A che punto sei con la vendita? Chiedimi pure di documenti, costi o visite: ti rispondo subito.`,
   };
 }
+
+// Domande pronte sotto il saluto: un tocco e partono.
+const QUICK = {
+  vendi: ["Quali documenti mi servono?", "Quanto costa Ediligo?", "Da dove comincio?"],
+  compra: ["Come chiedo una visita?", "Pago una provvigione?", "Dove trovo il codice?"],
+};
 
 export function ChatWidget({ userName, houseId }: { userName: string | null; houseId: string | null }) {
   const key = `ediligo-chat-${houseId ?? "nessuna"}`;
@@ -262,6 +274,15 @@ export function ChatWidget({ userName, houseId }: { userName: string | null; hou
                   </time>
                 </div>
               ),
+            )}
+            {msgs.length === 1 && msgs[0].from === "lei" && !typing && (
+              <div className="chat-quick">
+                {QUICK[buying() ? "compra" : "vendi"].map((q) => (
+                  <button key={q} type="button" onClick={() => send(q)}>
+                    {q}
+                  </button>
+                ))}
+              </div>
             )}
             {typing && (
               <div className="chat-msg is-her chat-typing" aria-label="Sta scrivendo">

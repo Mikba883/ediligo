@@ -11,6 +11,7 @@ Servizi per chi vende casa da privato a Milano: quotazione con dati OMI, control
 | `/area` | Area riservata semplificata: 1 consulenza (con un primo semaforo dalle risposte), 2 documenti letti e incrociati, 3 richieste e moduli (in arrivo), 4 professionisti |
 | `/v1` | Home A (la precedente, per i test A/B): "Vendi casa da privato. Senza stress.", campo indirizzo come CTA principale, telefono con l'app, griglia dei servizi, calcolatore della provvigione (venditore e acquirente), tre passi, prezzi, domande, barra CTA fissa su telefono |
 | `/valuta` | "Scopri quanto vale casa tua": indirizzo (o link dell'annuncio) → analisi dell'indirizzo → domande, una per schermata → nome e cellulare → codice SMS → valutazione. Si può aprire già con l'indirizzo: `/valuta?indirizzo=Via...` |
+| `/app` | "Scarica l'app": bottone per installarla, passaggi per iPhone, Android e computer (codice QR), schermate vere, domande |
 | `/brand` | Studio grafico v2 (logo, colori, tinte dei servizi, caratteri) |
 | `/privacy` | Bozza di informativa, da validare con un legale |
 | `docs/studio-confronto.md` | Come è fatta la tabella di confronto della home (agenzia, fai da te, Ediligo) e perché |
