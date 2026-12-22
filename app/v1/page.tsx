@@ -33,7 +33,7 @@ const faqs = [
   },
   {
     q: "Devo dare a qualcuno le chiavi di casa?",
-    a: "No. Le visite le fai tu, quando vuoi tu. La segretaria AI ti manda solo persone già filtrate e prenota negli orari che hai scelto.",
+    a: "No. Le visite le fai tu, quando vuoi tu. È in arrivo la segretaria virtuale: risponde al posto tuo e ti manda le richieste, così il tuo numero resta privato.",
   },
 ];
 

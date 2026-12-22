@@ -7,6 +7,7 @@ import { MappaMilano } from "@/components/MappaMilano";
 import { PhoneHero } from "@/components/PhoneHero";
 import { SidePromo } from "@/components/SidePromo";
 import { SlideCta } from "@/components/SlideCta";
+import { Segretaria } from "@/components/Segretaria";
 import { SavingsReceipt } from "@/components/SavingsReceipt";
 import { Sigillo } from "@/components/Sigillo";
 import { Timeline, type Step } from "@/components/Timeline";
@@ -212,6 +213,8 @@ export default function Home() {
             <Confronto />
           </div>
         </section>
+
+        <Segretaria />
 
         <section className="section garanzia" aria-labelledby="garanzia-title">
           <div className="wrap garanzia-grid">
