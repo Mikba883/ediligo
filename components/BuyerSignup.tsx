@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
+import { markKnown, savePhone, savedPhone } from "@/lib/ingresso";
 import { BUDGET, MUTUO, TEMPI, type BuyerInput } from "@/lib/compratori-opzioni";
 
 // Il modulo di chi compra.
@@ -32,11 +33,14 @@ export function BuyerSignup({
   codice,
   initial,
   submitLabel,
+  onExists,
 }: {
   mode: "signup" | "profile";
   codice?: string | null;
   initial?: Partial<BuyerInput> | null;
   submitLabel?: string;
+  /** il numero ha già un account: senza, compare il link per entrare */
+  onExists?: () => void;
 }) {
   const router = useRouter();
   const [name, setName] = useState("");
@@ -53,6 +57,10 @@ export function BuyerSignup({
   const [exists, setExists] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const signup = mode === "signup";
+
+  useEffect(() => {
+    if (signup) setPhone((p) => p || savedPhone());
+  }, [signup]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -80,6 +88,9 @@ export function BuyerSignup({
       return;
     }
     if (data.exists) {
+      savePhone(phone);
+      markKnown();
+      if (onExists) return onExists();
       setExists(data.next ?? "/area/compra");
       setBusy(false);
       return;

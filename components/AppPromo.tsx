@@ -29,6 +29,8 @@ export function AppPromo() {
           <div className="apromo-stage" aria-hidden="true">
             <div className="apromo-phone">
               <div className="apromo-screen">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="apromo-wall" src="/immagini/telefono/sfondo.jpg" alt="" width={640} height={1067} />
                 <span className="apromo-time">9:41</span>
                 <div className="apromo-grid">
                   {Array.from({ length: 12 }, (_, i) =>

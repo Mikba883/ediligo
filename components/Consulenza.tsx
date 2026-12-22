@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
 import { QUESTIONS, type Answers } from "@/lib/consulenza";
+import { markKnown, savePhone, savedPhone } from "@/lib/ingresso";
 import { COMUNI_MILANO } from "@/lib/comuni-milano";
 
 // Il questionario della consulenza gratuita: una domanda per schermata, poi i contatti.
@@ -38,6 +39,8 @@ export function Consulenza() {
   useEffect(() => {
     titleRef.current?.focus();
   }, [step]);
+
+  useEffect(() => setPhone((p) => p || savedPhone()), []);
 
   const next = () => {
     setError("");
@@ -79,6 +82,8 @@ export function Consulenza() {
     }).catch(() => null);
     const data = (await res?.json().catch(() => null)) as { ok?: boolean; exists?: boolean; error?: string; propertyId?: string | null } | null;
     if (res?.ok && data?.exists) {
+      savePhone(phone);
+      markKnown();
       setSent("esiste");
       setBusy(false);
       return;

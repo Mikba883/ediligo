@@ -8,11 +8,13 @@ const agency = Math.round(PRICE * agencyRate * (1 + vatRate));
 
 type Mark = "si" | "no" | "forse";
 type Cell = { m?: Mark; t: string; big?: string };
-type Row = { label: string; note?: string; cells: [Cell, Cell, Cell]; total?: boolean };
+// short: il nome della riga su telefono, dove si vedono solo i segni.
+type Row = { label: string; short?: string; note?: string; cells: [Cell, Cell, Cell]; total?: boolean };
 
 const ROWS: Row[] = [
   {
     label: "Quanto paghi tu",
+    short: "Paghi tu",
     note: `casa da ${euro(PRICE)}`,
     cells: [
       { big: euro(agency), t: "provvigione 3% + IVA" },
@@ -22,6 +24,7 @@ const ROWS: Row[] = [
   },
   {
     label: "Quanto paga chi compra",
+    short: "Paga chi compra",
     cells: [
       { big: euro(agency), t: "di solito, 3% + IVA" },
       { t: "" },
@@ -30,6 +33,7 @@ const ROWS: Row[] = [
   },
   {
     label: "Sopralluogo di un tecnico",
+    short: "Un tecnico viene a casa",
     cells: [
       { m: "forse", t: "Dipende dall'agenzia" },
       { m: "no", t: "Nessuno" },
@@ -38,6 +42,7 @@ const ROWS: Row[] = [
   },
   {
     label: "Documenti controllati prima delle visite",
+    short: "Documenti controllati",
     note: "planimetria, visura, conformità, APE",
     cells: [
       { m: "forse", t: "Dipende dall'agenzia" },
@@ -55,6 +60,7 @@ const ROWS: Row[] = [
   },
   {
     label: "Proposta d'acquisto",
+    short: "Proposta già pronta",
     cells: [
       { m: "si", t: "Modulo dell'agenzia" },
       { m: "no", t: "Da scrivere da solo" },
@@ -63,6 +69,7 @@ const ROWS: Row[] = [
   },
   {
     label: "Documenti pronti per il notaio",
+    short: "Pronti per il notaio",
     cells: [
       { m: "si", t: "Sì" },
       { m: "no", t: "Li raccogli tu" },
@@ -70,7 +77,8 @@ const ROWS: Row[] = [
     ],
   },
   {
-    label: "Chi decide prezzo e visite",
+    label: "Decidi tu prezzo e visite",
+    short: "Decidi tu prezzo e visite",
     cells: [
       { m: "forse", t: "L'agenzia fa da filtro" },
       { m: "si", t: "Tu" },
@@ -79,24 +87,36 @@ const ROWS: Row[] = [
   },
   {
     label: "Totale provvigioni",
+    short: "Totale in due",
     note: "venditore + acquirente",
     total: true,
     cells: [
       { big: euro(agency * 2), t: "" },
-      { big: euro(0), t: "e tutti i rischi a te" },
+      { t: "" },
       { big: euro(unico.price), t: "tutto controllato" },
     ],
   },
 ];
 
 const COLS = [
-  { name: "Agenzia", sub: "tradizionale" },
-  { name: "Da privato", sub: "senza Ediligo" },
-  { name: "Con Ediligo", sub: "da privato, con noi" },
+  { name: "Agenzia", short: "Agenzia", sub: "tradizionale" },
+  { name: "Da privato", short: "Da solo", sub: "senza Ediligo" },
+  { name: "Con Ediligo", short: "Ediligo", sub: "da privato, con noi" },
 ];
 
-const markIcon = { si: "check", no: "close", forse: "clock" } as const;
+const markIcon = { si: "check", no: "close", forse: "tilde" } as const;
 const markLabel = { si: "Sì", no: "No", forse: "Dipende" } as const;
+
+// Due testi, uno per il computer e uno per il telefono: se ne vede (e legge) sempre uno solo.
+function Both({ long, short }: { long: string; short?: string }) {
+  if (!short || short === long) return long;
+  return (
+    <>
+      <span className="cmp-long">{long}</span>
+      <span className="cmp-short">{short}</span>
+    </>
+  );
+}
 
 export function Confronto() {
   return (
@@ -110,7 +130,9 @@ export function Confronto() {
             {COLS.map((c, i) => (
               <th key={c.name} scope="col" className={i === 2 ? "cmp-us" : undefined}>
                 {i === 2 && <span className="cmp-best">Consigliato</span>}
-                <strong>{c.name}</strong>
+                <strong>
+                  <Both long={c.name} short={c.short} />
+                </strong>
                 <span>{c.sub}</span>
               </th>
             ))}
@@ -120,7 +142,7 @@ export function Confronto() {
           {ROWS.map((r) => (
             <tr key={r.label} className={r.total ? "cmp-total" : undefined}>
               <th scope="row">
-                {r.label}
+                <Both long={r.label} short={r.short} />
                 {r.note && <small>{r.note}</small>}
               </th>
               {r.cells.map((c, i) => (
@@ -142,6 +164,16 @@ export function Confronto() {
           ))}
         </tbody>
       </table>
+      <ul className="cmp-key" aria-hidden="true">
+        {(["si", "forse", "no"] as const).map((m) => (
+          <li key={m}>
+            <span className={`cmp-mark is-${m}`}>
+              <Icon name={markIcon[m]} size={12} stroke={3} />
+            </span>
+            {markLabel[m]}
+          </li>
+        ))}
+      </ul>
       <p className="small muted cmp-foot">
         Provvigione indicativa: a Milano un&apos;agenzia chiede di solito il 3% + IVA a chi vende e a chi compra. Il pacchetto
         Ediligo non comprende notaio, imposte ed eventuali pratiche da sistemare, sempre su preventivo.

@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { markKnown, savePhone, savedPhone } from "@/lib/ingresso";
 
 // Accesso con il cellulare: niente password, arriva un codice via SMS.
-// signup: dove nasce l'account (valutazione nella home A, consulenza nella home B).
-export function AccountLogin({ signup = "valuta" }: { signup?: "valuta" | "consulenza" | "compra" } = {}) {
+// Senza onNew (area /casa) il testo rimanda alla valutazione. Con onNew (ingresso di /area): cosa fare se il numero è nuovo.
+export function AccountLogin({ onNew }: { onNew?: (justVerified: boolean) => void } = {}) {
   const router = useRouter();
   const [phone, setPhone] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -15,6 +16,8 @@ export function AccountLogin({ signup = "valuta" }: { signup?: "valuta" | "consu
   const [demo, setDemo] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => setPhone((p) => p || savedPhone()), []);
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
@@ -51,7 +54,13 @@ export function AccountLogin({ signup = "valuta" }: { signup?: "valuta" | "consu
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) return setError(json.error ?? "Codice non valido.");
+      if (json.isNew) {
+        savePhone(phone);
+        if (onNew) return onNew(true);
+        return setError("Non troviamo un account con questo numero. Lo crei con la valutazione gratis, qui sotto.");
+      }
       if (!json.account) return setError("Gli account non sono ancora attivi. Riprova più tardi.");
+      markKnown();
       router.refresh();
     } catch {
       setError("Sei offline. Controlla la connessione e riprova.");
@@ -62,13 +71,10 @@ export function AccountLogin({ signup = "valuta" }: { signup?: "valuta" | "consu
 
   return (
     <div className="login-card">
-      {signup === "compra" ? (
+      {onNew ? (
         <>
-          <h1>Entra nell&apos;app</h1>
-          <p className="sub">
-            Entra con il cellulare con cui ti sei registrato. Niente password: ti mandiamo un codice via SMS e ritrovi le case che
-            hai visto e le tue richieste di visita.
-          </p>
+          <h1>Bello rivederti</h1>
+          <p className="sub">Scrivi il cellulare con cui ti sei registrato. Niente password: ti mandiamo un codice via SMS.</p>
         </>
       ) : (
         <>
@@ -145,14 +151,10 @@ export function AccountLogin({ signup = "valuta" }: { signup?: "valuta" | "consu
 
       <p className="small muted login-new">
         Non hai ancora un account?{" "}
-        {signup === "compra" ? (
-          <>
-            <Link href="/compra-casa#registrati">Registrati gratis</Link>: un minuto e sei dentro.
-          </>
-        ) : signup === "consulenza" ? (
-          <>
-            <Link href="/consulenza">Chiedi la consulenza gratuita</Link>: l&apos;account nasce lì.
-          </>
+        {onNew ? (
+          <button type="button" className="link-btn" onClick={() => onNew(false)}>
+            Crealo ora
+          </button>
         ) : (
           <>
             <Link href="/valuta">Fai la valutazione gratis</Link>: l&apos;account nasce lì.
@@ -171,6 +173,7 @@ export function LogoutButton({ className = "btn btn-soft", to, children }: { cla
       type="button"
       className={className}
       onClick={async () => {
+        markKnown();
         await fetch("/api/esci", { method: "POST" }).catch(() => {});
         if (to) {
           router.push(to);

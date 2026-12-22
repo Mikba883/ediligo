@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ChatWidget } from "@/components/ChatWidget";
 import { Icon } from "@/components/Icon";
+import { KnownDevice } from "@/components/KnownDevice";
 import { Logo } from "@/components/Logo";
 import { PremiumModal } from "@/components/PremiumModal";
 import { Avatar } from "@/components/app/Avatar";
@@ -84,6 +85,7 @@ export function AppShell({
         </Link>
       </nav>
 
+      <KnownDevice />
       <PremiumModal propertyId={pid} />
       <ChatWidget userName={d.account.name} houseId={pid} />
     </div>

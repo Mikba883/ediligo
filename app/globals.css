@@ -574,6 +574,8 @@ p {
     width: 220px;
     font-size: 0.76rem;
   }
+  /* Su telefono niente avvisi: coprivano la foto della casa */
+  .toast-1,
   .toast-2 {
     display: none;
   }
@@ -3265,6 +3267,10 @@ textarea.input {
   overflow: hidden;
 }
 .app-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
 }
 .app-photo::after {
@@ -10011,71 +10017,93 @@ label.prop-check {
 .cmp-total .cmp-big {
   font-size: 1.9rem;
 }
-.cmp-total td:nth-child(2) .cmp-big {
-  color: var(--bad);
-  text-decoration: line-through;
-  text-decoration-thickness: 2px;
-}
 .cmp-foot {
   margin-top: 1rem;
   text-align: center;
 }
+.cmp-short,
+.cmp-key {
+  display: none;
+}
+/* Telefono: una riga per voce, nome a sinistra e tre segni. Tutta la tabella sta in uno schermo, senza testi nelle celle. */
 @media (max-width: 720px) {
-  .cmp,
-  .cmp thead,
-  .cmp tbody {
-    display: block;
-  }
-  .cmp tr {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .cmp-corner {
+  .cmp-long,
+  .cmp .cmp-text,
+  .cmp thead th > span:last-child,
+  .cmp tbody th small,
+  .cmp-best {
     display: none;
   }
-  /* Su telefono resta fissa tutta l'intestazione (thead), non le singole celle */
-  .cmp thead {
-    position: sticky;
-    top: var(--sticky-top, 4rem);
-    z-index: 3;
-    background: white;
+  .cmp-short {
+    display: inline;
+  }
+  .cmp thead th > strong > span {
+    margin: 0;
+    font-size: inherit;
+    font-weight: inherit;
+    color: inherit;
+  }
+  .cmp th,
+  .cmp td {
+    height: 3.4rem;
+    padding: 0.3rem 0.15rem;
+  }
+  .cmp thead th,
+  .cmp-corner {
+    position: static;
   }
   .cmp thead th {
-    position: static;
-    padding: 0.8rem 0.3rem 0.7rem;
+    padding: 0.3rem 0.1rem;
   }
   .cmp thead th strong {
-    font-size: 1rem;
+    font-size: 0.95rem;
   }
-  .cmp thead th > span:last-child {
-    font-size: 0.7rem;
-  }
-  .cmp-best {
-    font-size: 0.6rem;
-    padding: 0.1rem 0.45rem;
+  .cmp-corner {
+    width: 34%;
   }
   .cmp tbody th {
-    grid-column: 1 / -1;
-    width: auto;
-    padding: 1rem 0.2rem 0.35rem;
-    border-bottom: 0;
-    background: white !important;
-    text-align: center;
+    width: 34%;
+    padding-right: 0.5rem;
+    font-size: 0.9rem;
+    line-height: 1.2;
   }
-  .cmp td {
-    padding: 0.5rem 0.35rem 0.9rem;
+  .cmp-mark {
+    width: 1.75rem;
+    height: 1.75rem;
+    margin: 0 auto;
   }
   .cmp-big {
-    font-size: 1.1rem;
+    font-size: 0.98rem;
+    white-space: nowrap;
+  }
+  .cmp-total th,
+  .cmp-total td {
+    height: 4.2rem;
+  }
+  .cmp-total th {
+    padding-left: 0.7rem;
   }
   .cmp-total .cmp-big {
-    font-size: 1.25rem;
+    font-size: 1.05rem;
   }
-  .cmp-text {
-    font-size: 0.78rem;
+  .cmp-key {
+    display: flex;
+    justify-content: center;
+    gap: 1.3rem;
+    margin: 1.1rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.85rem;
+    color: var(--ink-2);
   }
-  .cmp tbody tr:last-child .cmp-us {
-    border-radius: 0 0 var(--r-s) var(--r-s);
+  .cmp-key li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .cmp-key .cmp-mark {
+    width: 1.35rem;
+    height: 1.35rem;
   }
 }
 
@@ -13955,12 +13983,30 @@ label.prop-check {
   background: #00302a;
   transform: translateX(-50%);
 }
+.apromo-wall {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.apromo-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(0, 73, 62, 0.72), rgba(0, 73, 62, 0.38));
+}
 .apromo-screen {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   min-height: 600px;
   padding: 1.1rem 1.1rem 0;
   border-radius: 38px 38px 0 0;
   background: var(--mint);
-  color: var(--ink);
+  color: #fff;
 }
 .apromo-time {
   display: block;
@@ -13984,13 +14030,13 @@ label.prop-check {
   width: 100%;
   aspect-ratio: 1;
   border-radius: 31%;
-  background: rgba(0, 73, 62, 0.1);
+  background: rgba(255, 255, 255, 0.5);
 }
 .apromo-app u {
   width: 60%;
   height: 5px;
   border-radius: 9px;
-  background: rgba(0, 73, 62, 0.12);
+  background: rgba(255, 255, 255, 0.7);
 }
 .apromo-app.is-us {
   position: relative;
@@ -14007,6 +14053,7 @@ label.prop-check {
   margin-top: 0.45rem;
   font-size: 0.8rem;
   line-height: 1;
+  text-shadow: 0 1px 4px rgba(0, 48, 42, 0.8);
 }
 /* L'icona "atterra" quando la sezione entra nello schermo (dove il browser lo sa fare) */
 @supports (animation-timeline: view()) {
@@ -14155,4 +14202,110 @@ label.prop-check {
     padding-bottom: calc(1.4rem + env(safe-area-inset-bottom));
     border-radius: 28px 28px 0 0;
   }
+}
+
+/* Ingresso nell'app: hai già un account o sei nuovo? */
+.ing {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding: calc(1rem + env(safe-area-inset-top)) 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
+}
+.ing-top {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  min-height: 44px;
+}
+.ing-top .logo {
+  grid-column: 2;
+  justify-self: center;
+}
+.ing-back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  cursor: pointer;
+}
+.ing-body {
+  width: min(440px, 100%);
+  margin: auto;
+  padding: 2rem 0;
+}
+.ing-body.is-wide {
+  width: min(620px, 100%);
+}
+.ing-body h1 {
+  font-size: clamp(2.1rem, 8vw, 2.8rem);
+}
+.ing-body h1:focus {
+  outline: none;
+}
+.ing-body .sub {
+  margin-top: 0.8rem;
+}
+.ing-list {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: 1.8rem;
+}
+.ing-opt {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  min-height: 88px;
+  padding: 1rem 1.1rem;
+  border: 0;
+  border-radius: var(--r-m);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.ing-opt:hover {
+  background: var(--mint);
+}
+.ing-opt > span:nth-child(2) {
+  flex: 1;
+  display: grid;
+  line-height: 1.35;
+}
+.ing-opt strong {
+  font-size: 1.12rem;
+}
+.ing-opt small {
+  color: var(--ink-2);
+  font-size: 0.92rem;
+}
+.ing-opt-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: #fff;
+}
+.ing-opt.is-main {
+  background: var(--blue);
+}
+.ing-opt.is-main:hover {
+  background: var(--blue-dark);
+}
+.ing-opt.is-main small {
+  color: var(--ink);
+}
+.ing .login-card {
+  max-width: none;
+  padding: 0;
+  background: none;
+}
+.ing-form {
+  margin-top: 1.6rem;
 }
