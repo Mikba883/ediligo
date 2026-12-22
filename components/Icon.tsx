@@ -45,6 +45,9 @@ const paths: Record<string, string> = {
   search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4",
   mail: "M4 6h16v12H4zM4 7l8 6 8-6",
   chevron: "M9 6l6 6-6 6",
+  share: "M12 15V3M8 6.5 12 3l4 3.5M8 10H5v11h14V10h-3",
+  dots: "M5 12h.01M12 12h.01M19 12h.01",
+  mobile: "M7 3h10v18H7zM11 18h2",
   shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
 };
 

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Sei offline — Ediligo</title>
+    <style>
+      body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; background: #fff; color: #00493e; font-family: system-ui, sans-serif; text-align: center; }
+      main { padding: 2rem; max-width: 22rem; }
+      svg { width: 84px; height: 84px; }
+      h1 { margin: 1.4rem 0 0.5rem; font-size: 1.7rem; letter-spacing: -0.03em; }
+      p { margin: 0 0 1.6rem; color: #2e5a52; line-height: 1.5; }
+      button { border: 0; border-radius: 999px; padding: 1rem 2rem; background: #00e784; color: #00493e; font: inherit; font-weight: 700; cursor: pointer; }
+      button:focus-visible { outline: 3px solid #00493e; outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#d6ffea" /><g fill="none" stroke="#00493e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 15.3c0-.9.4-1.7 1.1-2.3l4.6-3.9a2.6 2.6 0 0 1 3.4 0l4.6 3.9c.7.6 1.1 1.4 1.1 2.3v6a2.9 2.9 0 0 1-2.9 2.9h-9a2.9 2.9 0 0 1-2.9-2.9z" /><path d="M13.4 19h5.2" /></g></svg>
+      <h1>Non c'è internet</h1>
+      <p>La tua casa è al sicuro. Controlla la connessione e riprova.</p>
+      <button type="button" onclick="location.reload()">Riprova</button>
+    </main>
+    <script>addEventListener("online", () => location.reload());</script>
+  </body>
+</html>

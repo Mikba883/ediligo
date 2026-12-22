@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Confronto } from "@/components/Confronto";
 import { Icon } from "@/components/Icon";
+import { AppPromo } from "@/components/AppPromo";
 import { MappaMilano } from "@/components/MappaMilano";
 import { PhoneHero } from "@/components/PhoneHero";
 import { SidePromo } from "@/components/SidePromo";
@@ -199,6 +200,8 @@ export default function Home() {
             <Timeline steps={steps} />
           </div>
         </section>
+
+        <AppPromo />
 
         <section className="section section-tight" id="confronto" aria-labelledby="confronto-title">
           <div className="wrap">

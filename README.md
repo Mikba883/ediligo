@@ -34,6 +34,15 @@ Finché il sito non apre, in produzione si vede solo la pagina `/in-arrivo` (al 
 - **Aprire il sito:** su Vercel, `SITO_APERTO=1` nelle variabili d'ambiente di Production, poi un nuovo deploy.
 - **Vederlo prima:** entra da `/admin/accesso` (il sito resta aperto su quel browser), oppure usa le anteprime di Vercel e `npm run dev`, dove è sempre aperto.
 
+## App sul telefono (PWA)
+
+Il sito si installa come un'app: icona sulla schermata Home, a tutto schermo, si apre su `/area`. Niente store.
+
+- `app/manifest.ts` (nome, icone, pagina iniziale), `public/icone/` (si rigenerano con `npm run build-icone`, serve Playwright), `public/sw.js` e `public/offline.html` (solo la pagina "Non c'è internet": nessun dato personale resta sul telefono).
+- Inviti: sezione in home (`components/AppPromo.tsx`), foglio dopo il login sul telefono, al massimo una volta al mese, e riga nell'Account (`components/InstallApp.tsx`). Android apre la finestra del browser, iPhone mostra i passaggi, il computer un codice QR.
+- L'app resta legata all'indirizzo da cui si installa: usare sempre il dominio definitivo.
+- Su iPhone l'app può chiedere di nuovo il login: gli SMS (Twilio) devono essere attivi.
+
 ## Mappa di Milano
 
 La mappa 3D della home (`public/mappa/milano.svg` e `data/mappa-milano.json`) si genera con `npm run build-mappa` da: confini ISTAT dei comuni della Città metropolitana (openpolis/geojson-italy, CC BY 4.0), autostrade e tangenziali di Natural Earth (pubblico dominio) e zone OMI di Milano. I file di partenza sono in `data/geo-raw/`.
