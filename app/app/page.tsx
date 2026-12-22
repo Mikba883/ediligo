@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 const SHOTS = [
   { img: "casa", bg: "var(--mint)", title: "La tua casa, passo per passo", text: "Sai sempre a che punto sei e qual è la prossima cosa da fare." },
   { img: "documenti", bg: "var(--butter)", title: "I documenti con una foto", text: "Li fotografi e li carichi. L'app ti dice cosa manca." },
-  { img: "visite", bg: "var(--peach)", title: "Chi vuole vederla", text: "Budget, mutuo e tempi di chi chiede la visita, prima di richiamarlo." },
+  { img: "visite", bg: "var(--peach)", title: "Chi è interessato alla tua casa", text: "Budget, mutuo e tempi di chi chiede la visita, prima di richiamarlo." },
 ];
 
 const FAQS = [
