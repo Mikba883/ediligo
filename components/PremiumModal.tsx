@@ -119,7 +119,7 @@ export function PremiumModal({ propertyId }: { propertyId: string | null }) {
             </div>
 
             <button type="button" className="btn btn-blue btn-lg pm-pay" onClick={pay} disabled={state === "paying" || !propertyId}>
-              {state === "paying" ? "Attivazione…" : `Paga ${euro(unico.price)}`}
+              {state === "paying" ? "Attivazione…" : `Prenota a ${euro(unico.price)}`}
             </button>
             {state === "error" && (
               <p className="small pm-error" role="alert">

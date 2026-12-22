@@ -9,7 +9,7 @@ import { Icon } from "@/components/Icon";
 import { fmtPhone, isPremium } from "@/lib/area";
 import { houseName, loadCasa } from "@/lib/casa-data";
 import { BUDGET, MUTUO, SELLER_STATUS, TEMPI, labelOf, listVisitors } from "@/lib/compratori";
-import { codiceOf } from "@/lib/vendita";
+import { codiceOf, houseState } from "@/lib/vendita";
 
 // "Chi vuole vederla": le persone che hanno aperto la casa con il codice e hanno chiesto la visita.
 // Per ognuna: profilo (budget, mutuo, tempi, zona), messaggio, chiama / WhatsApp / email, e il feedback del venditore.
@@ -30,14 +30,19 @@ export default async function Visitatori({ params }: { params: Promise<{ id: str
   const p = d.active;
   if (!p || p.id !== id) notFound();
 
-  const { visitors, opened, views } = await listVisitors(p.id);
+  const [list, { states, current }] = await Promise.all([listVisitors(p.id), houseState(d.account.id, p)]);
+  const { opened, views } = list;
+  // Prima chi aspetta una risposta, in fondo chi ha detto no; a pari merito, le richieste più recenti.
+  const rank = (s: string) => (s === "nuovo" ? 0 : s === "non_interessato" ? 2 : 1);
+  const visitors = [...list.visitors].sort((a, b) => rank(a.v.seller_status) - rank(b.v.seller_status));
+  const onlySeen = Math.max(0, opened - visitors.length);
   const code = codiceOf(p);
   const live = isPremium(p) && Boolean(code);
   const nuovi = visitors.filter((v) => v.v.seller_status === "nuovo").length;
   const first = (n: string | null | undefined) => n?.split(" ")[0] ?? "";
 
   return (
-    <AppShell d={d} tab="vendi" back={{ href: `/area/casa/${p.id}`, label: "Torna alla casa" }} title="Chi vuole vederla" propertyId={p.id}>
+    <AppShell d={d} tab="vendi" back={{ href: `/area/casa/${p.id}`, label: "Torna alla casa" }} title="Chi vuole vederla" propertyId={p.id} steps={{ propertyId: p.id, open: null, states, current: current.id }}>
       <div className="app-hello">
         <p className="app-kicker">{houseName(p)}</p>
         <h1>Chi vuole vederla</h1>
@@ -46,11 +51,7 @@ export default async function Visitatori({ params }: { params: Promise<{ id: str
       <ul className="vis-stats">
         <li className="tone-sky">
           <b>{views}</b>
-          <span>{views === 1 ? "apertura" : "aperture"} dell&apos;annuncio</span>
-        </li>
-        <li className="tone-butter">
-          <b>{opened}</b>
-          <span>{opened === 1 ? "persona" : "persone"} con il codice</span>
+          <span>{views === 1 ? "volta vista" : "volte vista"}</span>
         </li>
         <li className="tone-lilac">
           <b>{visitors.length}</b>
@@ -158,6 +159,13 @@ export default async function Visitatori({ params }: { params: Promise<{ id: str
                   )}
                 </div>
 
+                {v.seller_status !== "non_interessato" && (
+                  <Link href={`/area/casa/${p.id}/proposta?con=${v.id}`} className="vis-prop">
+                    <Icon name="key" size={16} /> Prepara la proposta{account?.name ? ` con ${first(account.name)}` : ""}
+                    <Icon name="chevron" size={16} />
+                  </Link>
+                )}
+
                 <VisitorFeedback
                   propertyId={p.id}
                   viewId={v.id}
@@ -179,6 +187,16 @@ export default async function Visitatori({ params }: { params: Promise<{ id: str
             trovi qui con il suo profilo e i contatti per richiamarlo.
           </p>
         </div>
+      )}
+
+      {onlySeen > 0 && (
+        <p className="vis-seen">
+          <Icon name="search" size={16} />
+          <span>
+            {onlySeen === 1 ? "Un'altra persona ha" : `Altre ${onlySeen} persone hanno`} guardato la casa senza chiedere la visita. Il nome e i
+            contatti li vedi solo quando la chiedono.
+          </span>
+        </p>
       )}
 
       <p className="small muted vis-privacy">

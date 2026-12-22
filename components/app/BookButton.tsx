@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { Caricamento } from "@/components/Caricamento";
 
 // "Prenota": attiva subito Premium sulla casa (il pagamento online arriva dopo: ti contattiamo noi per il saldo)
 // e porta al passo del sopralluogo, dove vedi l'architetto assegnato.
@@ -23,6 +24,12 @@ export function BookButton({ propertyId, next, className, children }: { property
 
   return (
     <>
+      {state === "busy" && (
+        <Caricamento
+          title="Prenotiamo la visita"
+          lines={["Registriamo la prenotazione…", "Attiviamo il Supporto Completo…", "Apriamo il tuo primo passo…"]}
+        />
+      )}
       <button type="button" className={className} onClick={book} disabled={state === "busy"}>
         {state === "busy" ? "Prenotazione…" : children}
       </button>

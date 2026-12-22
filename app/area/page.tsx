@@ -8,10 +8,10 @@ import { Icon } from "@/components/Icon";
 import { isPremium, planLabel } from "@/lib/area";
 import { houseName, loadCasa } from "@/lib/casa-data";
 import { euro, unico } from "@/lib/site";
-import { comuneOf, DEFAULT_CASA, fotoCasa, houseState, STEPS } from "@/lib/vendita";
+import { comuneOf, DEFAULT_CASA, fotoCasa, houseState, OFFERTA_IMG, STEPS } from "@/lib/vendita";
 
 // Tab "Vendi", come la home di un'app: le schede dei tuoi immobili con la foto (quello della consulenza c'è già),
-// "Aggiungi un immobile", e sotto i servizi in riquadri colorati. Tocchi la scheda e si aprono i 5 passi.
+// i servizi in riquadri colorati e, in fondo, "Aggiungi un immobile" (in alto solo per chi non ne ha ancora). Tocchi la scheda e si aprono i 5 passi.
 
 export const metadata: Metadata = {
   title: "Vendi — La tua app Ediligo",
@@ -35,6 +35,18 @@ export default async function VendiPage({ searchParams }: { searchParams: Promis
   const cards = await Promise.all(d.properties.map(async (p) => ({ p, s: await houseState(d.account.id, p) })));
   const main = d.properties[0] ?? null;
   const free = d.properties.find((p) => !isPremium(p)) ?? null;
+  const add = (
+    <Link href="/consulenza" className="prop-row prop-row-add">
+      <span className="prop-row-img prop-add-ico" aria-hidden="true">
+        <Icon name="plus" size={22} stroke={2.5} />
+      </span>
+      <span className="prop-row-text">
+        <strong>{main ? "Aggiungi immobile" : "Aggiungi il tuo immobile"}</strong>
+        <small>Due minuti di domande, poi lo trovi qui.</small>
+      </span>
+      <Icon name="chevron" size={18} />
+    </Link>
+  );
   const tileHref = (step: string) => (main ? `/area/casa/${main.id}/${step}` : "/consulenza");
 
   return (
@@ -55,7 +67,7 @@ export default async function VendiPage({ searchParams }: { searchParams: Promis
 
       {free && (
         <Link href={`/area/offerta?c=${free.id}`} className="promo">
-          <Image src={STEPS[0].img} alt="" fill sizes="(min-width: 1000px) 900px, 100vw" className="promo-img" />
+          <Image src={OFFERTA_IMG} alt="" fill sizes="(min-width: 1000px) 900px, 100vw" className="promo-img" />
           <span className="promo-text">
             <small>Il primo passo</small>
             <strong>Prenota la visita dell&apos;architetto</strong>
@@ -109,18 +121,7 @@ export default async function VendiPage({ searchParams }: { searchParams: Promis
               </li>
             );
           })}
-          <li>
-            <Link href="/consulenza" className="prop-row prop-row-add">
-              <span className="prop-row-img prop-add-ico" aria-hidden="true">
-                <Icon name="plus" size={22} stroke={2.5} />
-              </span>
-              <span className="prop-row-text">
-                <strong>{cards.length ? "Aggiungi un immobile" : "Aggiungi il tuo immobile"}</strong>
-                <small>Due minuti di domande, poi lo trovi qui.</small>
-              </span>
-              <Icon name="chevron" size={18} />
-            </Link>
-          </li>
+          {!main && <li>{add}</li>}
         </ul>
       </section>
 
@@ -154,6 +155,8 @@ export default async function VendiPage({ searchParams }: { searchParams: Promis
           </Link>
         </div>
       </section>
+
+      {main && <div className="app-section">{add}</div>}
 
       <InstallInvite />
     </AppShell>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { AreaLogin } from "@/components/AreaLogin";
+import { VisitLink } from "@/components/app/VisitLink";
 import { Icon } from "@/components/Icon";
 import { isPremium, planLabel } from "@/lib/area";
 import { houseName, loadCasa } from "@/lib/casa-data";
@@ -49,6 +50,7 @@ export default async function CasaPage({
       back={{ href: "/area", label: "Torna ai tuoi immobili" }}
       title="La tua casa"
       propertyId={p.id}
+      steps={{ propertyId: p.id, open: null, states, current: current.id }}
     >
       <div className="casa-layout">
         <section className="casa-top">
@@ -95,23 +97,7 @@ export default async function CasaPage({
                 <strong>{STEPS.find((s) => s.id === current.id)!.title}</strong>
               </span>
             </div>
-            <Link href={`/area/casa/${p.id}/visitatori`} className="casa-visit">
-              <span className="casa-visit-ico" aria-hidden="true">
-                <Icon name="users" size={20} />
-                {nuovi > 0 && <i>{nuovi}</i>}
-              </span>
-              <span>
-                <strong>Chi vuole vederla</strong>
-                <small>
-                  {vis.visitors.length
-                    ? `${vis.visitors.length} ${vis.visitors.length === 1 ? "richiesta" : "richieste"} di visita${nuovi ? ` · ${nuovi} da contattare` : ""}`
-                    : vis.opened
-                      ? `Aperta da ${vis.opened} ${vis.opened === 1 ? "persona" : "persone"} con il codice`
-                      : "Qui arrivano le richieste di visita"}
-                </small>
-              </span>
-              <Icon name="chevron" size={18} />
-            </Link>
+            <VisitLink propertyId={p.id} requests={vis.visitors.length} nuovi={nuovi} views={vis.views} />
           </div>
         </section>
 

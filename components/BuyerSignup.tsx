@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Caricamento } from "@/components/Caricamento";
 import { Icon } from "@/components/Icon";
 import { markKnown, savePhone, savedPhone } from "@/lib/ingresso";
 import { BUDGET, MUTUO, TEMPI, type BuyerInput } from "@/lib/compratori-opzioni";
@@ -124,6 +125,12 @@ export function BuyerSignup({
 
   return (
     <form className="bs-form" onSubmit={submit} noValidate>
+      {busy && signup && (
+        <Caricamento
+          title="Creiamo il tuo account"
+          lines={["Salviamo cosa cerchi…", "Prepariamo il tuo profilo…", "Apriamo la sezione Compra…"]}
+        />
+      )}
       {signup && (
         <div className="bs-grid">
           <label className="bs-in">

@@ -19,15 +19,29 @@ const inMonths = (m: number) => {
 };
 const inDays = (n: number) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 
-export function ProposalBuilder({ facts, known }: { facts: DraftFacts; known: { label: string; value: string }[] }) {
+// Chi ha chiesto la visita: si tocca il nome e la bozza si compila (il mutuo solo se l'ha detto nel suo profilo).
+type Buyer = { id: string; name: string; status: string; mortgage: boolean | null };
+
+export function ProposalBuilder({
+  facts,
+  known,
+  buyers = [],
+  chosen,
+}: {
+  facts: DraftFacts;
+  known: { label: string; value: string }[];
+  buyers?: Buyer[];
+  chosen?: string;
+}) {
+  const start = buyers.find((b) => b.id === chosen);
   const [kind, setKind] = useState<DraftKind>("proposta");
   const [f, setF] = useState<DraftFields>({
-    buyer: fullName(facts.buyerId),
+    buyer: start?.name ?? fullName(facts.buyerId),
     price: "",
     deposit: "",
     deedBy: inMonths(3),
     validUntil: inDays(7),
-    mortgage: false,
+    mortgage: start?.mortgage ?? false,
     mortgageDays: "45",
     extras: "",
   });
@@ -55,6 +69,24 @@ export function ProposalBuilder({ facts, known }: { facts: DraftFacts; known: { 
 
       <div className="prop-grid">
         <form className="phase-box prop-form" onSubmit={(e) => e.preventDefault()}>
+          {buyers.length > 0 && (
+            <div className="prop-who" role="group" aria-labelledby="h-prop-who">
+              <strong id="h-prop-who">Con chi la fai?</strong>
+              <div>
+                {buyers.map((b) => (
+                  <button
+                    key={b.id}
+                    type="button"
+                    aria-pressed={f.buyer.trim() === b.name.trim()}
+                    onClick={() => setF((x) => ({ ...x, buyer: b.name, mortgage: b.mortgage ?? x.mortgage }))}
+                  >
+                    {b.name}
+                    <small>{b.status}</small>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <h2>Le condizioni</h2>
           <label>
             Nome e cognome di chi compra

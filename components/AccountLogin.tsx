@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { Caricamento } from "@/components/Caricamento";
 import { markKnown, savePhone, savedPhone } from "@/lib/ingresso";
 
 // Accesso con il cellulare: niente password, arriva un codice via SMS.
@@ -16,6 +17,8 @@ export function AccountLogin({ onNew }: { onNew?: (justVerified: boolean) => voi
   const [demo, setDemo] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // Codice giusto: finché la pagina dell'area non è pronta resta la schermata di attesa.
+  const [entering, startEntering] = useTransition();
 
   useEffect(() => setPhone((p) => p || savedPhone()), []);
 
@@ -61,7 +64,7 @@ export function AccountLogin({ onNew }: { onNew?: (justVerified: boolean) => voi
       }
       if (!json.account) return setError("Gli account non sono ancora attivi. Riprova più tardi.");
       markKnown();
-      router.refresh();
+      startEntering(() => router.refresh());
     } catch {
       setError("Sei offline. Controlla la connessione e riprova.");
     } finally {
@@ -71,6 +74,7 @@ export function AccountLogin({ onNew }: { onNew?: (justVerified: boolean) => voi
 
   return (
     <div className="login-card">
+      {entering && <Caricamento title="Stai entrando" lines={["Codice giusto, apriamo la tua area…", "Carichiamo i tuoi immobili…"]} />}
       {onNew ? (
         <>
           <h1>Bello rivederti</h1>
