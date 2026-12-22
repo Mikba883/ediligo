@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createProperty, upsertAccount } from "@/lib/accounts";
+import { createProperty, phoneHasAccount, upsertAccount } from "@/lib/accounts";
 import { checkCode, normalizeItalianMobile } from "@/lib/otp";
 import { createReportToken } from "@/lib/report-token";
 import { SESSION_COOKIE, cookieOptions, createSessionValue } from "@/lib/session";
@@ -31,6 +31,10 @@ export async function POST(req: Request) {
   if (!(await checkCode(phone, code))) {
     return NextResponse.json({ error: "Codice non valido o scaduto. Controlla l'SMS o richiedine uno nuovo." }, { status: 400 });
   }
+
+  // Chi entra dal login con un numero mai visto non riceve un account vuoto: gli chiediamo se vende o compra.
+  // Lo diciamo solo dopo il codice SMS, così nessuno può scoprire chi è registrato.
+  if (body.login && (await phoneHasAccount(phone)) === false) return NextResponse.json({ ok: true, isNew: true });
 
   const account = await upsertAccount(phone, body.name);
   const house = body.house && typeof body.house === "object" ? (body.house as Record<string, unknown>) : null;

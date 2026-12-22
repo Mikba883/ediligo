@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { Icon } from "./Icon";
 
 // Il telefono con l'app: la casa, il suo valore e a che punto è la vendita.
@@ -8,7 +7,9 @@ export function PhoneHero() {
       <div className="phone" aria-hidden="true">
         <div className="screen">
           <div className="app-photo">
-            <Image src="/immagini/annunci/annunci-08-palazzo-milano.jpg" alt="" fill sizes="300px" priority />
+            {/* File semplice e leggero, senza next/image: è la prima foto che si vede e deve arrivare subito su ogni telefono. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/immagini/telefono/casa.jpg" alt="" width={900} height={600} fetchPriority="high" />
             <div className="app-photo-meta">
               <strong>Casa tua</strong>
               <span>Via Pacini 11, 92 m²</span>

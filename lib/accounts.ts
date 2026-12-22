@@ -70,6 +70,15 @@ export async function getAccount(phone: string): Promise<Account | null> {
   return acc ?? null;
 }
 
+// true / false, oppure null se il database non risponde (da non scambiare per "non ha un account").
+export async function phoneHasAccount(phone: string): Promise<boolean | null> {
+  const c = db();
+  if (!c) return null;
+  const res = await dbFetch(`${c.url}/accounts?select=id&phone=eq.${q(phone)}`, { headers: c.headers, cache: "no-store" });
+  if (!res.ok) return null;
+  return ((await res.json()) as unknown[]).length > 0;
+}
+
 export async function createProperty(
   accountId: string,
   house: Record<string, unknown>,
