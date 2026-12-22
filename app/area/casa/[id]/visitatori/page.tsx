@@ -35,7 +35,7 @@ export default async function Visitatori({ params }: { params: Promise<{ id: str
   // Prima chi aspetta una risposta, in fondo chi ha detto no; a pari merito, le richieste più recenti.
   const rank = (s: string) => (s === "nuovo" ? 0 : s === "non_interessato" ? 2 : 1);
   const visitors = [...list.visitors].sort((a, b) => rank(a.v.seller_status) - rank(b.v.seller_status));
-  const onlySeen = Math.max(0, opened - visitors.length);
+  const onlySeen = Math.max(0, opened - visitors.filter((x) => !x.call).length);
   const code = codiceOf(p);
   const live = isPremium(p) && Boolean(code);
   const nuovi = visitors.filter((v) => v.v.seller_status === "nuovo").length;
@@ -83,12 +83,12 @@ export default async function Visitatori({ params }: { params: Promise<{ id: str
 
       {visitors.length ? (
         <ul className="vis-list">
-          {visitors.map(({ v, account, profile, idOk }) => {
+          {visitors.map(({ v, account, profile, idOk, call }) => {
             const name = account?.name || "Senza nome";
             const phone = account?.phone ?? null;
-            const wa = phone
+            const wa = phone && (!call || /^\+(393|(?!39))/.test(phone))
               ? `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(
-                  `Ciao ${first(account?.name)}, sono il proprietario della casa ${code ?? ""} che hai visto su Ediligo. Quando ti andrebbe di venire a vederla?`,
+                  `Ciao ${first(account?.name)}, sono il proprietario della casa ${code ?? ""} ${call ? "per cui hai chiamato Ediligo" : "che hai visto su Ediligo"}. Quando ti andrebbe di venire a vederla?`,
                 )}`
               : null;
             const mail = profile?.email
@@ -98,11 +98,11 @@ export default async function Visitatori({ params }: { params: Promise<{ id: str
             return (
               <li key={v.id} className={`ui-card vis-card${v.seller_status === "nuovo" ? " is-new" : ""}`}>
                 <div className="vis-head">
-                  <Avatar name={name} src={`/api/casa/${p.id}/visitatori/${v.id}/foto`} className="vis-avatar" />
+                  <Avatar name={name} src={call ? null : `/api/casa/${p.id}/visitatori/${v.id}/foto`} className="vis-avatar" />
                   <span className="vis-who">
                     <strong>{name}</strong>
                     <small>
-                      Visita chiesta: {when(v.visit_requested_at!)}
+                      {call ? "Ha telefonato" : "Visita chiesta"}: {when(v.visit_requested_at!)}
                       {v.views > 1 ? ` · ${v.views} visualizzazioni` : ""}
                     </small>
                   </span>
@@ -112,7 +112,7 @@ export default async function Visitatori({ params }: { params: Promise<{ id: str
                 <ul className="vis-facts">
                   {profile?.budget && (
                     <li>
-                      <Icon name="euro" size={14} /> {labelOf(BUDGET, profile.budget)}
+                      <Icon name="euro" size={14} /> {call ? `Budget: ${profile.budget}` : labelOf(BUDGET, profile.budget)}
                     </li>
                   )}
                   {profile?.mutuo && (
@@ -138,6 +138,29 @@ export default async function Visitatori({ params }: { params: Promise<{ id: str
                 </ul>
 
                 {v.visit_message && <blockquote className="vis-msg">“{v.visit_message}”</blockquote>}
+
+                {call && (call.availability || call.offer || call.questions) && (
+                  <dl className="vis-call">
+                    {call.availability && (
+                      <div>
+                        <dt>Quando può venire</dt>
+                        <dd>{call.availability}</dd>
+                      </div>
+                    )}
+                    {call.offer && (
+                      <div>
+                        <dt>Ha proposto</dt>
+                        <dd>{call.offer}</dd>
+                      </div>
+                    )}
+                    {call.questions && (
+                      <div>
+                        <dt>Vuole sapere</dt>
+                        <dd>{call.questions}</dd>
+                      </div>
+                    )}
+                  </dl>
+                )}
 
                 <div className="vis-contacts">
                   {phone && (
