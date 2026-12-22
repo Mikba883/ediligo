@@ -7,6 +7,7 @@ import { InstallInvite } from "@/components/InstallApp";
 import { Icon } from "@/components/Icon";
 import { isPremium, planLabel } from "@/lib/area";
 import { houseName, loadCasa } from "@/lib/casa-data";
+import { mappaMissing } from "@/lib/mappa-casa";
 import { euro, unico } from "@/lib/site";
 import { comuneOf, fotoCasa, houseState, mappaCasa, OFFERTA_IMG, STEPS } from "@/lib/vendita";
 
@@ -84,35 +85,38 @@ export default async function VendiPage({ searchParams }: { searchParams: Promis
             I tuoi immobili
           </h2>
         </div>
-        <ul className="prop-rows">
+        <ul className={`house-cards${cards.length === 1 ? " is-one" : ""}`}>
           {cards.map(({ p, s }) => {
             const step = STEPS.find((x) => x.id === s.current.id)!;
             const done = s.states.filter((x) => x.done).length;
             const foto = fotoCasa(p);
             return (
               <li key={p.id}>
-                <Link href={`/area/casa/${p.id}`} className="prop-row">
-                  <span className="prop-row-img">
+                <Link href={`/area/casa/${p.id}`} className="house-card">
+                  <span className="house-card-photo">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={foto ?? mappaCasa(p, true)} alt="" />
+                    <img src={foto ?? mappaCasa(p)} alt="" />
                     <span className={`plan-pill ${isPremium(p) ? "is-premium" : "is-free"}`}>{planLabel(p)}</span>
+                    {!foto && !mappaMissing(p) && <span className="map-credit">© OpenStreetMap</span>}
                   </span>
-                  <span className="prop-row-text">
-                    <strong>{houseName(p)}</strong>
-                    <small>
-                      <Icon name="pin" size={13} /> {comuneOf(p) ?? "Milano"}
-                    </small>
-                    <span className="prop-row-step">
-                      <span className="prop-row-bar" aria-hidden="true">
-                        {s.states.map((x) => (
-                          <i key={x.id} className={x.done ? "is-done" : x.id === s.current.id ? "is-now" : ""} />
-                        ))}
-                      </span>
-                      <span className="prop-row-n">Passo {step.n} di 5 ·</span> <b>{step.title}</b>
+                  <span className="house-card-body">
+                    <strong className="house-card-name">{houseName(p)}</strong>
+                    <span className="house-card-city">
+                      <Icon name="pin" size={15} /> {comuneOf(p) ?? "Milano"}
+                    </span>
+                    <span className="house-card-bar" aria-hidden="true">
+                      {s.states.map((x) => (
+                        <i key={x.id} className={x.done ? "is-done" : x.id === s.current.id ? "is-now" : ""} />
+                      ))}
+                    </span>
+                    <span className="house-card-next">
+                      Passo {step.n} di 5: <b>{step.title}</b>
                       <span className="sr-only"> ({done} fatti)</span>
                     </span>
+                    <span className="house-card-go">
+                      Apri la tua casa <Icon name="arrow" size={18} />
+                    </span>
                   </span>
-                  <Icon name="chevron" size={18} />
                 </Link>
               </li>
             );

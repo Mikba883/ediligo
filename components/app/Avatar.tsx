@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { initials } from "@/lib/area";
 
 // Foto profilo, se c'è; altrimenti le iniziali. Dopo un caricamento si aggiorna da sola (evento sul window).
@@ -10,7 +10,10 @@ export const FOTO_EVENT = "ediligo:foto";
 export function Avatar({ name, className, src = "/api/foto/profilo" }: { name: string | null; className?: string; src?: string }) {
   const [v, setV] = useState(0);
   const [ok, setOk] = useState(true);
+  const img = useRef<HTMLImageElement>(null);
   useEffect(() => {
+    // La foto può risultare mancante prima che React sia pronto: in quel caso onError non arriva.
+    if (img.current?.complete && !img.current.naturalWidth) setOk(false);
     const on = () => {
       setOk(true);
       setV(Date.now());
@@ -22,7 +25,7 @@ export function Avatar({ name, className, src = "/api/foto/profilo" }: { name: s
     <span className={`avatar-img ${className ?? ""}`}>
       {ok ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`${src}${v ? `${src.includes("?") ? "&" : "?"}v=${v}` : ""}`} alt="" onError={() => setOk(false)} />
+        <img ref={img} src={`${src}${v ? `${src.includes("?") ? "&" : "?"}v=${v}` : ""}`} alt="" onError={() => setOk(false)} />
       ) : (
         initials(name)
       )}

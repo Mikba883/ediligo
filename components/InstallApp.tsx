@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@/components/Icon";
 import { LogoMark } from "@/components/Logo";
-import { promptInstall, useInstall, type InstallState } from "@/lib/install";
+import { promptInstall, useInstall, type Device, type InstallState } from "@/lib/install";
 
 // "Metti Ediligo sul telefono": il bottone (home), la riga nell'Account e l'invito dopo il login.
 // Dove il browser lo permette si apre la sua finestra "Installa"; altrimenti un foglio con i passaggi.
@@ -13,7 +13,7 @@ import { promptInstall, useInstall, type InstallState } from "@/lib/install";
 const SEEN = "ediligo_invito_app";
 const AGAIN_MS = 30 * 24 * 60 * 60 * 1000;
 
-export function InstallButton({ className }: { className?: string }) {
+export function InstallButton({ className, label = "Metti Ediligo sul telefono" }: { className?: string; label?: string }) {
   const s = useInstall();
   const [open, setOpen] = useState(false);
   if (s.installed)
@@ -25,7 +25,7 @@ export function InstallButton({ className }: { className?: string }) {
   return (
     <>
       <button type="button" className={className} onClick={() => start(s, () => setOpen(true))}>
-        <Icon name="mobile" size={20} /> Metti Ediligo sul telefono
+        <Icon name="mobile" size={20} /> {label}
       </button>
       {open && <InstallSheet s={s} onClose={() => setOpen(false)} />}
     </>
@@ -169,35 +169,41 @@ function Steps({ s, onClose }: { s: InstallState; onClose: () => void }) {
   return (
     <>
       <h2 id="inst-title">{ios ? "Tre tocchi e ci sei" : "Due tocchi e ci sei"}</h2>
-      <ol className="inst-steps">
-        {ios ? (
-          <>
-            <Step icon="share" title="Tocca Condividi">
-              È nella barra del browser. Se non lo vedi, tocca prima i tre puntini.
-            </Step>
-            <Step icon="plus" boxed title="Scegli «Aggiungi alla schermata Home»">
-              Scorri l&apos;elenco verso il basso per trovarlo.
-            </Step>
-            <Step icon="check" title="Tocca «Aggiungi»">
-              L&apos;icona verde compare tra le tue app.
-            </Step>
-          </>
-        ) : (
-          <>
-            <Step icon="dots" upright title="Apri il menu del browser">
-              I tre puntini, di solito in alto a destra.
-            </Step>
-            <Step icon="plus" boxed title="Scegli «Aggiungi a schermata Home»">
-              Su alcuni telefoni si chiama «Installa app».
-            </Step>
-          </>
-        )}
-      </ol>
+      <StepList ios={ios} />
       <p className="inst-note">La prima volta che la apri potrebbe chiederti di nuovo il codice via SMS.</p>
       <button type="button" className="btn btn-blue" onClick={onClose}>
         Ho capito
       </button>
     </>
+  );
+}
+
+function StepList({ ios }: { ios: boolean }) {
+  return (
+    <ol className="inst-steps">
+      {ios ? (
+        <>
+          <Step icon="share" title="Tocca Condividi">
+            È nella barra del browser. Se non lo vedi, tocca prima i tre puntini.
+          </Step>
+          <Step icon="plus" boxed title="Scegli «Aggiungi alla schermata Home»">
+            Scorri l&apos;elenco verso il basso per trovarlo.
+          </Step>
+          <Step icon="check" title="Tocca «Aggiungi»">
+            L&apos;icona verde compare tra le tue app.
+          </Step>
+        </>
+      ) : (
+        <>
+          <Step icon="dots" upright title="Apri il menu del browser">
+            I tre puntini, di solito in alto a destra.
+          </Step>
+          <Step icon="plus" boxed title="Scegli «Aggiungi a schermata Home»">
+            Su alcuni telefoni si chiama «Installa app».
+          </Step>
+        </>
+      )}
+    </ol>
   );
 }
 
@@ -215,13 +221,13 @@ function Step({ icon, title, boxed, upright, children }: { icon: string; title: 
   );
 }
 
-// Sul computer: il codice QR porta alla sezione dell'app nella home, sullo stesso indirizzo da cui stai guardando.
-function Desktop({ s }: { s: InstallState }) {
+// Il codice QR porta alla pagina dell'app, sullo stesso indirizzo da cui stai guardando.
+function AppQr() {
   const [qr, setQr] = useState<string | null>(null);
   useEffect(() => {
     let on = true;
     import("qrcode")
-      .then((q) => q.toDataURL(`${window.location.origin}/#app`, { margin: 0, width: 400, color: { dark: "#00493e", light: "#ffffff" } }))
+      .then((q) => q.toDataURL(`${window.location.origin}/app`, { margin: 0, width: 400, color: { dark: "#00493e", light: "#ffffff" } }))
       .then((url) => on && setQr(url))
       .catch(() => {});
     return () => {
@@ -229,18 +235,61 @@ function Desktop({ s }: { s: InstallState }) {
     };
   }, []);
   return (
+    <span className="inst-qr">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {qr && <img src={qr} alt={`Codice QR per aprire ${window.location.host} sul telefono`} width={200} height={200} />}
+    </span>
+  );
+}
+
+function Desktop({ s }: { s: InstallState }) {
+  return (
     <>
       <h2 id="inst-title">Inquadra con il telefono</h2>
-      <p>Apri la fotocamera, inquadra il codice e tocca «Metti Ediligo sul telefono».</p>
-      <span className="inst-qr">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {qr && <img src={qr} alt={`Codice QR per aprire ${window.location.host} sul telefono`} width={200} height={200} />}
-      </span>
+      <p>Apri la fotocamera, inquadra il codice e tocca «Scarica l&apos;app».</p>
+      <AppQr />
       {s.canPrompt && (
         <button type="button" className="inst-later" onClick={() => promptInstall()}>
           Oppure installala su questo computer
         </button>
       )}
     </>
+  );
+}
+
+// Pagina /app: i passaggi per iPhone, Android e computer. Si apre su quello del telefono che stai usando.
+const GUIDE = [
+  { id: "ios", label: "iPhone" },
+  { id: "android", label: "Android" },
+  { id: "desktop", label: "Computer" },
+] as const;
+
+export function InstallGuide() {
+  const s = useInstall();
+  const [picked, setPicked] = useState<Device | null>(null);
+  const on = picked ?? s.device ?? "ios";
+  return (
+    <div className="appg-guide">
+      <div className="appg-tabs" role="group" aria-label="Che dispositivo usi?">
+        {GUIDE.map((g) => (
+          <button key={g.id} type="button" aria-pressed={on === g.id} onClick={() => setPicked(g.id)}>
+            {g.label}
+          </button>
+        ))}
+      </div>
+      <div className="appg-panel" aria-live="polite">
+        {on === "desktop" ? (
+          <>
+            <p>Apri la fotocamera del telefono e inquadra il codice: arrivi su questa pagina, pronta per scaricare l&apos;app.</p>
+            <AppQr />
+          </>
+        ) : (
+          <>
+            <p>{on === "ios" ? "Apri questa pagina con Safari, poi:" : "Tocca «Scarica l'app» qui sopra. Se non parte da sola:"}</p>
+            <StepList ios={on === "ios"} />
+          </>
+        )}
+      </div>
+    </div>
   );
 }
