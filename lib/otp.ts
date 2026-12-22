@@ -20,7 +20,7 @@ export function normalizeItalianMobile(raw: string): string | null {
   return `+39${digits}`;
 }
 
-function twilioAuth() {
+export function twilioAuth() {
   const id = process.env.TWILIO_ACCOUNT_SID!;
   const token = process.env.TWILIO_AUTH_TOKEN!;
   return "Basic " + Buffer.from(`${id}:${token}`).toString("base64");

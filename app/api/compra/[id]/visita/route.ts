@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { getAccount } from "@/lib/accounts";
-import { getBuyer, getListing, requestVisit } from "@/lib/compratori";
+import { avvisa, getBuyer, getListing, justAsked, requestVisit } from "@/lib/compratori";
 import { sessionPhone } from "@/lib/session";
 
 // Chi compra chiede di vedere la casa. Con il suo consenso, il venditore vede nome, cellulare, email e profilo.
@@ -19,7 +19,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!(await getBuyer(me.id)))
     return NextResponse.json({ error: "Completa prima il tuo profilo di chi compra.", profile: true }, { status: 400 });
   const message = typeof body.message === "string" ? body.message.trim().slice(0, 600) : "";
-  if (!(await requestVisit(me.id, p.id, message)))
+  const quiet = await justAsked(p.id);
+  const saved = await requestVisit(me.id, p.id, message);
+  if (!saved)
     return NextResponse.json({ error: "Non riusciamo a mandare la richiesta. Riprova tra poco." }, { status: 502 });
+  if (saved === "nuova" && !quiet) after(() => avvisa(p, new URL(req.url).origin));
   return NextResponse.json({ ok: true });
 }
