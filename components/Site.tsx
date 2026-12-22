@@ -34,14 +34,19 @@ export function TopBar({
             <span>Consulenza</span>
             <strong>Gratis</strong>
           </span>
-          <p>
+          {/* Sul telefono: una riga sola e un bottone che dice cosa fai. */}
+          <p className="promo-short">
+            Provvigione <strong>0%</strong>
+          </p>
+          <p className="promo-long">
             <strong>Vuoi vendere casa da privato?</strong>{" "}
             <span className="promo-sub">Consulenza gratuita, ti chiamiamo noi. </span>
             <span className="promo-sub">Provvigione </span>
             <span className="promo-zero">0%</span>
           </p>
           <Link href="/consulenza" className="btn btn-blue promo-btn">
-            Richiedi la consulenza
+            <span className="promo-long">Richiedi la consulenza</span>
+            <span className="promo-short">Vendi da privato</span>
           </Link>
         </PromoBar>
       )}
@@ -51,7 +56,8 @@ export function TopBar({
             <span>Valore</span>
             <strong>440–470k</strong>
           </span>
-          <p>
+          <p className="promo-short">Quanto vale casa tua?</p>
+          <p className="promo-long">
             <strong>Quanto vale casa tua?</strong> <span className="promo-sub">Valutazione gratis in 2 minuti, </span>
             <span className="promo-sub">provvigione </span>
             <span className="promo-zero">0%</span>

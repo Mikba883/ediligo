@@ -3922,6 +3922,9 @@ textarea.input {
   padding-top: 0.45rem;
   padding-bottom: 0.45rem;
 }
+.promo-short {
+  display: none;
+}
 .promo-bar p {
   margin: 0;
   font-size: 1rem;
@@ -3966,20 +3969,30 @@ textarea.input {
     gap: 0.7rem;
     min-height: 3.2rem;
   }
-  .promo-sub,
-  .promo-chip {
+  .promo-bar {
+    border-bottom: 0;
+    background: var(--ink);
+    color: #fff;
+  }
+  .promo-chip,
+  .promo-bar .promo-long {
     display: none;
   }
-  .promo-bar p {
-    font-size: 0.92rem;
+  .promo-bar .promo-short {
+    display: inline;
+    white-space: nowrap;
   }
-  .promo-zero::before {
-    content: "· ";
-    color: var(--ink-3);
-    font-size: 0.9rem;
+  .promo-bar p.promo-short {
+    margin-right: auto;
+    font-weight: 600;
   }
-  .promo-zero {
-    font-size: 1rem;
+  .promo-bar p.promo-short strong {
+    color: var(--blue);
+    font-family: var(--display);
+    font-size: 1.2rem;
+  }
+  .promo-bar .promo-x {
+    color: #fff;
   }
   .promo-btn {
     margin-left: 0;
@@ -14906,4 +14919,45 @@ label.prop-check {
 }
 .ing-form {
   margin-top: 1.6rem;
+}
+
+/* Telefoni piccoli (320-359 px): la home sta nello schermo */
+@media (max-width: 359px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .slide-text {
+    padding-right: 0.6rem;
+    font-size: 0.88rem;
+  }
+  .receipt-line dt {
+    flex: 0 1 auto;
+  }
+  .receipt-line dd {
+    white-space: nowrap;
+  }
+  .side-promo .side-promo-btn {
+    max-width: 100%;
+    padding-inline: 0.7rem;
+    font-size: 0.84rem;
+  }
+  .stage .phone {
+    zoom: 0.92;
+  }
+  .promo-bar-in {
+    gap: 0.35rem;
+  }
+  .promo-bar p.promo-short {
+    font-size: 0.84rem;
+  }
+  .promo-bar p.promo-short strong {
+    font-size: 1.05rem;
+  }
+  .promo-btn {
+    padding-inline: 0.75rem;
+    font-size: 0.84rem;
+  }
+  .promo-bar .promo-x {
+    margin-inline: 0 -0.5rem;
+  }
 }
