@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { AreaLogin } from "@/components/AreaLogin";
@@ -9,7 +8,8 @@ import { Sigillo } from "@/components/Sigillo";
 import { REQUIRED } from "@/lib/area";
 import { day, loadCasa } from "@/lib/casa-data";
 import { buyerDocs, getBuyer, getListing, recordView } from "@/lib/compratori";
-import { listingPhoto, listingTitle } from "@/lib/listing";
+import { listingMap, listingPhoto, listingTitle } from "@/lib/listing";
+import { mappaMissing } from "@/lib/mappa-casa";
 import { euro } from "@/lib/site";
 import { annuncioOf, codiceOf, comuneOf, telefonoOf } from "@/lib/vendita";
 
@@ -89,7 +89,16 @@ export default async function CasaInVendita({ params }: { params: Promise<{ id: 
               // eslint-disable-next-line @next/next/no-img-element
               <img src={foto} alt={`Foto della casa ${code ?? ""}`} />
             ) : (
-              <Image src="/immagini/annunci/annunci-02-soggiorno.jpg" alt="" fill priority sizes="(min-width: 1000px) 640px, 100vw" />
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={listingMap(p)} alt="Mappa della zona" />
+                <span className="sale-zone">La zona: le foto arrivano dal proprietario</span>
+                {!mappaMissing(p) && (
+                  <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="map-credit">
+                    © OpenStreetMap
+                  </a>
+                )}
+              </>
             )}
             {code && <span className="sale-code">{code}</span>}
             {sealed && (

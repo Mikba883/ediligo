@@ -1,7 +1,8 @@
-import { NextResponse } from "next/server";
-import { createProperty, getAccount, upsertAccount } from "@/lib/accounts";
+import { after, NextResponse } from "next/server";
+import { createProperty, getAccount, getProperty, upsertAccount } from "@/lib/accounts";
 import { cleanAnswers } from "@/lib/consulenza";
 import { saveLead } from "@/lib/leads";
+import { ensureMappa } from "@/lib/mappa-casa";
 import { normalizeItalianMobile } from "@/lib/otp";
 import { SESSION_COOKIE, cookieOptions, createSessionValue, sessionPhone } from "@/lib/session";
 import { isComuneServito } from "@/lib/comuni-milano";
@@ -11,6 +12,8 @@ import { isComuneServito } from "@/lib/comuni-milano";
 // - se il numero è nuovo, crea l'account e la casa e apre la sessione: si entra subito nell'area riservata;
 // - se il numero ha già un account, NON apre la sessione (chiunque potrebbe scrivere il numero di un altro):
 //   la richiesta viene salvata e basta.
+export const maxDuration = 45;
+
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(req: Request) {
@@ -79,6 +82,11 @@ export async function POST(req: Request) {
   if (!account || !propertyId) {
     return NextResponse.json({ error: "Non riusciamo a creare la tua area. Riprova tra poco." }, { status: 502 });
   }
+  // La mappa della casa si prepara dopo la risposta: quando il venditore apre la scheda è già pronta.
+  after(async () => {
+    const p = await getProperty(account.id, propertyId);
+    if (p) await ensureMappa(p, account.id);
+  });
   const out = NextResponse.json({ ok: true, saved, propertyId });
   const session = createSessionValue(phone);
   if (session) out.cookies.set(SESSION_COOKIE, session, cookieOptions);

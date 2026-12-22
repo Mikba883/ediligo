@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { AreaLogin } from "@/components/AreaLogin";
+import { PhotoUpload } from "@/components/app/PhotoUpload";
 import { VisitLink } from "@/components/app/VisitLink";
 import { Icon } from "@/components/Icon";
 import { isPremium, planLabel } from "@/lib/area";
 import { houseName, loadCasa } from "@/lib/casa-data";
 import { listVisitors } from "@/lib/compratori";
+import { mappaMissing } from "@/lib/mappa-casa";
 import {
   codiceOf,
   comuneOf,
-  DEFAULT_CASA,
   fotoCasa,
   houseState,
+  mappaCasa,
   STEPS,
 } from "@/lib/vendita";
 
@@ -59,14 +60,19 @@ export default async function CasaPage({
               // eslint-disable-next-line @next/next/no-img-element
               <img src={foto} alt={`Foto di ${houseName(p)}`} />
             ) : (
-              <Image
-                src={DEFAULT_CASA}
-                alt=""
-                fill
-                sizes="(min-width: 1000px) 420px, 100vw"
-                priority
-              />
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={mappaCasa(p)} alt={`Mappa della zona di ${houseName(p)}`} />
+                {!mappaMissing(p) && (
+                  <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="map-credit">
+                    © OpenStreetMap
+                  </a>
+                )}
+              </>
             )}
+            <PhotoUpload url={`/api/casa/${p.id}/foto`} className="casa-photo-btn" label={foto ? "Cambia la foto della casa" : "Aggiungi la foto della casa"}>
+              <Icon name="camera" size={16} /> {foto ? "Cambia foto" : "Aggiungi la foto"}
+            </PhotoUpload>
           </div>
           <div className="casa-top-body">
             <span
