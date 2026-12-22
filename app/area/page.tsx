@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { AreaLogin } from "@/components/AreaLogin";
+import { InstallInvite } from "@/components/InstallApp";
 import { Icon } from "@/components/Icon";
 import { isPremium, planLabel } from "@/lib/area";
 import { houseName, loadCasa } from "@/lib/casa-data";
@@ -153,6 +154,8 @@ export default async function VendiPage({ searchParams }: { searchParams: Promis
           </Link>
         </div>
       </section>
+
+      <InstallInvite />
     </AppShell>
   );
 }

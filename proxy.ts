@@ -26,7 +26,7 @@ export function proxy(req: NextRequest) {
   return NextResponse.redirect(new URL("/", req.url));
 }
 
-// Fuori: file di Next, immagini e icone.
+// Fuori: file di Next, immagini, icone e i file dell'app installabile (manifest, service worker, pagina offline).
 export const config = {
-  matcher: ["/((?!_next/|immagini/|mappa/|icon\\.svg|apple-icon\\.png|favicon\\.ico).*)"],
+  matcher: ["/((?!_next/|immagini/|mappa/|icon\\.svg|apple-icon\\.png|favicon\\.ico|icone/|manifest\\.webmanifest|sw\\.js|offline\\.html).*)"],
 };

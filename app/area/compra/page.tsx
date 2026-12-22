@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { AreaLogin } from "@/components/AreaLogin";
+import { InstallInvite } from "@/components/InstallApp";
 import { Icon } from "@/components/Icon";
 import { day, loadCasa } from "@/lib/casa-data";
 import { buyerHistory, findByCodice, getBuyer, normCodice } from "@/lib/compratori";
@@ -155,6 +156,8 @@ export default async function CompraPage({ searchParams }: { searchParams: Promi
         </div>
 
       </div>
+
+      <InstallInvite />
     </AppShell>
   );
 }

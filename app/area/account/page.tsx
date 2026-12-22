@@ -5,6 +5,7 @@ import { AppShell } from "@/components/AppShell";
 import { AreaLogin } from "@/components/AreaLogin";
 import { Avatar } from "@/components/app/Avatar";
 import { PhotoUpload } from "@/components/app/PhotoUpload";
+import { InstallRow } from "@/components/InstallApp";
 import { Icon } from "@/components/Icon";
 import { fmtPhone, isPremium, planLabel } from "@/lib/area";
 import { day, houseName, loadCasa } from "@/lib/casa-data";
@@ -136,6 +137,7 @@ export default async function AccountPage() {
         <section className="app-section">
           <h2 className="app-h2">Aiuto</h2>
           <ul className="acc-list">
+            <InstallRow />
             <li>
               <Link href="/area/extra">
                 <span className="acc-ico tone-notaio">
