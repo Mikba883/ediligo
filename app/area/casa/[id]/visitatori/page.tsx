@@ -11,11 +11,11 @@ import { houseName, loadCasa } from "@/lib/casa-data";
 import { BUDGET, MUTUO, SELLER_STATUS, TEMPI, labelOf, listVisitors } from "@/lib/compratori";
 import { codiceOf, houseState } from "@/lib/vendita";
 
-// "Chi vuole vederla": le persone che hanno aperto la casa con il codice e hanno chiesto la visita.
+// "Chi è interessato alla tua casa": le persone che hanno aperto la casa con il codice e hanno chiesto la visita.
 // Per ognuna: profilo (budget, mutuo, tempi, zona), messaggio, chiama / WhatsApp / email, e il feedback del venditore.
 
 export const metadata: Metadata = {
-  title: "Chi vuole vedere la tua casa — Ediligo",
+  title: "Chi è interessato alla tua casa — Ediligo",
   robots: { index: false },
 };
 export const dynamic = "force-dynamic";
@@ -42,10 +42,10 @@ export default async function Visitatori({ params }: { params: Promise<{ id: str
   const first = (n: string | null | undefined) => n?.split(" ")[0] ?? "";
 
   return (
-    <AppShell d={d} tab="vendi" back={{ href: `/area/casa/${p.id}`, label: "Torna alla casa" }} title="Chi vuole vederla" propertyId={p.id} steps={{ propertyId: p.id, open: null, states, current: current.id }}>
+    <AppShell d={d} tab="vendi" back={{ href: `/area/casa/${p.id}`, label: "Torna alla casa" }} title="Chi è interessato" propertyId={p.id} steps={{ propertyId: p.id, open: null, states, current: current.id }}>
       <div className="app-hello">
         <p className="app-kicker">{houseName(p)}</p>
-        <h1>Chi vuole vederla</h1>
+        <h1>Chi è interessato alla tua casa</h1>
       </div>
 
       <ul className="vis-stats">

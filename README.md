@@ -153,6 +153,6 @@ Serve la migrazione `supabase/migrations/0012_compratori.sql` (tabelle `buyer_pr
 - `/compra-casa` ("Trova casa" nel menu del sito): i vantaggi per chi compra, il codice dell'annuncio e la registrazione (nome, cellulare, email, budget, mutuo, tempi, zona). Come la consulenza: un numero nuovo entra subito nell'app; un numero già registrato deve entrare con il codice SMS.
 - Tab Compra (`/area/compra`): cerca un codice (`ED-XXXX`), le case viste, il profilo. Si trovano solo le case Premium con il codice.
 - `/area/compra/casa/[id]`: foto, annuncio, numeri, stato dei documenti (mai i file) e "Chiedi di vederla". Il proprietario riceve i contatti solo con il consenso di chi compra.
-- Venditore: `/area/casa/[id]/visitatori` ("Chi vuole vederla"): profilo di chi ha chiesto la visita, chiama / WhatsApp / email, stato, voto e note (le vede solo il venditore).
+- Venditore: `/area/casa/[id]/visitatori` ("Chi è interessato alla tua casa"): profilo di chi ha chiesto la visita, chiama / WhatsApp / email, stato, voto e note (le vede solo il venditore).
 - Account: "Cosa cerchi" (profilo di chi compra) e "I tuoi documenti" (identità, codice fiscale, delibera del mutuo) nello Storage privato, percorso `{account}/identita/{tipo}` (`lib/identita.ts`). Li vede solo il titolare; il venditore vede solo "Documento d'identità caricato".
 - Sul computer il menu a sinistra si chiude (restano le icone); la scelta resta salvata nel browser.
