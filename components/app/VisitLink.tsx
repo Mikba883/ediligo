@@ -1,27 +1,46 @@
 import Link from "next/link";
+import { Avatar } from "@/components/app/Avatar";
 import { Icon } from "@/components/Icon";
+import type { Visitor } from "@/lib/compratori";
 
-export const volte = (n: number) => `${n} ${n === 1 ? "volta" : "volte"}`;
-
-// Il collegamento a "Chi vuole vederla", con il pallino delle persone da contattare. Sta nella casa e nel passo Proposta.
-export function VisitLink({ propertyId, requests, nuovi, views }: { propertyId: string; requests: number; nuovi: number; views: number }) {
+// La scheda che porta a "Chi vuole vederla": quante persone hanno chiesto la visita, chi sono e quante aspettano risposta.
+// Sta nella casa e nel passo Proposta. Verde scuro, per non confondersi con i colori dei 5 passi.
+export function VisitLink({ propertyId, visitors, views }: { propertyId: string; visitors: Visitor[]; views: number }) {
+  const n = visitors.length;
+  const nuovi = visitors.filter((x) => x.v.seller_status === "nuovo").length;
+  // Prima chi aspetta una risposta.
+  const faces = [...visitors].sort((a, b) => Number(b.v.seller_status === "nuovo") - Number(a.v.seller_status === "nuovo")).slice(0, 4);
   return (
-    <Link href={`/area/casa/${propertyId}/visitatori`} className="casa-visit">
-      <span className="casa-visit-ico" aria-hidden="true">
-        <Icon name="users" size={20} />
-        {nuovi > 0 && <i>{nuovi}</i>}
+    <Link href={`/area/casa/${propertyId}/visitatori`} className="visit-card">
+      <span className="visit-card-top">
+        <span className="visit-card-title">Chi vuole vedere la tua casa</span>
+        {nuovi > 0 && <span className="visit-card-new">{nuovi} da contattare</span>}
       </span>
-      <span>
-        <strong>Chi vuole vederla</strong>
-        <small>
-          {requests
-            ? `${requests} ${requests === 1 ? "richiesta" : "richieste"} di visita${nuovi ? ` · ${nuovi} da contattare` : ""}`
-            : views
-              ? `Vista ${volte(views)}, ancora nessuna richiesta`
-              : "Qui arrivano le richieste di visita"}
-        </small>
+      {n > 0 ? (
+        <span className="visit-card-mid">
+          <span className="visit-card-n">
+            <b>{n}</b> {n === 1 ? "richiesta di visita" : "richieste di visita"}
+          </span>
+          <span className="visit-card-faces" aria-hidden="true">
+            {faces.map((x) => (
+              <Avatar key={x.v.id} name={x.account?.name ?? null} src={`/api/casa/${propertyId}/visitatori/${x.v.id}/foto`} />
+            ))}
+            {n > faces.length && <i>+{n - faces.length}</i>}
+          </span>
+        </span>
+      ) : (
+        <span className="visit-card-none">
+          <Icon name="users" size={26} />
+          <span>
+            {views > 0
+              ? `Vista ${views} ${views === 1 ? "volta" : "volte"}. Quando qualcuno chiede la visita, lo trovi qui.`
+              : "Quando qualcuno chiede la visita, lo trovi qui con i contatti."}
+          </span>
+        </span>
+      )}
+      <span className="visit-card-cta">
+        {n > 0 ? "Guarda chi sono" : "Apri la pagina"} <Icon name="arrow" size={18} />
       </span>
-      <Icon name="chevron" size={18} />
     </Link>
   );
 }

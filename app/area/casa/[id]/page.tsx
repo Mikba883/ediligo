@@ -42,7 +42,6 @@ export default async function CasaPage({
   const code = codiceOf(p);
   const foto = fotoCasa(p);
   const vis = await listVisitors(p.id);
-  const nuovi = vis.visitors.filter((v) => v.v.seller_status === "nuovo").length;
 
   return (
     <AppShell
@@ -103,7 +102,7 @@ export default async function CasaPage({
                 <strong>{STEPS.find((s) => s.id === current.id)!.title}</strong>
               </span>
             </div>
-            <VisitLink propertyId={p.id} requests={vis.visitors.length} nuovi={nuovi} views={vis.views} />
+            <VisitLink propertyId={p.id} visitors={vis.visitors} views={vis.views} />
           </div>
         </section>
 
