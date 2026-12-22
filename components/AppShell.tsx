@@ -6,6 +6,7 @@ import { KnownDevice } from "@/components/KnownDevice";
 import { Logo } from "@/components/Logo";
 import { PremiumModal } from "@/components/PremiumModal";
 import { Avatar } from "@/components/app/Avatar";
+import { StepsBar, type StepsNav } from "@/components/app/StepsBar";
 import { SIDE_SCRIPT, SideToggle } from "@/components/app/SideToggle";
 import type { CasaData } from "@/lib/casa-data";
 
@@ -25,6 +26,7 @@ export function AppShell({
   title,
   back,
   propertyId,
+  steps,
   children,
 }: {
   d: CasaData;
@@ -32,11 +34,13 @@ export function AppShell({
   title?: string;
   back?: { href: string; label: string };
   propertyId?: string | null;
+  /** dentro un immobile: sul telefono i 5 passi prendono il posto delle tab */
+  steps?: StepsNav;
   children: ReactNode;
 }) {
   const pid = propertyId === undefined ? (d.active?.id ?? null) : propertyId;
   return (
-    <div className="app">
+    <div className={steps ? "app has-steps" : "app"}>
       <script dangerouslySetInnerHTML={{ __html: SIDE_SCRIPT }} />
       <a className="skip" href="#contenuto">
         Vai al contenuto
@@ -84,6 +88,8 @@ export function AppShell({
           </span>
         </Link>
       </nav>
+
+      {steps && <StepsBar nav={steps} />}
 
       <KnownDevice />
       <PremiumModal propertyId={pid} />

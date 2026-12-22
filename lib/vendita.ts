@@ -95,6 +95,9 @@ export async function houseState(accountId: string, p: Property): Promise<{ docs
   return { docs, states, current: currentStep(states) };
 }
 
+// Foto della prenotazione: diversa da quella del passo 1, così le due pagine non si confondono.
+export const OFFERTA_IMG = "/immagini/team/team-02-architetta-cantiere.jpg";
+
 // Foto della casa: quella caricata dal venditore, altrimenti una foto di Milano.
 export const DEFAULT_CASA = "/immagini/annunci/annunci-08-palazzo-milano.jpg";
 export function fotoCasa(p: Property): string | null {

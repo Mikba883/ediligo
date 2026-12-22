@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { Caricamento } from "@/components/Caricamento";
 import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
 import { QUESTIONS, type Answers } from "@/lib/consulenza";
@@ -106,6 +107,12 @@ export function Consulenza() {
 
   return (
     <div className="flow">
+      {busy && (
+        <Caricamento
+          title="Creiamo il tuo account"
+          lines={["Salviamo le tue risposte…", "Aggiungiamo la tua casa…", "Apriamo la tua area riservata…"]}
+        />
+      )}
       <div className="flow-top">
         <Link href="/" aria-label="Ediligo, torna alla home" className="logo">
           <Logo />

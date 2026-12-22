@@ -39,7 +39,7 @@ export default async function StepPage({
   searchParams,
 }: {
   params: Promise<{ id: string; step: string }>;
-  searchParams: Promise<{ prenotato?: string }>;
+  searchParams: Promise<{ prenotato?: string; con?: string }>;
 }) {
   const { id, step } = await params;
   const sp = await searchParams;
@@ -49,7 +49,7 @@ export default async function StepPage({
   const p = d.active;
   if (!p || p.id !== id) notFound();
 
-  const { docs, states } = await houseState(d.account.id, p);
+  const { docs, states, current } = await houseState(d.account.id, p);
   const i = STEPS.findIndex((s) => s.id === step);
   const s = STEPS[i];
   const prev = STEPS[i - 1];
@@ -66,6 +66,7 @@ export default async function StepPage({
       back={{ href: base, label: "Torna alla tua casa" }}
       title={houseName(p)}
       propertyId={p.id}
+      steps={{ propertyId: p.id, open: s.id, states, current: current.id }}
     >
       <nav className="step-tabs" aria-label="I 5 passi">
         {STEPS.map((x, j) => (
@@ -112,6 +113,7 @@ export default async function StepPage({
         ) : (
           <OfferBox
             propertyId={p.id}
+            house={houseName(p)}
             next={`${base}/sopralluogo?prenotato=1`}
           />
         ))}
@@ -119,7 +121,7 @@ export default async function StepPage({
       {step === "annuncio" && (
         <AnnuncioStep accountId={d.account.id} p={p} docs={docs} />
       )}
-      {step === "proposta" && <PropostaStep d={d} />}
+      {step === "proposta" && <PropostaStep d={d} chosen={sp.con} />}
       {step === "notaio" && <Notaio />}
 
       <nav className="step-pager" aria-label="Passo precedente e successivo">
