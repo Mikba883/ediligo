@@ -32,16 +32,66 @@ export default function PrivacyPage() {
             </li>
           </ul>
 
+          <h2 id="segretaria">Quando chiami la segretaria virtuale</h2>
+          <p>
+            Al numero di Ediligo risponde un assistente automatico, non una persona: te lo dice all&apos;inizio della
+            chiamata. Serve a capire quale casa ti interessa e a passare la tua richiesta a chi vende.
+          </p>
+          <ul>
+            <li>
+              <strong>Cosa raccogliamo:</strong> il numero da cui chiami, il nome, il numero da richiamare, la casa che ti
+              interessa e, se vuoi dirli, budget, mutuo, tempi, quando puoi venire, domande e cifra proposta. Servono solo
+              nome e numero: al resto puoi non rispondere.
+            </li>
+            <li>
+              <strong>Trascrizione:</strong> la conversazione viene trascritta. L&apos;audio non viene conservato. La
+              trascrizione si cancella dopo 30 giorni.
+            </li>
+            <li>
+              <strong>Chi riceve la richiesta:</strong> il proprietario della casa per cui chiami, che vede quello che hai
+              detto di volergli far sapere e ti richiama. Può usare i tuoi contatti solo per quella vendita. Riceve anche
+              un SMS di avviso, senza i tuoi dati.
+            </li>
+            <li>
+              <strong>Perché possiamo farlo:</strong> per rispondere alla tua richiesta (art. 6.1.b GDPR).
+            </li>
+            <li>
+              <strong>Nessuna decisione automatica:</strong> l&apos;assistente raccoglie le informazioni. Se richiamarti,
+              farti vedere la casa o accettare una proposta lo decide sempre il proprietario.
+            </li>
+            <li>
+              <strong>Se non vuoi parlare con un assistente automatico</strong> o non vuoi la trascrizione, chiudi la
+              chiamata e scrivici a [email], oppure chiedi la visita dal sito.
+            </li>
+          </ul>
+          <p>
+            Non dire all&apos;assistente dati che non servono, come salute, documenti o coordinate bancarie: non te li
+            chiederà mai.
+          </p>
+
+          <h2>Quando vendi casa</h2>
+          <p>
+            Il tuo nome, il tuo numero e il numero civico non vengono dati a chi chiama la segretaria virtuale. Usiamo il
+            tuo cellulare anche per avvisarti con un SMS quando arriva una richiesta per la tua casa.
+          </p>
+
           <h2>Per quanto tempo</h2>
           <p>
             I dati della richiesta per 12 mesi dall&apos;ultimo contatto, salvo che tu diventi cliente. I dati per gli
-            aggiornamenti fino alla revoca del consenso.
+            aggiornamenti fino alla revoca del consenso. Le trascrizioni delle telefonate per 30 giorni.
           </p>
 
           <h2>Con chi li condividiamo</h2>
           <p>
             Con i fornitori tecnici che ci servono per gestire il sito e i contatti, nominati responsabili del
             trattamento. Con i professionisti del network solo se ci chiedi un loro servizio. Non vendiamo i tuoi dati.
+          </p>
+          <p>
+            Per la segretaria virtuale e gli SMS usiamo Twilio (telefonate e SMS), ElevenLabs (voce e trascrizione, con un
+            modello di intelligenza artificiale di Anthropic), Supabase (archivio dei dati) e Vercel (sito). Alcuni di
+            questi fornitori possono trattare i dati fuori dall&apos;Unione Europea: in quel caso usiamo le garanzie
+            previste dal GDPR [da verificare per ogni fornitore: decisione di adeguatezza o clausole contrattuali
+            standard].
           </p>
 
           <h2>I tuoi diritti</h2>
