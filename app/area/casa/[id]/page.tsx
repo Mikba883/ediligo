@@ -6,7 +6,7 @@ import { AreaLogin } from "@/components/AreaLogin";
 import { PhotoUpload } from "@/components/app/PhotoUpload";
 import { VisitLink } from "@/components/app/VisitLink";
 import { Icon } from "@/components/Icon";
-import { isPremium, planLabel } from "@/lib/area";
+import { planLabel } from "@/lib/area";
 import { houseName, loadCasa } from "@/lib/casa-data";
 import { listVisitors } from "@/lib/compratori";
 import { mappaMissing } from "@/lib/mappa-casa";
@@ -39,7 +39,9 @@ export default async function CasaPage({
   if (!p || p.id !== id) notFound();
   const { states, current } = await houseState(d.account.id, p);
   const done = states.filter((x) => x.done).length;
+  const now = STEPS.find((x) => x.id === current.id)!;
   const code = codiceOf(p);
+  const comune = comuneOf(p) ?? "Milano";
   const foto = fotoCasa(p);
   const vis = await listVisitors(p.id);
 
@@ -48,9 +50,9 @@ export default async function CasaPage({
       d={d}
       tab="vendi"
       back={{ href: "/area", label: "Torna ai tuoi immobili" }}
-      title="La tua casa"
       propertyId={p.id}
       steps={{ propertyId: p.id, open: null, states, current: current.id }}
+      cover
     >
       <div className="casa-layout">
         <section className="casa-top">
@@ -73,73 +75,75 @@ export default async function CasaPage({
               <Icon name="camera" size={16} /> {foto ? "Cambia foto" : "Aggiungi la foto"}
             </PhotoUpload>
           </div>
-          <div className="casa-top-body">
-            <span
-              className={`plan-pill ${isPremium(p) ? "is-premium" : "is-free"}`}
-            >
-              {isPremium(p) && <Icon name="star" size={11} />}
-              {planLabel(p)}
-            </span>
+          <div className="casa-top-title">
             <h1>{houseName(p)}</h1>
             <p>
-              <Icon name="pin" size={14} /> {comuneOf(p) ?? "Milano"}
-              {code && (
-                <>
-                  {" "}
-                  · codice <b>{code}</b>
-                </>
-              )}
+              {[!houseName(p).includes(comune) && comune, code && `Codice ${code}`].filter(Boolean).join(", ")}
             </p>
-            <div className="casa-top-prog">
-              <span
-                className="casa-top-ring"
-                style={{ ["--p" as string]: `${(done / STEPS.length) * 100}%` }}
-              >
-                <b>{done}</b>/5
-              </span>
-              <span>
-                <small>Prossimo passo</small>
-                <strong>{STEPS.find((s) => s.id === current.id)!.title}</strong>
-              </span>
-            </div>
-            <VisitLink propertyId={p.id} visitors={vis.visitors} views={vis.views} />
           </div>
         </section>
 
-        <ol className="steps-list">
-          {STEPS.map((s, i) => {
-            const st = states[i];
-            const now = st.id === current.id && !st.done;
-            return (
-              <li key={s.id}>
-                <Link
-                  href={`/area/casa/${p.id}/${s.id}`}
-                  className={`step-row tone-${s.id}${st.done ? " is-done" : ""}${now ? " is-now" : ""}`}
-                >
-                  <span className="step-row-ico" aria-hidden="true">
-                    {st.done ? (
-                      <Icon name="check" size={20} stroke={3} />
-                    ) : (
-                      <Icon name={s.icon} size={20} />
-                    )}
-                  </span>
-                  <span className="step-row-text">
-                    <small>Passo {s.n}</small>
-                    <strong>{s.title}</strong>
-                    <span>{st.status}</span>
-                  </span>
-                  {now && <span className="step-row-now">Ora</span>}
-                  <Icon name="chevron" size={18} />
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
-      <div className="casa-foot">
-        <Link href="/area/extra" className="app-link">
-          <Icon name="tool" size={16} /> Servizi extra su preventivo
-        </Link>
+        <div className="casa-sheet">
+          <div className="casa-ora">
+            <div className="house-card-bar" role="img" aria-label={`${done} passi su ${STEPS.length} completati`}>
+              {states.map((x) => (
+                <i key={x.id} className={x.done ? "is-done" : x.id === current.id ? "is-now" : ""} />
+              ))}
+            </div>
+            <div className="casa-ora-riga">
+              <span>
+                <strong>{now.title}</strong>
+                <small>{states.find((x) => x.id === current.id)!.status}</small>
+              </span>
+              <Link href={`/area/casa/${p.id}/${current.id}`} className="btn btn-blue">
+                {done === STEPS.length ? "Rivedi" : "Continua"}
+              </Link>
+            </div>
+          </div>
+
+          <VisitLink propertyId={p.id} visitors={vis.visitors} views={vis.views} />
+
+          <h2 className="app-h2">I passi della vendita</h2>
+          <ol className="righe">
+            {STEPS.map((s, i) => {
+              const st = states[i];
+              const isNow = st.id === current.id && !st.done;
+              return (
+                <li key={s.id}>
+                  <Link href={`/area/casa/${p.id}/${s.id}`} className="riga">
+                    <span className={`riga-stato${st.done ? " is-done" : isNow ? " is-now" : ""}`} aria-hidden="true">
+                      {st.done ? <Icon name="check" size={15} stroke={3.2} /> : s.n}
+                    </span>
+                    <span className="riga-testo">
+                      <strong>{s.title}</strong>
+                      <small>
+                        {st.status}
+                        {st.done && <span className="sr-only"> (fatto)</span>}
+                        {isNow && <span className="sr-only"> (da fare ora)</span>}
+                      </small>
+                    </span>
+                    <Icon name="chevron" size={18} />
+                  </Link>
+                </li>
+              );
+            })}
+            <li>
+              <Link href="/area/extra" className="riga">
+                <span className="riga-stato is-ico" aria-hidden="true">
+                  <Icon name="tool" size={16} />
+                </span>
+                <span className="riga-testo">
+                  <strong>Servizi extra</strong>
+                  <small>Su preventivo, solo se servono</small>
+                </span>
+                <Icon name="chevron" size={18} />
+              </Link>
+            </li>
+          </ol>
+          <p className="casa-piano">
+            Piano: <b>{planLabel(p)}</b>
+          </p>
+        </div>
       </div>
     </AppShell>
   );

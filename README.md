@@ -16,6 +16,7 @@ Servizi per chi vende casa da privato a Milano: quotazione con dati OMI, control
 | `/privacy` | Bozza di informativa, da validare con un legale |
 | `docs/studio-confronto.md` | Come è fatta la tabella di confronto della home (agenzia, fai da te, Ediligo) e perché |
 | `docs/studio-cliente.md` | Studio v2 dal punto di vista del cliente: paure, messaggio, direzione visiva, percorso |
+| `docs/direzione-b.md` | Regole grafiche in uso: la casa al centro, due verdi, righe al posto dei riquadri |
 | `docs/studio-grafico.md` | Studio v1 (superato) con il benchmark dei concorrenti diretti e indiretti (`docs/benchmark/`) |
 | `docs/anteprima/` | Screenshot delle pagine |
 

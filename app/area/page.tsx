@@ -21,10 +21,10 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 const TILES = [
-  { step: "sopralluogo", title: "Sopralluogo", text: "L'architetto a casa tua", tone: "sky", img: STEPS[0].img },
-  { step: "documenti", title: "Documenti", text: "Carica e verifica", tone: "butter", img: STEPS[1].img },
-  { step: "annuncio", title: "Annuncio", text: "Scritto dall'AI", tone: "peach", img: STEPS[2].img },
-  { step: "proposta", title: "Proposta", text: "Quando arriva l'offerta", tone: "lilac", img: STEPS[3].img },
+  { step: "sopralluogo", title: "Sopralluogo", text: "L'architetto a casa tua", img: STEPS[0].img },
+  { step: "documenti", title: "Documenti", text: "Carica e verifica", img: STEPS[1].img },
+  { step: "annuncio", title: "Annuncio", text: "Scritto dall'AI", img: STEPS[2].img },
+  { step: "proposta", title: "Proposta", text: "Quando arriva l'offerta", img: STEPS[3].img },
 ] as const;
 
 export default async function VendiPage({ searchParams }: { searchParams: Promise<{ nuovo?: string }> }) {
@@ -53,7 +53,7 @@ export default async function VendiPage({ searchParams }: { searchParams: Promis
   return (
     <AppShell d={d} tab="vendi">
       <div className="app-hello">
-        <h1>Ciao{first ? `, ${first}` : ""} 👋</h1>
+        <h1>Ciao{first ? `, ${first}` : ""}</h1>
         <p>Vendi casa da privato, senza provvigione.</p>
       </div>
 
@@ -70,10 +70,9 @@ export default async function VendiPage({ searchParams }: { searchParams: Promis
         <Link href={`/area/offerta?c=${free.id}`} className="promo">
           <Image src={OFFERTA_IMG} alt="" fill sizes="(min-width: 1000px) 900px, 100vw" className="promo-img" />
           <span className="promo-text">
-            <small>Il primo passo</small>
             <strong>Prenota la visita dell&apos;architetto</strong>
             <span className="promo-cta">
-              {euro(unico.price)} · Prenota <Icon name="arrow" size={16} />
+              Prenota a {euro(unico.price)}
             </span>
           </span>
         </Link>
@@ -98,12 +97,12 @@ export default async function VendiPage({ searchParams }: { searchParams: Promis
                     <img src={foto ?? mappaCasa(p)} alt="" />
                     <span className={`plan-pill ${isPremium(p) ? "is-premium" : "is-free"}`}>{planLabel(p)}</span>
                     {!foto && !mappaMissing(p) && <span className="map-credit">© OpenStreetMap</span>}
+                    <span className="house-card-title">
+                      <strong className="house-card-name">{houseName(p)}</strong>
+                      {!houseName(p).includes(comuneOf(p) ?? "Milano") && <span className="house-card-city">{comuneOf(p) ?? "Milano"}</span>}
+                    </span>
                   </span>
                   <span className="house-card-body">
-                    <strong className="house-card-name">{houseName(p)}</strong>
-                    <span className="house-card-city">
-                      <Icon name="pin" size={15} /> {comuneOf(p) ?? "Milano"}
-                    </span>
                     <span className="house-card-bar" aria-hidden="true">
                       {s.states.map((x) => (
                         <i key={x.id} className={x.done ? "is-done" : x.id === s.current.id ? "is-now" : ""} />
@@ -114,7 +113,7 @@ export default async function VendiPage({ searchParams }: { searchParams: Promis
                       <span className="sr-only"> ({done} fatti)</span>
                     </span>
                     <span className="house-card-go">
-                      Apri la tua casa <Icon name="arrow" size={18} />
+                      Apri la tua casa
                     </span>
                   </span>
                 </Link>
@@ -129,31 +128,34 @@ export default async function VendiPage({ searchParams }: { searchParams: Promis
         <h2 id="h-servizi" className="app-h2">
           I servizi per la tua vendita
         </h2>
-        <div className="svc-grid">
+        <ul className="righe">
           {TILES.map((t) => (
-            <Link key={t.step} href={tileHref(t.step)} className={`svc tone-${t.tone}`}>
-              <span className="svc-text">
-                <strong>{t.title}</strong>
-                <small>{t.text}</small>
-              </span>
-              <span className="svc-img">
-                <Image src={t.img} alt="" fill sizes="160px" />
-              </span>
-            </Link>
+            <li key={t.step}>
+              <Link href={tileHref(t.step)} className="riga">
+                <span className="riga-foto">
+                  <Image src={t.img} alt="" fill sizes="64px" />
+                </span>
+                <span className="riga-testo">
+                  <strong>{t.title}</strong>
+                  <small>{t.text}</small>
+                </span>
+                <Icon name="chevron" size={18} />
+              </Link>
+            </li>
           ))}
-        </div>
-        <div className="svc-row">
-          <Link href="/area/extra" className="svc-line">
-            <span className="svc-line-ico tone-rose">
-              <Icon name="tool" size={20} />
-            </span>
-            <span>
-              <strong>Servizi extra</strong>
-              <small>APE, planimetria, pratiche: su preventivo</small>
-            </span>
-            <Icon name="chevron" size={18} />
-          </Link>
-        </div>
+          <li>
+            <Link href="/area/extra" className="riga">
+              <span className="riga-foto riga-ico">
+                <Icon name="tool" size={22} />
+              </span>
+              <span className="riga-testo">
+                <strong>Servizi extra</strong>
+                <small>APE, planimetria, pratiche: su preventivo</small>
+              </span>
+              <Icon name="chevron" size={18} />
+            </Link>
+          </li>
+        </ul>
       </section>
 
       {main && <div className="app-section">{add}</div>}

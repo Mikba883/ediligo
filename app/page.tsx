@@ -4,13 +4,12 @@ import { Confronto } from "@/components/Confronto";
 import { Icon } from "@/components/Icon";
 import { AppPromo } from "@/components/AppPromo";
 import { MappaMilano } from "@/components/MappaMilano";
-import { PhoneHero } from "@/components/PhoneHero";
 import { SidePromo } from "@/components/SidePromo";
-import { SlideCta } from "@/components/SlideCta";
 import { Segretaria } from "@/components/Segretaria";
 import { SavingsReceipt } from "@/components/SavingsReceipt";
 import { Sigillo } from "@/components/Sigillo";
-import { Timeline, type Step } from "@/components/Timeline";
+import { Passi } from "@/components/Passi";
+import type { Step } from "@/components/Timeline";
 import { Footer, TopBar } from "@/components/Site";
 import { agencyRate, euro, unico, vatRate } from "@/lib/site";
 
@@ -151,27 +150,21 @@ const faqs = [
 export default function Home() {
   return (
     <>
-      <TopBar promo="consulenza" account="/area" />
+      <TopBar promo="consulenza" account="/area" over />
       <main id="contenuto">
-        <section className="hero">
-          <div className="wrap hero-grid">
-            <div>
-              <h1>
-                Vendi casa a Milano da privato.
-                <span className="soft">Senza stress.</span>
-              </h1>
-              <p className="sub">
-                Controlliamo i documenti, prepariamo le richieste e ti affianchiamo i professionisti. La provvigione resta a
-                te.
-              </p>
-              <div className="hero-slide">
-                <SlideCta href={CONSULENZA.href} label="Inizia la consulenza gratuita" />
-                <p className="hero-alt">
-                  Gratis. Qualche domanda sulla casa, poi ti chiamiamo noi. <Link href="/consulenza">Inizia ora</Link>
-                </p>
-              </div>
-            </div>
-            <PhoneHero />
+        <section className="casa-hero-b">
+          <div className="chb-photo">
+            <Image src="/immagini/annunci/annunci-08-palazzo-milano.jpg" alt="Un palazzo di Milano con le persiane aperte" fill priority sizes="100vw" />
+          </div>
+          <div className="chb-sheet">
+            <h1>Vendi casa a Milano da privato. Senza stress.</h1>
+            <p className="sub">
+              Controlliamo i documenti, prepariamo le richieste e ti affianchiamo i professionisti. La provvigione resta a te.
+            </p>
+            <Link href={CONSULENZA.href} className="btn btn-blue btn-lg">
+              Inizia la consulenza gratuita
+            </Link>
+            <p className="chb-note">Qualche domanda sulla casa, poi ti chiamiamo noi.</p>
           </div>
         </section>
 
@@ -193,12 +186,11 @@ export default function Home() {
             <div className="head head-center">
               <h2 id="servizi-title">Tutto quello che fa un&apos;agenzia. Tranne la provvigione.</h2>
               <p className="sub">
-                Dalla consulenza al rogito: dopo la chiacchierata gratuita un tecnico viene sempre a vedere la casa, poi ti seguiamo
-                solo nei passaggi che servono davvero. Seguiamo le case a Milano e in tutta la Città metropolitana. L&apos;AI
-                legge, incrocia, prepara e organizza; firme e certificati restano ai professionisti.
+                Dopo la chiacchierata gratuita un tecnico viene a vedere la casa. Poi ti seguiamo solo nei passaggi che servono
+                davvero, fino al rogito.
               </p>
             </div>
-            <Timeline steps={steps} />
+            <Passi steps={steps} />
           </div>
         </section>
 
@@ -222,7 +214,6 @@ export default function Home() {
               <Sigillo size={260} />
             </div>
             <div>
-              <p className="eyebrow">Il sigillo Ediligo</p>
               <h2 id="garanzia-title">Una garanzia anche per chi compra.</h2>
               <p className="sub">
                 Il sigillo va sull&apos;annuncio quando i documenti della casa sono stati controllati. Chi compra lo vede subito: la
@@ -271,7 +262,6 @@ export default function Home() {
         <section className="section mappa-section" id="dove" aria-labelledby="dove-title">
           <div className="wrap">
             <div className="head head-center">
-              <p className="eyebrow">Dove siamo</p>
               <h2 id="dove-title">Milano e tutta la Città metropolitana.</h2>
               <p className="sub">
                 Seguiamo le case a Milano e nei 133 comuni della Città metropolitana, con tecnici che conoscono il territorio, i
@@ -302,7 +292,7 @@ export default function Home() {
               <div className="plan-price">
                 <p className="plan-name">Tutto incluso</p>
                 <div className="plan-amount">{euro(unico.price)}</div>
-                <p className="plan-once">una volta sola · IVA inclusa</p>
+                <p className="plan-once">una volta sola, IVA inclusa</p>
                 <p className="plan-summary">{unico.summary}</p>
                 <ul className="plan-vs">
                   <li>
@@ -377,7 +367,9 @@ export default function Home() {
                 <h2>Prima di vendere, una chiacchierata gratis.</h2>
                 <p className="sub">Qualche domanda sulla casa, poi ti chiamiamo noi e ti diciamo da dove partire.</p>
                 <div className="closing-form">
-                  <SlideCta dark href={CONSULENZA.href} label="Inizia la consulenza gratuita" />
+                  <Link href={CONSULENZA.href} className="btn btn-blue btn-lg">
+                    Inizia la consulenza gratuita
+                  </Link>
                 </div>
               </div>
             </div>

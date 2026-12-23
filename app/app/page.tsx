@@ -12,9 +12,9 @@ export const metadata: Metadata = {
 };
 
 const SHOTS = [
-  { img: "casa", bg: "var(--mint)", title: "La tua casa, passo per passo", text: "Sai sempre a che punto sei e qual è la prossima cosa da fare." },
-  { img: "documenti", bg: "var(--butter)", title: "I documenti con una foto", text: "Li fotografi e li carichi. L'app ti dice cosa manca." },
-  { img: "visite", bg: "var(--peach)", title: "Chi è interessato alla tua casa", text: "Budget, mutuo e tempi di chi chiede la visita, prima di richiamarlo." },
+  { img: "casa", title: "La tua casa, passo per passo", text: "Sai sempre a che punto sei e qual è la prossima cosa da fare." },
+  { img: "documenti", title: "I documenti con una foto", text: "Li fotografi e li carichi. L'app ti dice cosa manca." },
+  { img: "visite", title: "Chi è interessato alla tua casa", text: "Budget, mutuo e tempi di chi chiede la visita, prima di richiamarlo." },
 ];
 
 const FAQS = [
@@ -66,7 +66,7 @@ export default function AppPage() {
             <ul className="appg-shots">
               {SHOTS.map((s) => (
                 <li key={s.img}>
-                  <div className="appg-shot" style={{ background: s.bg }}>
+                  <div className="appg-shot">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={`/immagini/telefono/app-${s.img}.jpg`} alt={`Schermata dell'app: ${s.title}`} width={780} height={1500} loading="lazy" />
                   </div>
