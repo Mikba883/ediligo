@@ -95,7 +95,8 @@ export default function PrivacyPage() {
           </p>
           <p>
             Per la segretaria virtuale e gli SMS usiamo Twilio (telefonate e SMS), ElevenLabs (voce e trascrizione, con un
-            modello di intelligenza artificiale di Anthropic), Supabase (archivio dei dati) e Vercel (sito). Alcuni di
+            modello di intelligenza artificiale di Anthropic), Supabase (archivio dei dati), Vercel (sito) e Stripe (pagamenti con carta: i dati della carta li tratta Stripe, a
+            noi arriva solo l&apos;esito). Alcuni di
             questi fornitori possono trattare i dati fuori dall&apos;Unione Europea: in quel caso usiamo le garanzie
             previste dal GDPR [da verificare per ogni fornitore: decisione di adeguatezza o clausole contrattuali
             standard].

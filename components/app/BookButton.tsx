@@ -2,22 +2,38 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { attivaPiano, useRitorno } from "@/components/app/attiva";
 import { Caricamento } from "@/components/Caricamento";
 
-// "Prenota": attiva subito Premium sulla casa (il pagamento online arriva dopo: ti contattiamo noi per il saldo)
-// e porta al passo del sopralluogo, dove vedi l'architetto assegnato.
-export function BookButton({ propertyId, next, className, children }: { propertyId: string; next: string; className?: string; children: ReactNode }) {
+// "Prenota": con il pagamento online (online) porta a Stripe, che poi riporta al sopralluogo.
+// Senza, attiva subito Premium sulla casa e porta al sopralluogo: per il saldo ti contattiamo noi.
+export function BookButton({
+  propertyId,
+  next,
+  online,
+  className,
+  children,
+}: {
+  propertyId: string;
+  next: string;
+  online: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
   const router = useRouter();
-  const [state, setState] = useState<"idle" | "busy" | "error">("idle");
+  const [state, setState] = useState<"idle" | "busy">("idle");
+  const [error, setError] = useState("");
+  useRitorno(() => setState("idle"));
 
   async function book() {
     setState("busy");
-    const res = await fetch(`/api/casa/${propertyId}/pacchetto`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pack: "base" }),
-    }).catch(() => null);
-    if (!res?.ok) return setState("error");
+    setError("");
+    const r = await attivaPiano(propertyId);
+    if (r.stato === "via") return;
+    if (r.stato === "errore") {
+      setError(r.testo);
+      return setState("idle");
+    }
     router.push(next);
     router.refresh();
   }
@@ -26,16 +42,20 @@ export function BookButton({ propertyId, next, className, children }: { property
     <>
       {state === "busy" && (
         <Caricamento
-          title="Prenotiamo la visita"
-          lines={["Registriamo la prenotazione…", "Attiviamo il Supporto Completo…", "Apriamo il tuo primo passo…"]}
+          title={online ? "Apriamo il pagamento" : "Prenotiamo la visita"}
+          lines={
+            online
+              ? ["Ti portiamo sulla pagina sicura di Stripe…"]
+              : ["Registriamo la prenotazione…", "Attiviamo il Supporto Completo…", "Apriamo il tuo primo passo…"]
+          }
         />
       )}
       <button type="button" className={className} onClick={book} disabled={state === "busy"}>
-        {state === "busy" ? "Prenotazione…" : children}
+        {state === "busy" ? (online ? "Un attimo…" : "Prenotazione…") : children}
       </button>
-      {state === "error" && (
+      {error && (
         <p className="small app-error" role="alert">
-          Non siamo riusciti a prenotare. Riprova tra poco o scrivici in chat.
+          {error}
         </p>
       )}
     </>

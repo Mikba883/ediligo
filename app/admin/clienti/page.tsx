@@ -6,6 +6,8 @@ import { adminDocsCount, loadClients } from "@/lib/admin-db";
 import { fmtPhone } from "@/lib/area";
 import { lastChats } from "@/lib/chat-db";
 import { DOC_KINDS } from "@/lib/documents";
+import { paymentsToCheck } from "@/lib/payments";
+import { euro } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -19,13 +21,32 @@ const ago = (d: string) => {
 
 export default async function AdminClienti() {
   const phone = await requireAdmin();
-  const [clients, chats, docs] = await Promise.all([loadClients(), lastChats(), adminDocsCount()]);
+  const [clients, chats, docs, check] = await Promise.all([loadClients(), lastChats(), adminDocsCount(), paymentsToCheck()]);
   return (
     <AdminShell section="clienti" phone={phone}>
       <header className="adm-head">
         <h1>Clienti Premium</h1>
         <p>Chi ha attivato il piano. Apri un cliente per vedere i documenti e rispondere in chat.</p>
       </header>
+      {check.length > 0 && (
+        <section className="adm-card">
+          <h2>Pagamenti da controllare</h2>
+          <ul className="adm-list">
+            {check.map(({ payment: x, why }) => (
+              <li key={x.id}>
+                <span>
+                  <strong>
+                    {why}: {euro(x.amount_cents / 100)}
+                  </strong>
+                  <small className="adm-sub">
+                    {dmy(x.paid_at ?? x.created_at)} · {x.method === "bonifico" ? "bonifico" : `Stripe ${x.stripe_payment_intent ?? ""}${x.live ? "" : " (prova)"}`}
+                  </small>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <div className="adm-table-wrap">
         <table className="adm-table">
           <thead>

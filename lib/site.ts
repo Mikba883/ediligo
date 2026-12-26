@@ -112,7 +112,7 @@ export function whatsappHref(text: string) {
 export type ServiceGroup = { icon: string; title: string; items: string[] };
 
 // Chi vende anticipa unico.price all'inizio. Quando chi compra firma il preliminare paga quotaAcquirente,
-// e il prezzo anticipato torna a chi vende. Per ora è solo spiegato nei testi: incasso e rimborso non sono ancora nell'app.
+// e il prezzo anticipato torna a chi vende. L'anticipo si incassa con Stripe (lib/payments.ts); quota e rimborso non sono ancora nell'app.
 export const quotaAcquirente = 500;
 
 export const unico = {

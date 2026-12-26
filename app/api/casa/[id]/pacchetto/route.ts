@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import { getAccount, getProperty, setPackage, type PackageId } from "@/lib/accounts";
+import { startAdvance } from "@/lib/payments";
 import { sessionPhone } from "@/lib/session";
 import { packages } from "@/lib/site";
+import { payMode } from "@/lib/stripe";
 
-// Sblocca un pacchetto sulla casa, a prezzo intero. Il pagamento online (Stripe) non c'è ancora:
-// il pacchetto si attiva subito e resta "da saldare" finché non lo incassiamo.
+// Sblocca un pacchetto sulla casa, a prezzo intero. Con Stripe acceso risponde con la pagina dove pagare e il pacchetto
+// si attiva a incasso confermato. Senza Stripe si attiva subito e resta "da saldare" finché non lo incassiamo.
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const phone = await sessionPhone();
   const account = phone ? await getAccount(phone) : null;
@@ -19,7 +21,18 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const property = await getProperty(account.id, (await params).id);
   if (!property) return NextResponse.json({ error: "Casa non trovata." }, { status: 404 });
-  if (property.package === pack || property.package === "completo") return NextResponse.json({ ok: true, pack: property.package });
+  if (property.package === "completo" || property.paid_at) return NextResponse.json({ ok: true, pack: property.package });
+
+  const mode = payMode();
+  if (mode === "bloccato")
+    return NextResponse.json({ error: "In questo momento non si può pagare online. Scrivici in chat e ci pensiamo noi." }, { status: 503 });
+  if (mode !== "off") {
+    const start = await startAdvance(account.id, property, new URL(req.url).origin);
+    return start
+      ? NextResponse.json({ ok: true, ...start })
+      : NextResponse.json({ error: "Non riusciamo ad aprire il pagamento. Riprova tra poco: non ti abbiamo addebitato niente ora." }, { status: 502 });
+  }
+  if (property.package === pack) return NextResponse.json({ ok: true, pack });
 
   const price = packages.find((p) => p.id === pack)!.price;
   const ok = await setPackage(account.id, property.id, pack satisfies PackageId, price);

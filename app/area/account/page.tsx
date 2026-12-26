@@ -3,6 +3,7 @@ import Link from "next/link";
 import { DeletePropertyButton, LogoutButton } from "@/components/AccountLogin";
 import { AppShell } from "@/components/AppShell";
 import { AreaLogin } from "@/components/AreaLogin";
+import { BookButton } from "@/components/app/BookButton";
 import { Avatar } from "@/components/app/Avatar";
 import { PhotoUpload } from "@/components/app/PhotoUpload";
 import { InstallRow } from "@/components/InstallApp";
@@ -13,6 +14,8 @@ import { BuyerSignup } from "@/components/BuyerSignup";
 import { BuyerDocs } from "@/components/app/BuyerDocs";
 import { BUDGET, MUTUO, TEMPI, getBuyer, labelOf } from "@/lib/compratori";
 import { ID_DOCS, listIdentita } from "@/lib/identita";
+import { euro, unico } from "@/lib/site";
+import { payOnline } from "@/lib/stripe";
 
 // Tab "Account": chi sei, i tuoi immobili con il piano, aiuto ed esci.
 
@@ -76,6 +79,11 @@ export default async function AccountPage() {
                     </small>
                   </span>
                 </Link>
+                {payOnline() && p.package === "base" && !p.paid_at && (
+                  <BookButton propertyId={p.id} next="/area/account" online className="btn btn-blue btn-sm">
+                    Paga {euro(p.package_price ?? unico.price)}
+                  </BookButton>
+                )}
                 <DeletePropertyButton id={p.id} />
               </li>
             ))}

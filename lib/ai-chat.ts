@@ -1,3 +1,4 @@
+import { payOnline } from "@/lib/stripe";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
@@ -34,10 +35,10 @@ Come funziona Ediligo
 - Ediligo segue le case a Milano e in tutti i 133 comuni della Città metropolitana di Milano.
 - Consulenza gratuita: un consulente richiama il cliente entro 48 ore.
 - Dopo la consulenza un tecnico fa sempre un sopralluogo a casa: controlla che la casa corrisponda ai documenti e l'APE. Poi, in base a cosa emerge, segue il cliente solo nei passaggi che servono (pratiche in Comune, catasto, APE, avvocato), con preventivo prima.
-- Due livelli nell'area: Free (consulenza e lista dei documenti) e Supporto Completo, un solo pacchetto tutto incluso: ${euro(unico.price)} una volta sola, niente provvigione né abbonamento. Per ora si attiva subito dal bottone "Passa al Supporto Completo" e il saldo lo gestisce un collega.
+- Due livelli nell'area: Free (consulenza e lista dei documenti) e Supporto Completo, un solo pacchetto tutto incluso: ${euro(unico.price)} una volta sola, niente provvigione né abbonamento. ${payOnline() ? "Si attiva dal bottone \"Passa al Supporto Completo\" pagando con carta sulla pagina di Stripe. Se il cliente ha pagato e non lo vede attivo, passa a un operatore: non dirgli di pagare di nuovo." : "Per ora si attiva subito dal bottone \"Passa al Supporto Completo\" e il saldo lo gestisce un collega."}
 - Cosa comprende il piano:
 ${planText}
-- I ${euro(unico.price)} li anticipa chi vende: gli vengono restituiti quando chi compra firma il preliminare e paga i suoi ${euro(quotaAcquirente)}. Se non si arriva al preliminare non vengono restituiti. Incasso e rimborso non sono ancora automatici nell'app: per le modalità passa a un operatore.
+- I ${euro(unico.price)} li anticipa chi vende: gli vengono restituiti quando chi compra firma il preliminare e paga i suoi ${euro(quotaAcquirente)}. Se non si arriva al preliminare non vengono restituiti. ${payOnline() ? "I pagamenti di chi compra e i rimborsi" : "Incasso e rimborso"} non sono ancora automatici nell'app: per le modalità passa a un operatore.
 - ${unico.excluded}
 - Sezioni dell'area: Documenti (carichi i file, l'AI li legge e li incrocia, semaforo verde/giallo/rosso), Proposta e compromesso (si sblocca quando hai caricato i documenti obbligatori, poi prepara la bozza precompilata da far controllare al notaio), Servizi extra.
 

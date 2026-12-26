@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 export const dynamic = "force-dynamic";
 
-export default async function OffertaPage({ searchParams }: { searchParams: Promise<{ c?: string }> }) {
+export default async function OffertaPage({ searchParams }: { searchParams: Promise<{ c?: string; pagamento?: string }> }) {
   const sp = await searchParams;
   const d = await loadCasa(sp.c);
   if (d === "off" || !d) return <AreaLogin off={d === "off"} />;
@@ -24,7 +24,7 @@ export default async function OffertaPage({ searchParams }: { searchParams: Prom
 
   return (
     <AppShell d={d} tab="vendi" back={{ href: "/area", label: "Torna ai tuoi immobili" }} title="Prenota la visita" propertyId={p.id}>
-      <OfferBox propertyId={p.id} house={houseName(p)} next={`/area/casa/${p.id}/sopralluogo?prenotato=1`} skip={{ href: "/area?nuovo=1", label: "Non ora, vai alla mia app" }} />
+      <OfferBox propertyId={p.id} house={houseName(p)} esito={sp.pagamento} next={`/area/casa/${p.id}/sopralluogo?prenotato=1`} skip={{ href: "/area?nuovo=1", label: "Non ora, vai alla mia app" }} />
     </AppShell>
   );
 }

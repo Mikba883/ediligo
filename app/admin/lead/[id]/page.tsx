@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { Pagamento } from "@/components/admin/Pagamento";
 import { AdminChat } from "@/components/admin/AdminChat";
 import { ContactPanel } from "@/components/admin/ContactPanel";
 import { Icon } from "@/components/Icon";
@@ -10,6 +11,8 @@ import { sourceLabel } from "@/lib/admin-labels";
 import { fmtPhone } from "@/lib/area";
 import { listChat } from "@/lib/chat-db";
 import { QUESTIONS, labelOf } from "@/lib/consulenza";
+
+import { euro, unico } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -104,6 +107,7 @@ export default async function AdminContact({ params }: { params: Promise<{ id: s
                         {p.package && !p.paid_at ? " · pagamento da incassare" : ""}
                       </small>
                     </span>
+                    {!p.package && <Pagamento propertyId={p.id} azione="bonifico" importo={euro(unico.price)} />}
                     {p.package && (
                       <Link href={`/admin/clienti/${p.id}`} className="btn btn-sm">
                         Documenti e chat <Icon name="arrow" size={14} />

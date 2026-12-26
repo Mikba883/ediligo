@@ -9,6 +9,7 @@ import { day, loadCasa, valueText, withHouse } from "@/lib/casa-data";
 import { PHASES, PHASE_GETS, covers, isPhase, stateLabel } from "@/lib/phases";
 import { euro, packages, upgradeEuro } from "@/lib/site";
 import { UnlockButton } from "@/components/UnlockButton";
+import { payOnline } from "@/lib/stripe";
 import { DocumentsPanel } from "@/components/DocumentsPanel";
 import { DOC_KINDS, listDocs } from "@/lib/documents";
 
@@ -199,6 +200,7 @@ export default async function FasePage({
                   name={pack.name}
                   price={upgrade ? upgradeEuro : pack.price}
                   upgrade={upgrade}
+                  online={payOnline()}
                   tone="btn-blue"
                 />
               ) : (

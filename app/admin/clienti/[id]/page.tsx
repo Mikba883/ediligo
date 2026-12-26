@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdminChat } from "@/components/admin/AdminChat";
+import { Pagamento } from "@/components/admin/Pagamento";
 import { AssegnaCasa } from "@/components/admin/AssegnaCasa";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { DocViewer, type AdminDocRow } from "@/components/admin/DocViewer";
@@ -9,6 +10,8 @@ import { requireAdmin } from "@/lib/admin";
 import { adminDocs, loadClient } from "@/lib/admin-db";
 import { fmtPhone } from "@/lib/area";
 import { listChat } from "@/lib/chat-db";
+import { paymentsOf, type Payment } from "@/lib/payments";
+import { euro, unico } from "@/lib/site";
 import { DOC_KINDS, ID_KINDS, type IdCheck } from "@/lib/documents";
 import { architettoOf, codiceOf, telefonoOf } from "@/lib/vendita";
 
@@ -22,6 +25,17 @@ const idWho = (c: IdCheck | null) => {
   return name ? `Documento di ${name}` : null;
 };
 
+const dmy = (d: string) => new Date(d).toLocaleDateString("it-IT", { timeZone: "Europe/Rome", day: "numeric", month: "long", year: "numeric" });
+const payLine = (x: Payment) =>
+  [
+    euro(x.amount_cents / 100),
+    x.method === "bonifico" ? "bonifico" : x.live ? "carta" : "carta di prova, nessun soldo vero",
+    `pagato il ${dmy(x.paid_at ?? x.created_at)}`,
+    x.status === "rimborsato" && `rimborsato il ${dmy(x.refunded_at ?? x.created_at)}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
 export const dynamic = "force-dynamic";
 
 export default async function AdminCliente({ params }: { params: Promise<{ id: string }> }) {
@@ -30,7 +44,8 @@ export default async function AdminCliente({ params }: { params: Promise<{ id: s
   const c = await loadClient(id);
   if (!c) notFound();
   const { property: p, account: a, email } = c;
-  const [docs, chat] = await Promise.all([adminDocs(p.id), listChat(a.id, 500)]);
+  const [docs, chat, payments] = await Promise.all([adminDocs(p.id), listChat(a.id, 500), paymentsOf(p.id)]);
+  const done = payments.filter((x) => x.status === "pagato" || x.status === "rimborsato");
 
   const seen = new Set<string>();
   const rows: AdminDocRow[] = docs
@@ -78,6 +93,24 @@ export default async function AdminCliente({ params }: { params: Promise<{ id: s
           Scheda CRM e note <Icon name="arrow" size={14} />
         </Link>
       </header>
+
+      <section className="adm-card">
+        <h2>
+          Pagamento{" "}
+          {p.paid_at ? <span className="adm-tag tag-win">Pagato</span> : <span className="adm-tag tag-da_ricontattare">Da incassare</span>}
+        </h2>
+        {done.length > 0 && (
+          <ul className="adm-list">
+            {done.map((x) => (
+              <li key={x.id}>{payLine(x)}</li>
+            ))}
+          </ul>
+        )}
+        {!p.paid_at && <Pagamento propertyId={p.id} azione="bonifico" importo={euro(p.package_price ?? unico.price)} />}
+        {p.paid_at && done.some((x) => x.method === "bonifico" && x.status === "pagato") && (
+          <Pagamento propertyId={p.id} azione="annulla" importo="" />
+        )}
+      </section>
 
       <section className="adm-card">
         <h2>

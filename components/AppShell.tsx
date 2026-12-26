@@ -9,6 +9,7 @@ import { PremiumModal } from "@/components/PremiumModal";
 import { Avatar } from "@/components/app/Avatar";
 import { StepsBar, type StepsNav } from "@/components/app/StepsBar";
 import { SIDE_SCRIPT, SideToggle } from "@/components/app/SideToggle";
+import { payOnline } from "@/lib/stripe";
 import type { CasaData } from "@/lib/casa-data";
 
 // L'app dopo il login, come un'app del telefono: barra in alto (indietro o logo, titolo, profilo)
@@ -97,7 +98,7 @@ export function AppShell({
       {steps && <StepsBar nav={steps} />}
 
       <KnownDevice />
-      <PremiumModal propertyId={pid} />
+      <PremiumModal propertyId={pid} online={payOnline()} />
       <ChatWidget userName={d.account.name} houseId={pid} />
     </div>
   );

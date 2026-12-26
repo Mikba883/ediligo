@@ -71,6 +71,7 @@ Come funziona la stima:
 Copia `.env.example` in `.env.local`:
 
 - `NEXT_PUBLIC_WHATSAPP_NUMBER`: mostra il pulsante WhatsApp nel modulo.
+- `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `PAGAMENTI_VERI`: anticipo di chi vende con carta (`lib/stripe.ts`, `lib/payments.ts`, migrazione 0015). Vuote, il piano si attiva subito e il saldo si gestisce a mano. Guida: `docs/attivare-pagamenti.md`.
 - `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`: salvano i contatti nella tabella creata da `supabase/migrations/0001_leads.sql`. Senza queste variabili il modulo risponde che non è ancora collegato e non salva nulla.
 
 Prezzi dei pacchetti: `lib/site.ts`.
