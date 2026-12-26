@@ -23,7 +23,9 @@ export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="it" className={sans.variable} suppressHydrationWarning>
+    // data-scroll-behavior: lo scorrimento morbido resta per i link interni alla pagina, ma a ogni cambio pagina
+    // Next lo spegne e riparte subito dall'inizio. Senza, si restava in fondo.
+    <html lang="it" className={sans.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: INSTALL_SCRIPT }} />
         {children}

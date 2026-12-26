@@ -13,8 +13,8 @@ function closed(req: NextRequest): boolean {
   return process.env.NODE_ENV === "production" && process.env.VERCEL_ENV !== "preview" && !isTest(req);
 }
 
-// Quello che serve anche a sito chiuso: solo l'admin.
-const OPEN = ["/admin", "/api/admin"];
+// Quello che serve anche a sito chiuso: l'admin e gli avvisi di Stripe (firmati).
+const OPEN = ["/admin", "/api/admin", "/api/pagamenti/webhook"];
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;

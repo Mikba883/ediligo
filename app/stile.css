@@ -1470,3 +1470,30 @@ section.portals {
     display: none;
   }
 }
+
+/* Pagamenti */
+.offer-esito {
+  margin: 1rem 0 0;
+  padding: 0.9rem 1.1rem;
+  border-radius: 14px;
+  background: #fff4d6;
+  color: #4a3500;
+}
+.adm-paga {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.adm-paga p {
+  flex-basis: 100%;
+  margin: 0;
+}
+/* Account: con il bottone "Paga" la riga va a capo, così non copre il nome della casa. */
+.acc-list li:has(> .btn) {
+  flex-wrap: wrap;
+  padding-bottom: 0.9rem;
+}
+.acc-list li:has(> .btn) > a {
+  flex: 1 1 100%;
+}

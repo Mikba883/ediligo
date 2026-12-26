@@ -2,12 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { attivaPiano, useRitorno } from "@/components/app/attiva";
 import { Icon } from "@/components/Icon";
 import { euro, unico } from "@/lib/site";
 
 // Popup "Passa al Supporto Completo": si apre da qualunque punto dell'area con openPremium() (evento sul window),
 // così il bottone "Carica" dei documenti, il menu e la pagina della proposta usano lo stesso popup.
-// Pagamento: per ora "Paga" attiva subito il piano (pacchetto "base"); il pagamento online arriverà dopo.
+// Pagamento: con online si va su Stripe; altrimenti il piano (pacchetto "base") si attiva subito.
 
 const EVENT = "ediligo:premium";
 export const openPremium = (reason?: string) => window.dispatchEvent(new CustomEvent(EVENT, { detail: reason ?? null }));
@@ -27,17 +28,20 @@ export function PremiumButton({ className, children, reason }: { className?: str
   );
 }
 
-export function PremiumModal({ propertyId }: { propertyId: string | null }) {
+export function PremiumModal({ propertyId, online }: { propertyId: string | null; online: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<string | null>(null);
-  const [state, setState] = useState<"idle" | "paying" | "done" | "error">("idle");
+  const [state, setState] = useState<"idle" | "paying" | "done">("idle");
+  const [error, setError] = useState("");
+  useRitorno(() => setState("idle"));
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const on = (e: Event) => {
       setReason((e as CustomEvent<string | null>).detail);
       setState("idle");
+      setError("");
       setOpen(true);
     };
     window.addEventListener(EVENT, on);
@@ -60,12 +64,13 @@ export function PremiumModal({ propertyId }: { propertyId: string | null }) {
   async function pay() {
     if (!propertyId) return;
     setState("paying");
-    const res = await fetch(`/api/casa/${propertyId}/pacchetto`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pack: unico.id }),
-    }).catch(() => null);
-    if (!res?.ok) return setState("error");
+    setError("");
+    const r = await attivaPiano(propertyId, unico.id);
+    if (r.stato === "via") return;
+    if (r.stato === "errore") {
+      setError(r.testo);
+      return setState("idle");
+    }
     setState("done");
     router.refresh();
     setTimeout(() => setOpen(false), 1400);
@@ -119,14 +124,18 @@ export function PremiumModal({ propertyId }: { propertyId: string | null }) {
             </div>
 
             <button type="button" className="btn btn-blue btn-lg pm-pay" onClick={pay} disabled={state === "paying" || !propertyId}>
-              {state === "paying" ? "Attivazione…" : `Prenota a ${euro(unico.price)}`}
+              {state === "paying" ? (online ? "Un attimo…" : "Attivazione…") : `${online ? "Paga" : "Prenota a"} ${euro(unico.price)}`}
             </button>
-            {state === "error" && (
+            {error && (
               <p className="small pm-error" role="alert">
-                Non siamo riusciti ad attivare il piano. Riprova tra poco.
+                {error}
               </p>
             )}
-            <p className="small muted pm-note">Il pagamento online arriva a breve: per ora il piano si attiva subito e ti contattiamo noi per il saldo.</p>
+            <p className="small muted pm-note">
+              {online
+                ? `Paghi con carta sulla pagina sicura di Stripe. I tuoi ${euro(unico.price)} tornano quando chi compra firma il preliminare; se non ci si arriva, restano a Ediligo.`
+                : "Il pagamento online arriva a breve: per ora il piano si attiva subito e ti contattiamo noi per il saldo."}
+            </p>
           </>
         )}
       </div>

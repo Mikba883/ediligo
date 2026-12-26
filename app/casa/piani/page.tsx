@@ -4,6 +4,7 @@ import { CasaGate } from "@/components/CasaGate";
 import { CasaShell } from "@/components/CasaShell";
 import { Icon } from "@/components/Icon";
 import { UnlockButton } from "@/components/UnlockButton";
+import { payOnline } from "@/lib/stripe";
 import { houseName, loadCasa, planOf, valueText } from "@/lib/casa-data";
 import { agencyRate, euro, packages, upgradeEuro, vatRate } from "@/lib/site";
 
@@ -102,6 +103,7 @@ export default async function PianiPage({ searchParams }: { searchParams: Promis
                     name={pk.name}
                     price={price}
                     upgrade={upgrade}
+                    online={payOnline()}
                     tone={pk.id === "base" ? "btn-blue" : "btn-ink"}
                   />
                 ) : (
@@ -117,8 +119,10 @@ export default async function PianiPage({ searchParams }: { searchParams: Promis
 
       {p && (
         <p className="small muted">
-          Il piano vale per la casa attiva: {houseName(p)} ({valueText(p)}). Il pagamento online arriva a breve: per ora
-          il piano si attiva subito e ti contattiamo noi per il pagamento.
+          Il piano vale per la casa attiva: {houseName(p)} ({valueText(p)}). {" "}
+          {payOnline()
+            ? "Si paga con carta sulla pagina sicura di Stripe e il piano si attiva appena il pagamento è confermato."
+            : "Il pagamento online arriva a breve: per ora il piano si attiva subito e ti contattiamo noi per il pagamento."}
         </p>
       )}
     </CasaShell>

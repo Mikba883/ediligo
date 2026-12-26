@@ -1,5 +1,7 @@
 # Piano: 300 € anticipati, 500 € da chi compra, rimborso
 
+**Stato:** fase 1 costruita e spenta finché non si mettono le chiavi di Stripe ([come accenderla](attivare-pagamenti.md)). Fasi 2 e 3 da fare, dopo il parere legale.
+
 Dicembre 2026. Come portare nell'app il modello già spiegato in home.
 
 ## Il giro dei soldi
@@ -14,7 +16,7 @@ Se non si arriva al preliminare, i 300 € restano a Ediligo.
 Commissioni con Stripe e carte europee standard (1,5% + 0,25 €): 4,75 € sui 300 € e 7,75 € sui 500 €, in tutto 12,50 € a vendita.
 Quella sui 300 € non torna indietro con il rimborso.
 
-## Com'è oggi
+## Com'era prima della fase 1
 
 - Il pacchetto si attiva subito senza pagare. `properties.paid_at` esiste, ma nessuna pagina lo compila.
 - La pagina di prenotazione dice "Oggi non paghi niente": va cambiata insieme al pagamento, perché la home dice che i 300 € si anticipano all'inizio.

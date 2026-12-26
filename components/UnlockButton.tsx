@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { attivaPiano, useRitorno } from "@/components/app/attiva";
 import { euro } from "@/lib/site";
 
 // "Sblocca": chiede conferma, attiva il pacchetto sulla casa e ricarica la pagina.
-// Il pagamento online non c'è ancora: lo diciamo prima della conferma.
+// Con il pagamento online acceso porta a Stripe: come si paga lo diciamo prima della conferma.
 export function UnlockButton({
   propertyId,
   pack,
@@ -13,6 +14,7 @@ export function UnlockButton({
   price,
   upgrade,
   tone = "btn-ink",
+  online,
 }: {
   propertyId: string;
   pack: "base" | "completo";
@@ -20,25 +22,22 @@ export function UnlockButton({
   price: number;
   upgrade?: boolean;
   tone?: string;
+  online: boolean;
 }) {
   const router = useRouter();
   const [ask, setAsk] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  useRitorno(() => setBusy(false));
 
   async function confirm() {
     setBusy(true);
     setError("");
-    const res = await fetch(`/api/casa/${propertyId}/pacchetto`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pack }),
-    }).catch(() => null);
-    const data = (await res?.json().catch(() => null)) as { error?: string } | null;
-    if (!res?.ok) {
-      setError(data?.error ?? "Non riusciamo ad attivare il piano. Riprova tra poco.");
-      setBusy(false);
-      return;
+    const r = await attivaPiano(propertyId, pack);
+    if (r.stato === "via") return;
+    if (r.stato === "errore") {
+      setError(r.testo);
+      return setBusy(false);
     }
     router.refresh();
   }
@@ -60,11 +59,13 @@ export function UnlockButton({
         <span>{upgrade ? "solo la differenza, una volta sola" : "una volta sola, niente percentuali"}</span>
       </p>
       <p className="small unlock-note">
-        Il piano si attiva subito. Il pagamento online arriva a breve: per ora ti contattiamo noi per pagare.
+        {online
+          ? "Paghi con carta sulla pagina sicura di Stripe. Il piano si attiva appena il pagamento è confermato."
+          : "Il piano si attiva subito. Il pagamento online arriva a breve: per ora ti contattiamo noi per pagare."}
       </p>
       <div className="unlock-actions">
         <button type="button" className="btn btn-blue" onClick={confirm} disabled={busy}>
-          {busy ? "Attivo…" : `Sì, attiva ${name}`}
+          {busy ? "Un attimo…" : online ? `Paga ${euro(price)}` : `Sì, attiva ${name}`}
         </button>
         <button type="button" className="unlock-cancel" onClick={() => setAsk(false)} disabled={busy}>
           Annulla
