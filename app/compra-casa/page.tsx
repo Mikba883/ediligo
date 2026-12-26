@@ -51,10 +51,8 @@ export default async function TrovaCasa({ searchParams }: { searchParams: Promis
         <section className="bh-hero">
           <div className="wrap bh-hero-grid">
             <div className="bh-hero-text">
-              <p className="eyebrow">Per chi compra</p>
               <h1>
-                Compra casa dal proprietario.
-                <span className="soft">Senza provvigione.</span>
+                Compra casa dal proprietario. Senza provvigione.
               </h1>
               <p className="sub">
                 Le case Ediligo a Milano e nella Città metropolitana hanno i documenti già controllati da un tecnico. Inserisci il codice

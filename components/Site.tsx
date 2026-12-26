@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
 import { PromoBar } from "./PromoBar";
+import { TopbarOver } from "./TopbarOver";
 
 type Cta = { href: string; label: string; short?: string };
-const VALUTA: Cta = { href: "/valuta", label: "Valuta casa gratis" };
+const VALUTA: Cta = { href: "/valuta", label: "Valuta casa gratis", short: "Valuta" };
 
 // Il banner in alto: valutazione (home A) o consulenza gratuita (home B), si chiude con la X (torna ricaricando).
 // Con il banner, il pulsante del menu non c'è.
@@ -16,15 +17,19 @@ export function TopBar({
   cta = VALUTA,
   account = "/casa",
   home = "/",
+  over = false,
 }: {
   promo?: boolean | Promo;
   cta?: Cta;
   account?: string;
   home?: string;
+  /** la barra sta sopra la foto finché sei in cima alla pagina */
+  over?: boolean;
 }) {
   const banner: Promo | null = promo === true ? "valuta" : promo || null;
   return (
-    <header className={`topbar${promo ? " with-promo" : ""}`}>
+    <header className={`topbar${promo ? " with-promo" : ""}${over ? " is-over" : ""}`}>
+      {over && <TopbarOver bar=".topbar" />}
       <a className="skip" href="#contenuto">
         Vai al contenuto
       </a>

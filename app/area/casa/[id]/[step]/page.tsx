@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
@@ -89,21 +88,11 @@ export default async function StepPage({
       </nav>
 
       {!offer && (
-        <header className={`step-head tone-${s.id}`}>
-          <div className="step-head-text">
-            <small>Passo {s.n} di 5</small>
-            <h1>{s.title}</h1>
-            <p>{states[i].status}</p>
-          </div>
-          <span className="step-head-img">
-            <Image
-              src={s.img}
-              alt=""
-              fill
-              sizes="(min-width: 1000px) 320px, 40vw"
-              priority
-            />
-          </span>
+        <header className="step-head">
+          <h1>{s.title}</h1>
+          <p>
+            Passo {s.n} di 5. {states[i].status}
+          </p>
         </header>
       )}
 

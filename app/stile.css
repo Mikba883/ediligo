@@ -1,0 +1,1025 @@
+/* Direzione B, "la casa al centro" (docs/direzione-b.md).
+   Foto grandi, una cosa da fare per volta, elenchi con una riga sottile al posto dei riquadri.
+   Verde foresta per i pulsanti; il verde acceso segna solo ciò che è fatto, la notizia importante e i pulsanti sui fondi scuri. */
+
+h1,
+h2,
+h3,
+.display {
+  font-weight: 800;
+}
+h1 {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 1.02;
+}
+h2 {
+  font-size: clamp(2rem, 4.2vw, 3.1rem);
+  line-height: 1.05;
+}
+
+/* ---------- Pulsanti ---------- */
+.btn {
+  font-weight: 700;
+}
+.btn-blue {
+  background: var(--ink);
+  color: #fff;
+}
+.btn-blue:hover {
+  background: #003a31;
+}
+:is(.promo-bar, .apromo, .closing, .plan-price, .mappa-section, .soon, .home-value, .result-hero, .report-hero, .teaser, .calc-out, .upsell, .sema) .btn-blue {
+  background: var(--blue);
+  color: var(--ink);
+}
+:is(.promo-bar, .apromo, .closing, .plan-price, .mappa-section, .soon, .home-value, .result-hero, .report-hero, .teaser, .calc-out, .upsell, .sema) .btn-blue:hover {
+  background: var(--blue-dark);
+}
+@media (min-width: 761px) {
+  .promo-bar .btn-blue,
+  .promo-bar .btn-blue:hover {
+    background: var(--ink);
+    color: #fff;
+  }
+}
+
+/* ---------- Sito: barra sopra la foto ---------- */
+.topbar.is-over:not(.is-solid) {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.topbar.is-over > .wrap {
+  transition: color 0.2s;
+}
+.topbar.is-over:not(.is-solid) > .wrap {
+  color: #fff;
+}
+.topbar.is-over:not(.is-solid) .topnav a:not(.btn) {
+  color: #fff;
+  background: transparent;
+  text-shadow: 0 1px 12px rgba(0, 30, 25, 0.5);
+}
+.topbar.is-over:not(.is-solid) .topnav a:not(.btn):hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+.topnav a.topnav-buy,
+.topnav a.topnav-account {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  font-weight: 600;
+}
+
+/* ---------- Home: apertura ---------- */
+.casa-hero-b {
+  position: relative;
+  margin-top: -4.25rem;
+}
+.chb-photo {
+  position: relative;
+  height: min(48svh, 440px);
+  min-height: 290px;
+  background: var(--surface);
+}
+.chb-photo img {
+  object-fit: cover;
+  object-position: 50% 32%;
+}
+.chb-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(0, 35, 29, 0.62), rgba(0, 35, 29, 0) 38%);
+}
+.chb-sheet {
+  position: relative;
+  margin-top: calc(var(--r-l) * -1);
+  padding: 1.75rem var(--gutter) 0;
+  border-radius: var(--r-l) var(--r-l) 0 0;
+  background: #fff;
+}
+.chb-sheet h1 {
+  font-size: clamp(2.2rem, 10.4vw, 3.4rem);
+}
+.chb-sheet .sub {
+  margin: 0.9rem 0 1.35rem;
+  font-size: var(--t-b);
+}
+.chb-sheet .btn {
+  width: 100%;
+}
+.chb-note {
+  margin-top: 0.75rem;
+  color: var(--ink-3);
+  font-size: var(--t-m);
+}
+@media (max-width: 760px) {
+  .casa-hero-b {
+    margin-top: -3.4rem;
+  }
+}
+@media (min-width: 900px) {
+  .chb-photo {
+    height: min(86svh, 780px);
+    min-height: 620px;
+  }
+  .chb-photo img {
+    object-position: 50% 40%;
+  }
+  .chb-sheet {
+    position: absolute;
+    left: max(var(--gutter), calc((100% - var(--wrap)) / 2 + var(--gutter)));
+    bottom: 0;
+    width: min(560px, 48%);
+    padding: 2.6rem 2.6rem 2rem;
+    border-radius: var(--r-l) var(--r-l) 0 0;
+  }
+  .chb-sheet h1 {
+    font-size: clamp(2.8rem, 4.4vw, 3.9rem);
+  }
+  .chb-sheet .btn {
+    width: auto;
+  }
+}
+.portals {
+  border-top: 0;
+}
+
+/* ---------- Home: sezioni ---------- */
+.section {
+  padding-block: clamp(3.25rem, 7vw, 6.5rem);
+}
+.section-tight {
+  padding-block: clamp(2.25rem, 5vw, 4.5rem);
+}
+.head-center {
+  max-width: none;
+  text-align: left;
+}
+.head-center h2,
+.head-center .sub {
+  margin-left: 0;
+}
+.head-center h2 {
+  max-width: 15em;
+}
+
+/* I cinque passi e i professionisti: foto grandi, sul telefono si scorrono di lato */
+.passi,
+.pros {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  grid-auto-columns: min(78vw, 320px);
+  gap: 1rem;
+  margin: 1.75rem calc(var(--gutter) * -1) 0;
+  padding: 0 var(--gutter) 0.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+  list-style: none;
+}
+.passi::-webkit-scrollbar,
+.pros::-webkit-scrollbar {
+  display: none;
+}
+.passi > *,
+.pros > * {
+  scroll-snap-align: start;
+}
+.passi-photo,
+.pro-media {
+  position: relative;
+  aspect-ratio: 4 / 3.6;
+  overflow: hidden;
+  margin-bottom: 1rem;
+  border-radius: var(--r-m);
+  background: var(--surface);
+}
+.passi-photo img,
+.pro-media img {
+  object-fit: cover;
+}
+.passi h3,
+.pros h3 {
+  margin: 0 0 0.4rem;
+  font-size: var(--t-l);
+  line-height: 1.2;
+}
+.passi p,
+.pros p {
+  color: var(--ink-2);
+  font-size: var(--t-m);
+}
+.passi dl {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0.8rem 0 0;
+  font-size: var(--t-m);
+}
+.passi dl div {
+  display: flex;
+  gap: 0.4rem;
+}
+.passi dt {
+  color: var(--ink-3);
+}
+.passi dd {
+  margin: 0;
+  font-weight: 600;
+}
+@media (min-width: 1000px) {
+  .passi {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1.4rem;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+  .pros {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.4rem;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+}
+
+/* Garanzia: elenco con righe, niente sfumature */
+.garanzia {
+  background: var(--surface);
+}
+.garanzia-list {
+  gap: 0;
+}
+.garanzia-list li {
+  padding: 1.1rem 0;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  box-shadow: none;
+}
+.garanzia-ico {
+  background: none;
+  color: var(--ink);
+}
+.segr {
+  background: var(--surface);
+}
+.segr-ico {
+  width: 28px;
+  height: 28px;
+  background: none;
+}
+.segr-note {
+  box-shadow: none;
+}
+.segr-tag {
+  color: var(--ink);
+}
+.faq details {
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+}
+.faq summary,
+.faq details p {
+  padding-inline: 0;
+}
+
+/* Prezzo: un solo blocco scuro, il resto è testo */
+.plan-price {
+  background: var(--ink);
+  color: #fff;
+}
+.plan-price :is(.plan-name, .plan-amount, .plan-once, .plan-summary, .plan-free, .plan-vs, .plan-vs *) {
+  color: inherit;
+}
+.plan-price .plan-amount {
+  color: var(--blue);
+}
+.plan-vs {
+  background: rgba(255, 255, 255, 0.1);
+}
+.plan-price .btn-white {
+  background: var(--blue);
+}
+.plan-group {
+  background: none;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+  padding: 1.25rem 0;
+}
+.plan-ico {
+  background: none;
+}
+
+/* ---------- App: barra in alto e in basso ---------- */
+.app {
+  --app-gray: #f3f6f5;
+  --app-gray-2: #dfe8e4;
+  --app-text: #0b2f28;
+  --app-muted: #56706a;
+}
+.app-top-title {
+  text-align: left;
+  font-size: var(--t-b);
+}
+.app-tab-ico,
+.steps-bar-ico {
+  position: relative;
+  background: none !important;
+}
+.app-tab[aria-current="page"],
+.steps-bar-item[aria-current="step"] {
+  color: var(--ink);
+}
+.app-tabs .app-tab,
+.steps-bar-item {
+  font-weight: 600;
+}
+.steps-bar-item {
+  font-size: clamp(0.66rem, 3vw, 0.8125rem);
+  letter-spacing: -0.01em;
+}
+@media (max-width: 999px) {
+  .app-tab[aria-current="page"] .app-tab-ico::before,
+  .steps-bar-item[aria-current="step"] .steps-bar-ico::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    width: 26px;
+    height: 4px;
+    border-radius: 9px;
+    background: var(--ink);
+  }
+  /* La chat sta in alto, accanto al profilo: in basso copriva i pulsanti. */
+  .app-me {
+    margin-left: 50px;
+  }
+  .app .app-main ~ .chat-fab,
+  .app:has(.offer-bar) .app-main ~ .chat-fab {
+    top: calc(0.65rem + env(safe-area-inset-top));
+    right: calc(max(1.1rem, 50vw - 320px + 1.1rem) + 50px);
+    bottom: auto;
+    width: 40px;
+    height: 40px;
+    background: var(--app-gray);
+    color: var(--ink);
+    box-shadow: none;
+  }
+  .app .app-main ~ .chat-fab.is-open {
+    background: var(--ink);
+    color: #fff;
+  }
+  .app .chat-fab svg {
+    width: 20px;
+    height: 20px;
+  }
+  .app .app-main ~ .chat-panel {
+    top: calc(4.2rem + env(safe-area-inset-top));
+    right: max(0.8rem, calc(50vw - 320px + 0.8rem));
+    bottom: auto;
+    width: min(400px, calc(100vw - 1.6rem));
+    height: min(560px, calc(100dvh - 4.2rem - var(--app-tabs-h) - 1.2rem));
+  }
+  .app .app-main ~ .chat-toast {
+    top: calc(4.2rem + env(safe-area-inset-top));
+    bottom: auto;
+    border-radius: 14px 4px 14px 14px;
+  }
+}
+@media (min-width: 1000px) {
+  .app .app-main ~ .chat-fab {
+    background: var(--ink);
+    box-shadow: none;
+  }
+}
+
+/* ---------- App: elenchi a righe ---------- */
+.app-hello h1 {
+  font-size: var(--t-3xl);
+  letter-spacing: -0.03em;
+}
+.app-h2 {
+  margin: 1.9rem 0 0.35rem;
+  font-size: var(--t-l);
+  letter-spacing: -0.02em;
+}
+.righe {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.righe li + li {
+  border-top: 1px solid var(--app-gray-2);
+}
+.riga {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 68px;
+  padding: 0.7rem 0;
+  color: var(--app-text);
+  text-decoration: none;
+}
+.riga > svg {
+  flex: none;
+  color: var(--app-muted);
+}
+.riga:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.riga-foto {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 60px;
+  height: 60px;
+  overflow: hidden;
+  border-radius: var(--r-s);
+  background: var(--app-gray);
+}
+.riga-foto img {
+  object-fit: cover;
+}
+.riga-testo {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+}
+.riga-testo strong {
+  font-size: var(--t-b);
+}
+.riga-testo small {
+  color: var(--app-muted);
+  font-size: var(--t-m);
+}
+.riga-stato {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--app-gray-2);
+  color: var(--app-muted);
+  font-size: var(--t-s);
+  font-weight: 700;
+}
+.riga-stato.is-done {
+  background: var(--blue);
+  box-shadow: none;
+  color: var(--ink);
+}
+.riga-stato.is-now {
+  background: var(--ink);
+  box-shadow: none;
+  color: #fff;
+}
+.riga-stato.is-ico {
+  box-shadow: none;
+  color: var(--ink);
+}
+
+/* ---------- App: Vendi ---------- */
+.house-card {
+  border-radius: var(--r-l);
+  box-shadow: none;
+  background: none;
+}
+.house-card-photo {
+  height: 300px;
+  overflow: hidden;
+  border-radius: var(--r-l);
+}
+.house-card-photo::after,
+.casa-top-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(0, 35, 29, 0) 42%, rgba(0, 35, 29, 0.82));
+  pointer-events: none;
+}
+.house-card-title {
+  position: absolute;
+  left: 1.2rem;
+  right: 1.2rem;
+  bottom: 1.1rem;
+  z-index: 1;
+  display: grid;
+  gap: 0.15rem;
+  color: #fff;
+}
+.house-card-name {
+  font-size: var(--t-2xl);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.house-card-city {
+  color: #fff;
+  font-size: var(--t-m);
+}
+.house-card-body {
+  gap: 0.35rem;
+  padding: 0.6rem 0 0.8rem;
+}
+.house-card-bar {
+  margin: 0.5rem 0 0.3rem;
+}
+.house-card-bar i {
+  height: 5px;
+}
+.house-card-bar i.is-done {
+  background: var(--ink);
+}
+.house-card-bar i.is-now {
+  background: linear-gradient(90deg, var(--ink) 0 45%, var(--app-gray-2) 45%);
+}
+.house-card-go {
+  margin-top: 0.6rem;
+  background: var(--ink);
+  color: #fff;
+  font-size: var(--t-b);
+  font-weight: 700;
+}
+.house-card:hover .house-card-go {
+  background: #003a31;
+}
+.house-card-photo .plan-pill {
+  z-index: 1;
+  background: #fff;
+  color: var(--ink);
+}
+@media (min-width: 760px) {
+  .is-one .house-card {
+    gap: 2rem;
+  }
+  .is-one .house-card-photo {
+    min-height: 340px;
+  }
+  .is-one .house-card-body {
+    padding: 0;
+  }
+}
+.promo {
+  border-radius: var(--r-l);
+}
+.promo-cta {
+  margin-top: 0.7rem;
+  padding: 0.7rem 1.2rem;
+  font-weight: 700;
+}
+.prop-row-add {
+  padding-left: 0;
+  border: 0;
+  border-top: 1px solid var(--app-gray-2);
+  border-radius: 0;
+}
+.prop-row-add .prop-row-img {
+  width: 60px;
+  height: 60px;
+  border-radius: var(--r-s);
+  background: var(--app-gray);
+}
+
+/* ---------- App: la casa, con la foto a tutta larghezza ---------- */
+.casa-top {
+  position: relative;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.casa-top-title {
+  position: absolute;
+  left: 1.2rem;
+  right: 1.2rem;
+  bottom: 1.2rem;
+  color: #fff;
+}
+.casa-top h1 {
+  margin: 0 0 0.25rem;
+  font-size: var(--t-3xl);
+  letter-spacing: -0.03em;
+}
+.casa-top .casa-top-title :is(p, b) {
+  color: #fff;
+}
+.casa-sheet {
+  background: #fff;
+}
+.casa-ora-riga {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.9rem;
+}
+.casa-ora-riga > span {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+.casa-ora-riga strong {
+  font-size: var(--t-l);
+  letter-spacing: -0.02em;
+}
+.casa-ora-riga small {
+  color: var(--app-muted);
+  font-size: var(--t-m);
+}
+.casa-ora-riga .btn {
+  flex: none;
+}
+.casa-piano {
+  margin-top: 1rem;
+  color: var(--app-muted);
+  font-size: var(--t-m);
+}
+.casa-piano b {
+  color: var(--app-text);
+}
+.casa-top .map-credit {
+  z-index: 1;
+}
+@media (max-width: 999px) {
+  /* La barra in alto sta sopra la foto: restano solo i tondi. */
+  .has-cover .app-top:not(.is-solid) {
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    pointer-events: none;
+  }
+  .has-cover .app-top > * {
+    pointer-events: auto;
+  }
+  .has-cover .app-top:not(.is-solid) .app-back,
+  .app.has-cover .app-top:not(.is-solid) ~ .chat-fab:not(.is-open) {
+    background: #fff;
+  }
+  .has-cover .app-main {
+    padding-top: 0;
+  }
+  .casa-top {
+    margin: calc((61px + env(safe-area-inset-top)) * -1) -1.1rem 0;
+  }
+  .casa-top-photo {
+    height: calc(min(44svh, 390px) + env(safe-area-inset-top));
+  }
+  .casa-top-title {
+    bottom: calc(var(--r-l) + 1rem);
+  }
+  .casa-top .map-credit {
+    top: auto;
+    bottom: var(--r-l);
+    border-radius: 8px 0 0 0;
+  }
+  .casa-photo-btn {
+    top: calc(0.65rem + env(safe-area-inset-top));
+    right: auto;
+    bottom: auto;
+    left: calc(1.1rem + 50px);
+    z-index: 1;
+    min-height: 40px;
+    box-shadow: none;
+  }
+  .casa-sheet {
+    position: relative;
+    margin: calc(var(--r-l) * -1) -1.1rem 0;
+    padding: 1.1rem 1.1rem 0;
+    border-radius: var(--r-l) var(--r-l) 0 0;
+  }
+}
+@media (min-width: 1000px) {
+  .casa-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+  .casa-top,
+  .casa-top-photo {
+    overflow: hidden;
+    border-radius: var(--r-l);
+  }
+  .casa-top-photo {
+    height: min(68vh, 620px);
+  }
+  .casa-photo-btn {
+    top: 1rem;
+    right: auto;
+    bottom: auto;
+    left: 1rem;
+    z-index: 1;
+    box-shadow: none;
+  }
+}
+
+/* La notizia importante: chi vuole vedere la casa. Verde acceso. */
+.visit-card,
+.step-head + .visit-card {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 1.3rem 0 0;
+  padding: 1rem 1.1rem;
+  border-radius: var(--r-m);
+  background: var(--blue);
+  box-shadow: none;
+  color: var(--ink);
+}
+.visit-card:hover {
+  background: var(--blue-dark);
+  transform: none;
+}
+.visit-card.is-empty {
+  background: var(--app-gray);
+}
+.visit-card > svg {
+  flex: none;
+}
+.visit-card-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+.visit-card-text strong {
+  font-size: var(--t-b);
+}
+.visit-card-text small {
+  font-size: var(--t-m);
+}
+.visit-card-faces > * {
+  width: 38px;
+  height: 38px;
+  border: 2px solid var(--blue);
+  background: var(--ink);
+  color: #fff;
+}
+.visit-card-faces i {
+  background: #fff;
+  color: var(--ink);
+}
+
+/* ---------- App: un passo ---------- */
+.step-head {
+  display: block;
+  margin: 0.5rem 0 1.3rem;
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+  color: var(--app-muted);
+}
+.step-head h1 {
+  margin: 0 0 0.3rem;
+  font-size: var(--t-3xl);
+  letter-spacing: -0.03em;
+}
+.step-head p {
+  font-weight: 400;
+  font-size: var(--t-b);
+}
+.step-head + .visit-card {
+  margin: 0 0 1.4rem;
+}
+.step-pager-next {
+  background: var(--app-gray);
+  color: var(--app-text);
+}
+
+/* ---------- App: chi è interessato ---------- */
+.vis-stats {
+  gap: 0;
+  padding: 0.9rem 0;
+  border-block: 1px solid var(--app-gray-2);
+}
+.vis-stats li {
+  padding: 0 0.6rem 0 0;
+  border-radius: 0;
+  background: none;
+}
+.vis-stats li + li {
+  padding-left: 0.9rem;
+  border-left: 1px solid var(--app-gray-2);
+}
+.vis-stats b {
+  color: var(--app-text);
+  font-size: var(--t-2xl);
+}
+.vis-card {
+  border: 0;
+}
+.vis-msg {
+  border: 0;
+  border-radius: var(--r-s);
+  font-style: normal;
+}
+.vis-btn.is-wa,
+.vis-btn.is-wa:hover {
+  background: var(--ink);
+  color: #fff;
+}
+.ing-opt.is-main,
+.bd-btn.is-main {
+  background: var(--ink);
+  color: #fff;
+}
+.ing-opt.is-main * {
+  color: inherit;
+}
+
+/* ---------- Rifiniture ---------- */
+.btn-lg {
+  padding-inline: 1.5rem;
+  font-size: var(--t-b);
+}
+@media (max-width: 480px) {
+  .btn-lg {
+    padding-inline: 1.1rem;
+  }
+}
+.house-cards {
+  margin-top: 0.8rem;
+}
+.sema {
+  background: var(--ink);
+}
+.sema::before {
+  display: none;
+}
+.closing-inner {
+  text-align: left;
+}
+.extra-cards,
+.buy-history {
+  gap: 0;
+}
+.extra-card {
+  padding: 1rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--app-gray-2);
+  border-radius: 0;
+}
+.extra-ico {
+  display: none;
+}
+.app .area-title {
+  margin-bottom: 0.6rem;
+}
+.app .area-title h1 {
+  margin-bottom: 0.4rem;
+  font-size: var(--t-3xl);
+  letter-spacing: -0.03em;
+}
+.app .area-title .sub {
+  font-size: var(--t-b);
+}
+@media (max-width: 640px) {
+  .extra-text {
+    flex-basis: 100%;
+  }
+  .extra-price {
+    margin-left: 0;
+  }
+}
+.faq summary {
+  padding-right: 3rem;
+}
+.faq summary::after {
+  right: 0;
+}
+.ing-opt.is-main:hover {
+  background: #003a31;
+}
+.ing-opt.is-main small {
+  color: #d6ece4;
+}
+.ing-opt.is-main .ing-opt-ico {
+  color: var(--ink);
+}
+
+/* Trova casa */
+.bh-hero-badge .sigillo {
+  flex: none;
+  width: 52px;
+  height: 52px;
+}
+.bh-hero-badge,
+.bh-code {
+  box-shadow: none;
+}
+.bh-perks {
+  gap: 0 2rem;
+}
+.bh-perks li {
+  padding: 1.2rem 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+}
+.bh-perk-ico {
+  width: 28px;
+  height: 28px;
+  background: none;
+}
+@media (max-width: 899px) {
+  .bh-hero {
+    padding-top: 0;
+  }
+  .bh-hero-grid {
+    gap: 0;
+  }
+  .bh-hero-media {
+    order: -1;
+    aspect-ratio: auto;
+    height: min(40svh, 340px);
+    margin: 0 calc(var(--gutter) * -1);
+  }
+  .bh-hero-media > img {
+    border-radius: 0;
+  }
+  .bh-hero-badge {
+    bottom: calc(var(--r-l) + 0.9rem);
+    left: var(--gutter);
+  }
+  .bh-hero-text {
+    position: relative;
+    margin: calc(var(--r-l) * -1) calc(var(--gutter) * -1) 0;
+    padding: 1.75rem var(--gutter) 0;
+    border-radius: var(--r-l) var(--r-l) 0 0;
+    background: #fff;
+  }
+  .bh-hero h1 {
+    font-size: clamp(2.2rem, 10.4vw, 3.4rem);
+  }
+}
+
+/* Home: allineamenti sul computer */
+.appg-shot {
+  background: var(--surface);
+}
+.cmp-wrap,
+.cmp {
+  max-width: none;
+}
+.mappa-section {
+  padding-block: clamp(3.5rem, 8vw, 6rem);
+}
+@media (min-width: 1000px) {
+  .passi dl div {
+    display: block;
+  }
+  .closing-inner,
+  .closing-inner :is(h2, .sub, .closing-form) {
+    margin-left: 0;
+  }
+  #risparmio .wrap {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 480px);
+    gap: 3rem;
+    align-items: start;
+  }
+  #risparmio .receipt {
+    margin: 0;
+  }
+}
+.bh-hero-badge .sigillo {
+  filter: none;
+}
+.bh h2 + p {
+  margin-top: 0.7rem;
+}
+@media (min-width: 761px) {
+  .mappa-section {
+    padding-bottom: clamp(5.5rem, 10vw, 8rem);
+  }
+}
+.side-promo {
+  background: #fff;
+}
+@media (max-width: 359px) {
+  .topbar .wrap {
+    gap: 0.4rem;
+  }
+  .topnav a.topnav-buy {
+    padding-inline: 0.4rem;
+  }
+  .topnav .btn {
+    margin-left: 0.2rem;
+    padding-inline: 0.8rem;
+  }
+  .promo-bar .promo-x {
+    margin-right: -0.2rem;
+  }
+  .promo-bar-in,
+  .promo-bar .promo-btn {
+    gap: 0.2rem;
+    padding-inline: 0.7rem;
+  }
+}

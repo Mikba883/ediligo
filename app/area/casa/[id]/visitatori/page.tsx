@@ -44,20 +44,20 @@ export default async function Visitatori({ params }: { params: Promise<{ id: str
   return (
     <AppShell d={d} tab="vendi" back={{ href: `/area/casa/${p.id}`, label: "Torna alla casa" }} title="Chi è interessato" propertyId={p.id} steps={{ propertyId: p.id, open: null, states, current: current.id }}>
       <div className="app-hello">
-        <p className="app-kicker">{houseName(p)}</p>
         <h1>Chi è interessato alla tua casa</h1>
+        <p>{houseName(p)}</p>
       </div>
 
       <ul className="vis-stats">
-        <li className="tone-sky">
+        <li>
           <b>{views}</b>
           <span>{views === 1 ? "volta vista" : "volte vista"}</span>
         </li>
-        <li className="tone-lilac">
+        <li>
           <b>{visitors.length}</b>
           <span>{visitors.length === 1 ? "richiesta" : "richieste"} di visita</span>
         </li>
-        <li className="tone-peach">
+        <li>
           <b>{nuovi}</b>
           <span>da contattare</span>
         </li>

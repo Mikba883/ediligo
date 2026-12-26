@@ -4,6 +4,7 @@ import { ChatWidget } from "@/components/ChatWidget";
 import { Icon } from "@/components/Icon";
 import { KnownDevice } from "@/components/KnownDevice";
 import { Logo } from "@/components/Logo";
+import { TopbarOver } from "@/components/TopbarOver";
 import { PremiumModal } from "@/components/PremiumModal";
 import { Avatar } from "@/components/app/Avatar";
 import { StepsBar, type StepsNav } from "@/components/app/StepsBar";
@@ -27,6 +28,7 @@ export function AppShell({
   back,
   propertyId,
   steps,
+  cover,
   children,
 }: {
   d: CasaData;
@@ -36,11 +38,13 @@ export function AppShell({
   propertyId?: string | null;
   /** dentro un immobile: sul telefono i 5 passi prendono il posto delle tab */
   steps?: StepsNav;
+  /** la pagina apre con una foto a tutta larghezza: la barra in alto ci sta sopra */
+  cover?: boolean;
   children: ReactNode;
 }) {
   const pid = propertyId === undefined ? (d.active?.id ?? null) : propertyId;
   return (
-    <div className={steps ? "app has-steps" : "app"}>
+    <div className={`app${steps ? " has-steps" : ""}${cover ? " has-cover" : ""}`}>
       <script dangerouslySetInnerHTML={{ __html: SIDE_SCRIPT }} />
       <a className="skip" href="#contenuto">
         Vai al contenuto
@@ -55,6 +59,7 @@ export function AppShell({
             <Logo />
           </Link>
         )}
+        {cover && <TopbarOver bar=".app-top" photo=".casa-top-photo" />}
         {title && <span className="app-top-title">{title}</span>}
         <Link href="/area/account" className="app-me" aria-label="Il tuo account">
           <Avatar name={d.account.name} />

@@ -1,16 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Geist } from "next/font/google";
+import { Schibsted_Grotesk } from "next/font/google";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import { INSTALL_SCRIPT } from "@/lib/install-script";
 import "./globals.css";
+import "./stile.css";
 
-const display = Bricolage_Grotesque({
-  subsets: ["latin"],
-  variable: "--font-display",
-  display: "swap",
-});
-
-const sans = Geist({
+// Un carattere solo, per titoli e testi (docs/direzione-b.md).
+const sans = Schibsted_Grotesk({
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
@@ -27,7 +23,7 @@ export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="it" className={`${display.variable} ${sans.variable}`} suppressHydrationWarning>
+    <html lang="it" className={sans.variable} suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: INSTALL_SCRIPT }} />
         {children}

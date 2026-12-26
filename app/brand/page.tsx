@@ -6,19 +6,16 @@ import { Footer, TopBar } from "@/components/Site";
 export const metadata: Metadata = { title: "Studio grafico — Ediligo", robots: { index: false } };
 
 const core = [
-  { name: "Inchiostro", hex: "#00493E", use: "Testo, link, sezioni scure" },
-  { name: "Verde Ediligo", hex: "#00E784", use: "Pulsanti e colore firma" },
-  { name: "Verde chiaro", hex: "#D6FFEA", use: "Tinte, risalti, fondi leggeri" },
-  { name: "Superficie", hex: "#F1FAF5", use: "Campi, card neutre" },
+  { name: "Inchiostro", hex: "#00493E", use: "Pulsanti, testo, sezioni scure" },
+  { name: "Verde Ediligo", hex: "#00E784", use: "La notizia importante, i passi fatti, i pulsanti sul fondo scuro" },
+  { name: "Verde chiaro", hex: "#D6FFEA", use: "Conferme" },
+  { name: "Superficie", hex: "#F3F6F5", use: "Campi, card neutre" },
   { name: "Bianco", hex: "#FFFFFF", use: "Sfondo" },
 ];
 const tints = [
-  { name: "Valutazione", bg: "#D6FFEA", ink: "#00493E" },
-  { name: "Documenti", bg: "#EBE6FF", ink: "#4A39B8" },
-  { name: "Annuncio", bg: "#FFE7D6", ink: "#A4441A" },
-  { name: "Foto", bg: "#DDEBFF", ink: "#1D4FC0" },
-  { name: "Segretaria", bg: "#FFF3C4", ink: "#7A5600" },
-  { name: "Visite", bg: "#FFE1E7", ink: "#A12748" },
+  { name: "Fatto", bg: "#D6FFEA", ink: "#00493E" },
+  { name: "Attenzione", bg: "#FFF3C4", ink: "#7A5600" },
+  { name: "Errore o urgente", bg: "#FFE1E7", ink: "#A12748" },
 ];
 
 export default function BrandPage() {
@@ -85,10 +82,10 @@ export default function BrandPage() {
             <h2 id="b-type">Caratteri</h2>
             <div style={{ display: "grid", gap: "1.25rem", marginTop: "1.5rem" }}>
               <p className="display" style={{ fontSize: "clamp(2.5rem, 6vw, 4.5rem)" }}>
-                Bricolage Grotesque per i titoli
+                Schibsted Grotesk, uno solo per tutto
               </p>
               <p style={{ fontSize: "1.3rem", maxWidth: "34em" }}>
-                Geist per testo e interfaccia: pulito, leggibile, da app. Si parla al cliente con il tu, frasi corte,
+                Titoli molto marcati, testi leggibili e solo otto grandezze. Si parla al cliente con il tu, frasi corte,
                 verbi concreti.
               </p>
             </div>
