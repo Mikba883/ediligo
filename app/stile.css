@@ -78,8 +78,8 @@ h2 {
 }
 .chb-photo {
   position: relative;
-  height: min(48svh, 440px);
-  min-height: 290px;
+  height: min(40svh, 400px);
+  min-height: 260px;
   background: var(--surface);
 }
 .chb-photo img {
