@@ -111,6 +111,10 @@ export function whatsappHref(text: string) {
 // Prezzi e contenuti sono ipotesi da validare con i primi clienti: per cambiarli basta toccare questo blocco.
 export type ServiceGroup = { icon: string; title: string; items: string[] };
 
+// Chi vende anticipa unico.price all'inizio. Quando chi compra firma il preliminare paga quotaAcquirente,
+// e il prezzo anticipato torna a chi vende. Per ora è solo spiegato nei testi: incasso e rimborso non sono ancora nell'app.
+export const quotaAcquirente = 500;
+
 export const unico = {
   id: "base" as const,
   name: "Supporto Completo",

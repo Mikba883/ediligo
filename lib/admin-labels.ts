@@ -4,6 +4,7 @@ export const TAG_LABEL = { da_lavorare: "Da lavorare", da_ricontattare: "Da rico
 const SOURCE_LABEL: Record<string, string> = {
   consulenza: "Consulenza",
   valuta: "Valutazione",
+  professionisti: "Pagina professionisti",
   "area-chat": "Chat area",
 };
 export const sourceLabel = (s: string | null) => (s ? (SOURCE_LABEL[s] ?? s) : "—");

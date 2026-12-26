@@ -10,7 +10,7 @@ import { day, loadCasa } from "@/lib/casa-data";
 import { buyerDocs, getBuyer, getListing, recordView } from "@/lib/compratori";
 import { listingMap, listingPhoto, listingTitle } from "@/lib/listing";
 import { mappaMissing } from "@/lib/mappa-casa";
-import { euro } from "@/lib/site";
+import { euro, quotaAcquirente } from "@/lib/site";
 import { annuncioOf, codiceOf, comuneOf, telefonoOf } from "@/lib/vendita";
 
 // Una casa in vendita, come la vede chi compra: foto, annuncio, numeri, documenti controllati e "Chiedi di vederla".
@@ -115,7 +115,7 @@ export default async function CasaInVendita({ params }: { params: Promise<{ id: 
             <h1>{listingTitle(p)}</h1>
             {a?.prezzo ? <p className="sale-price">{euro(a.prezzo)}</p> : <p className="sale-price is-soft">Prezzo su richiesta</p>}
             <p className="sale-zero">
-              <Icon name="percent" size={14} /> Nessuna provvigione: compri dal proprietario
+              <Icon name="percent" size={14} /> Nessuna provvigione: {euro(quotaAcquirente)} fissi, solo se firmi il preliminare
             </p>
           </div>
 

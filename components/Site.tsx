@@ -1,21 +1,22 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
 import { PromoBar } from "./PromoBar";
+import { TopMenu } from "./TopMenu";
 import { TopbarOver } from "./TopbarOver";
 
 type Cta = { href: string; label: string; short?: string };
-const VALUTA: Cta = { href: "/valuta", label: "Valuta casa gratis", short: "Valuta" };
+const INIZIA: Cta = { href: "/consulenza", label: "Inizia" };
 
 // Il banner in alto: valutazione (home A) o consulenza gratuita (home B), si chiude con la X (torna ricaricando).
-// Con il banner, il pulsante del menu non c'è.
 type Promo = "valuta" | "consulenza";
 
-// cta: il pulsante in alto a destra. account: dove porta "La mia casa" (area completa o area semplificata).
+// cta: il pulsante verde in alto a destra, "Inizia" se non si dice altro. account: dove porta "Accedi" (area completa o semplificata).
 // promo: true (o "valuta") per il banner della valutazione, "consulenza" per quello della consulenza.
+// Sul telefono restano "Trova casa", il pulsante e il menu con tutto il resto.
 export function TopBar({
   promo = false,
-  cta = VALUTA,
-  account = "/casa",
+  cta,
+  account = "/area",
   home = "/",
   over = false,
 }: {
@@ -27,6 +28,15 @@ export function TopBar({
   over?: boolean;
 }) {
   const banner: Promo | null = promo === true ? "valuta" : promo || null;
+  const go: Cta = cta ?? (banner === "valuta" ? { href: "/valuta", label: "Inizia" } : INIZIA);
+  const links = [
+    { href: `${home}#servizi`, label: "Servizi" },
+    { href: `${home}#prezzi`, label: "Prezzi" },
+    { href: `${home}#domande`, label: "Domande" },
+    { href: "/compra-casa", label: "Trova casa" },
+    { href: "/professionisti", label: "Professionisti" },
+    { href: account, label: "Accedi" },
+  ];
   return (
     <header className={`topbar${promo ? " with-promo" : ""}${over ? " is-over" : ""}`}>
       {over && <TopbarOver bar=".topbar" />}
@@ -77,28 +87,23 @@ export function TopBar({
           <Logo />
         </Link>
         <nav className="topnav" aria-label="Principale">
-          <Link href={`${home}#servizi`}>Servizi</Link>
-          <Link href={`${home}#prezzi`}>Prezzi</Link>
-          <Link href={`${home}#domande`}>Domande</Link>
-          <Link href="/compra-casa" className="topnav-buy">
-            Trova casa
-          </Link>
-          <Link href={account} className="topnav-account">
-            La mia casa
-          </Link>
-          {!promo && (
-            <Link href={cta.href} className="btn btn-ink">
-              {cta.short ? (
-                <>
-                  <span className="cta-long">{cta.label}</span>
-                  <span className="cta-short">{cta.short}</span>
-                </>
-              ) : (
-                cta.label
-              )}
+          {links.map((l) => (
+            <Link key={l.label} href={l.href} className={l.href === "/compra-casa" ? "topnav-buy" : undefined}>
+              {l.label}
             </Link>
-          )}
+          ))}
+          <Link href={go.href} className="btn">
+            {go.short ? (
+              <>
+                <span className="cta-long">{go.label}</span>
+                <span className="cta-short">{go.short}</span>
+              </>
+            ) : (
+              go.label
+            )}
+          </Link>
         </nav>
+        <TopMenu links={links} />
       </div>
     </header>
   );
@@ -118,6 +123,8 @@ export function Footer() {
         <nav aria-label="Link utili">
           <Link href="/compra-casa">Trova casa</Link>
           <Link href="/valuta">Valuta casa</Link>
+          <Link href="/professionisti">Professionisti</Link>
+          <Link href="/area">Accedi</Link>
           <Link href="/app">Scarica l&apos;app</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/brand">Studio grafico</Link>

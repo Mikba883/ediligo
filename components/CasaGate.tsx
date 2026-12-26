@@ -5,7 +5,7 @@ import { Footer, TopBar } from "@/components/Site";
 export function CasaGate({ off }: { off: boolean }) {
   return (
     <>
-      <TopBar />
+      <TopBar account="/casa" cta={{ href: "/valuta", label: "Valuta casa gratis", short: "Valuta" }} />
       <main id="contenuto" className="section wrap casa-page">
         {off ? (
           <>

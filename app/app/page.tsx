@@ -36,7 +36,7 @@ export default function AppPage() {
           <div className="wrap">
             <div className="apromo">
               <div className="apromo-text">
-                <h1>Scarica l&apos;app Ediligo.</h1>
+                <h1>Scarica l&apos;app Ediligo</h1>
                 <p className="sub">La vendita della tua casa in tasca: documenti, annuncio, visite e proposta.</p>
                 <InstallButton className="btn btn-blue btn-lg" label="Scarica l'app" />
                 <p className="appg-free">Gratis, per iPhone e Android.</p>
@@ -51,7 +51,7 @@ export default function AppPage() {
         <section className="section section-tight" aria-labelledby="come-title">
           <div className="wrap appg-how">
             <div>
-              <h2 id="come-title">Sul telefono in meno di un minuto.</h2>
+              <h2 id="come-title">Sul telefono in meno di un minuto</h2>
               <p className="sub">Non passa dallo store: aggiungi l&apos;icona dal browser e la trovi tra le tue app.</p>
             </div>
             <InstallGuide />
@@ -61,7 +61,7 @@ export default function AppPage() {
         <section className="section section-tight" aria-labelledby="dentro-title">
           <div className="wrap">
             <div className="head">
-              <h2 id="dentro-title">Cosa ci trovi dentro.</h2>
+              <h2 id="dentro-title">Cosa ci trovi dentro</h2>
             </div>
             <ul className="appg-shots">
               {SHOTS.map((s) => (
@@ -81,7 +81,7 @@ export default function AppPage() {
         <section className="section section-tight" aria-labelledby="faq-title">
           <div className="wrap faq-grid">
             <div>
-              <h2 id="faq-title">Prima di scaricarla.</h2>
+              <h2 id="faq-title">Prima di scaricarla</h2>
             </div>
             <div className="faq">
               {FAQS.map((f) => (

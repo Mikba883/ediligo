@@ -13,7 +13,7 @@ const sans = Schibsted_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "Ediligo — Vendi casa da privato, senza stress",
+  title: "Ediligo — Vendi casa senza agenzia",
   description:
     "Valutazione, documenti, annuncio, foto e visite in un'app con l'AI e professionisti veri. Vendi casa a Milano senza agenzia: la provvigione resta a te.",
   appleWebApp: { capable: true, title: "Ediligo", statusBarStyle: "default" },

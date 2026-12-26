@@ -8,7 +8,7 @@ import { Sigillo } from "@/components/Sigillo";
 import { Footer, TopBar } from "@/components/Site";
 import { normCodice } from "@/lib/compratori";
 import { sessionPhone } from "@/lib/session";
-import { agencyRate, euro, vatRate } from "@/lib/site";
+import { agencyRate, euro, quotaAcquirente, vatRate } from "@/lib/site";
 
 // "Trova casa": la pagina per chi vuole comprare. I vantaggi di Ediligo, il codice dell'annuncio e la registrazione.
 // Dopo la registrazione si entra nell'app, nella sezione Compra.
@@ -20,10 +20,10 @@ export const metadata: Metadata = {
 };
 export const dynamic = "force-dynamic";
 
-const saving = euro(Math.round(400000 * agencyRate * (1 + vatRate)));
+const saving = euro(Math.round(400000 * agencyRate * (1 + vatRate)) - quotaAcquirente);
 
 const PERKS = [
-  { icon: "percent", tone: "sky", title: "Zero provvigione", text: `Compri dal proprietario, senza agenzia. Su una casa da 400.000 € risparmi circa ${saving}.` },
+  { icon: "percent", tone: "sky", title: "Zero provvigione", text: `Compri dal proprietario, senza agenzia. Paghi ${euro(quotaAcquirente)} fissi solo quando firmi il preliminare: su una casa da 400.000 € risparmi circa ${saving}.` },
   { icon: "shield", tone: "butter", title: "Documenti già controllati", text: "Planimetria, visura, conformità e APE li ha visti un tecnico. Lo sai prima di andare a vedere la casa." },
   { icon: "user", tone: "peach", title: "Proprietario verificato", text: "Controlliamo chi è intestatario e se ci sono ipoteche: sai con chi tratti." },
   { icon: "calendar", tone: "lilac", title: "Visita in un tocco", text: "Chiedi di vedere la casa dall'app: il proprietario riceve il tuo profilo e ti richiama." },
@@ -52,7 +52,7 @@ export default async function TrovaCasa({ searchParams }: { searchParams: Promis
           <div className="wrap bh-hero-grid">
             <div className="bh-hero-text">
               <h1>
-                Compra casa dal proprietario. Senza provvigione.
+                Compra casa dal proprietario. Senza provvigione
               </h1>
               <p className="sub">
                 Le case Ediligo a Milano e nella Città metropolitana hanno i documenti già controllati da un tecnico. Inserisci il codice
@@ -93,7 +93,7 @@ export default async function TrovaCasa({ searchParams }: { searchParams: Promis
                     Registrati gratis <Icon name="arrow" size={18} />
                   </a>
                 )}
-                <span className="bh-free">Gratis per chi compra, sempre.</span>
+                <span className="bh-free">Cercare e visitare è gratis. Se compri, {euro(quotaAcquirente)} al preliminare.</span>
               </div>
             </div>
 

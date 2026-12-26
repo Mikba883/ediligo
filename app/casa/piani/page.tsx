@@ -31,7 +31,7 @@ export default async function PianiPage({ searchParams }: { searchParams: Promis
   return (
     <CasaShell d={d} section="piani">
       <div className="casa-hello">
-        <h1>Scegli il tuo piano.</h1>
+        <h1>Scegli il tuo piano</h1>
         <p className="sub">Prezzo fisso, pagato una volta sola. Niente percentuali sul prezzo di vendita.</p>
       </div>
 

@@ -16,7 +16,7 @@ export function AppPromo() {
       <div className="wrap">
         <div className="apromo">
           <div className="apromo-text">
-            <h2 id="app-title">La tua casa, tra le tue app.</h2>
+            <h2 id="app-title">La tua casa, tra le tue app</h2>
             <p className="sub">Metti l&apos;icona di Ediligo sul telefono e segui la vendita da dove sei, come con qualsiasi altra app.</p>
             <ul>
               {POINTS.map((p) => (

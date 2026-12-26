@@ -75,6 +75,13 @@ export default function PrivacyPage() {
             tuo cellulare anche per avvisarti con un SMS quando arriva una richiesta per la tua casa.
           </p>
 
+          <h2>Se sei un professionista</h2>
+          <p>
+            Se ci lasci i tuoi contatti per collaborare, raccogliamo nome, studio, telefono, email, professione, comuni in cui
+            lavori e quello che scrivi nelle note. Li usiamo solo per valutare la collaborazione e ricontattarti: base giuridica
+            è la tua richiesta (art. 6.1.b GDPR).
+          </p>
+
           <h2>Per quanto tempo</h2>
           <p>
             I dati della richiesta per 12 mesi dall&apos;ultimo contatto, salvo che tu diventi cliente. I dati per gli

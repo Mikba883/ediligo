@@ -111,7 +111,9 @@ export function OfferBox({
               </li>
             ))}
           </ul>
-          <p className="small muted">{unico.excluded}</p>
+          <p className="small muted">
+            I {euro(unico.price)} li anticipi tu: ti tornano quando chi compra firma il preliminare. {unico.excluded}
+          </p>
         </section>
 
         <ChatLink className="btn btn-soft offer-chat">

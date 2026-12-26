@@ -19,6 +19,14 @@ const when = (d: string) =>
 function answersOf(survey: unknown): { q: string; a: string }[] {
   if (!survey || typeof survey !== "object") return [];
   const s = survey as Record<string, unknown>;
+  // Le candidature dei professionisti hanno risposte loro.
+  const pro = [
+    ["professione", "Professione"],
+    ["studio", "Studio"],
+    ["zona", "Dove lavora"],
+    ["note", "Note"],
+  ].flatMap(([k, q]) => (s.professione && typeof s[k] === "string" && s[k] ? [{ q, a: s[k] as string }] : []));
+  if (pro.length) return pro;
   return QUESTIONS.filter((q) => s[q.id] !== undefined).map((q) => {
     const v = s[q.id];
     return { q: q.title, a: (Array.isArray(v) ? v : [v]).map((x) => labelOf(q.id, String(x))).join(", ") };

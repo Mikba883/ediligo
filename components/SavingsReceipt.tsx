@@ -17,7 +17,7 @@ export function SavingsReceipt({ cta }: { cta: { href: string; label: string } }
   const fee = Math.round((price * rate) / 100);
   const vat = Math.round(fee * vatRate);
   const agency = fee + vat;
-  const saving = Math.max(0, agency - plan.price);
+  const saving = agency;
   const pct = (n: number) => n.toLocaleString("it-IT");
 
   return (
@@ -85,12 +85,16 @@ export function SavingsReceipt({ cta }: { cta: { href: string; label: string } }
           <p className="receipt-group">Con Ediligo</p>
           <dl className="receipt-lines">
             <div className="receipt-line">
-              <dt>Provvigione</dt>
-              <dd>0 €</dd>
+              <dt>Anticipi all&apos;inizio</dt>
+              <dd>{euro(plan.price)}</dd>
+            </div>
+            <div className="receipt-line">
+              <dt>Ti tornano al preliminare</dt>
+              <dd>−{euro(plan.price)}</dd>
             </div>
             <div className="receipt-line receipt-sub">
-              <dt>Ediligo, piano {plan.name}</dt>
-              <dd>{euro(plan.price)}</dd>
+              <dt>Paghi a Ediligo</dt>
+              <dd>{euro(0)}</dd>
             </div>
           </dl>
 
@@ -99,7 +103,7 @@ export function SavingsReceipt({ cta }: { cta: { href: string; label: string } }
             <strong>{euro(saving)}</strong>
           </div>
           <p className="receipt-foot">
-            Ti restano <strong>{euro(price - plan.price)}</strong> invece di {euro(price - agency)}.
+            Ti restano <strong>{euro(price)}</strong> invece di {euro(price - agency)}.
           </p>
         </div>
       </div>

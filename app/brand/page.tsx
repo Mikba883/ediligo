@@ -25,7 +25,7 @@ export default function BrandPage() {
       <main id="contenuto" className="section" style={{ paddingTop: "3rem" }}>
         <div className="wrap" style={{ display: "grid", gap: "4.5rem" }}>
           <div className="head" style={{ marginBottom: 0 }}>
-            <h1 style={{ fontSize: "clamp(2.6rem, 7vw, 5rem)" }}>Un&apos;app, non un&apos;agenzia.</h1>
+            <h1 style={{ fontSize: "clamp(2.6rem, 7vw, 5rem)" }}>Un&apos;app, non un&apos;agenzia</h1>
             <p className="sub">
               Studio grafico v2 di Ediligo. Il ragionamento completo, dal punto di vista del cliente, è in
               docs/studio-cliente.md.
