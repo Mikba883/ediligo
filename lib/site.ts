@@ -147,7 +147,7 @@ export const unico = {
       ],
     },
   ] as ServiceGroup[],
-  excluded: "Non compresi: notaio e imposte di vendita, ed eventuali professionisti su preventivo.",
+  excluded: "Non compresi: notaio e imposte di vendita. Pratiche da regolarizzare, APE nuovo e altri lavori tecnici si fanno solo se servono, con un preventivo a parte.",
 };
 
 // Servizi extra: su preventivo, non compresi nel piano. Li fa un professionista incaricato da Ediligo.

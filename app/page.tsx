@@ -31,7 +31,7 @@ const steps: Step[] = [
   },
   {
     title: "Verifica della documentazione",
-    text: "Controlliamo tutta la documentazione necessaria: planimetria, visura catastale, conformità urbanistica e APE (Attestato di Prestazione Energetica).",
+    text: "Controlliamo planimetria, visura catastale, conformità urbanistica e APE (l'attestato energetico). Se manca qualcosa, lo sai prima delle visite.",
     when: "Dopo il sopralluogo",
     who: "Tecnico e AI",
     you: "Carichi i documenti",
@@ -40,7 +40,7 @@ const steps: Step[] = [
   },
   {
     title: "Metti in vendita la tua casa",
-    text: "Pubblichi tu la casa sui principali portali immobiliari (Immobiliare.it, Idealista, Subito) con l'attestazione «Documentazione verificata Ediligo».",
+    text: "Pubblichi tu sui principali portali, come Immobiliare.it, Idealista e Subito, con il marchio Ediligo «Documentazione verificata».",
     when: "Finché serve",
     who: "L'app",
     you: "Pubblichi e fai vedere casa",
@@ -49,7 +49,7 @@ const steps: Step[] = [
   },
   {
     title: "Crea la proposta d'acquisto",
-    text: "Generi la proposta d'acquisto in modo semplice, guidato e professionale.",
+    text: "Arriva un'offerta? Prepari la proposta nell'app, un passaggio alla volta, su un modello controllato da un avvocato.",
     when: "All'offerta",
     who: "L'app",
     you: "Decidi tu il prezzo",
@@ -58,7 +58,7 @@ const steps: Step[] = [
   },
   {
     title: "Invia i documenti al notaio",
-    text: "Tutta la documentazione è raccolta e pronta da inviare al notaio di fiducia dell'acquirente.",
+    text: "Tutta la documentazione è raccolta e pronta per il notaio scelto da chi compra.",
     when: "Prima del rogito",
     who: "Notaio",
     you: "Firmi e incassi",
@@ -157,14 +157,15 @@ export default function Home() {
             <Image src="/immagini/annunci/annunci-08-palazzo-milano.jpg" alt="Un palazzo di Milano con le persiane aperte" fill priority sizes="100vw" />
           </div>
           <div className="chb-sheet">
-            <h1>Vendi casa a Milano da privato. Senza stress.</h1>
+            <h1>Vendi casa da privato. Tutto quello che ti serve, a {euro(unico.price)}.</h1>
             <p className="sub">
-              Controlliamo i documenti, prepariamo le richieste e ti affianchiamo i professionisti. La provvigione resta a te.
+              Dal sopralluogo al rogito, a Milano e provincia: documenti controllati, proposta guidata, carte pronte per il
+              notaio. Senza provvigione.
             </p>
             <Link href={CONSULENZA.href} className="btn btn-blue btn-lg">
               Inizia la consulenza gratuita
             </Link>
-            <p className="chb-note">Qualche domanda sulla casa, poi ti chiamiamo noi.</p>
+            <p className="chb-note">Prima ti chiamiamo, gratis. Decidi dopo.</p>
           </div>
         </section>
 
@@ -184,10 +185,9 @@ export default function Home() {
         <section className="section" id="servizi" aria-labelledby="servizi-title">
           <div className="wrap">
             <div className="head head-center">
-              <h2 id="servizi-title">Tutto quello che fa un&apos;agenzia. Tranne la provvigione.</h2>
+              <h2 id="servizi-title">Cinque passi, dal sopralluogo al notaio.</h2>
               <p className="sub">
-                Dopo la chiacchierata gratuita un tecnico viene a vedere la casa. Poi ti seguiamo solo nei passaggi che servono
-                davvero, fino al rogito.
+                Un tecnico viene a vedere la casa, poi ti accompagniamo fino al rogito. A ogni passo sai cosa succede e chi ti aiuta.
               </p>
             </div>
             <Passi steps={steps} />
@@ -214,10 +214,10 @@ export default function Home() {
               <Sigillo size={260} />
             </div>
             <div>
-              <h2 id="garanzia-title">Una garanzia anche per chi compra.</h2>
+              <h2 id="garanzia-title">Il marchio che fa fidare chi compra.</h2>
               <p className="sub">
-                Il sigillo va sull&apos;annuncio quando i documenti della casa sono stati controllati. Chi compra lo vede subito: la
-                casa è a posto e chi vende è affidabile.
+                «Documentazione verificata» va sull&apos;annuncio quando abbiamo controllato i documenti della casa. Chi compra lo
+                vede prima della visita, e tu vendi con più sicurezza.
               </p>
               <ul className="garanzia-list">
                 {buyer.map((b) => (
@@ -242,8 +242,8 @@ export default function Home() {
         <section className="section section-tight" aria-labelledby="pro-title">
           <div className="wrap">
             <div className="head">
-              <h2 id="pro-title">Un team di professionisti a prova di click.</h2>
-              <p className="sub">Geometra, certificatore e avvocato solo quando servono, con un preventivo prima di iniziare. Ricevono i tuoi documenti già in ordine.</p>
+              <h2 id="pro-title">Professionisti veri, solo quando servono.</h2>
+              <p className="sub">Geometra, certificatore e avvocato ricevono i tuoi documenti già in ordine. Il preventivo lo vedi prima di iniziare.</p>
             </div>
             <div className="pros">
               {pros.map((p) => (
@@ -285,8 +285,8 @@ export default function Home() {
         <section className="section section-tight" id="prezzi" aria-labelledby="prezzi-title">
           <div className="wrap">
             <div className="head head-center">
-              <h2 id="prezzi-title">Quanto costa.</h2>
-              <p className="sub">Un solo pacchetto, tutto incluso, pagato una volta sola. Niente provvigione. La consulenza è gratis.</p>
+              <h2 id="prezzi-title">Pacchetto vendita Ediligo: {euro(unico.price)}.</h2>
+              <p className="sub">Dal sopralluogo al notaio, un prezzo solo, pagato una volta sola. Niente provvigione. La consulenza è gratis.</p>
             </div>
             <div className="plan">
               <div className="plan-price">
@@ -364,8 +364,8 @@ export default function Home() {
                 className="closing-bg"
               />
               <div className="closing-inner">
-                <h2>Prima di vendere, una chiacchierata gratis.</h2>
-                <p className="sub">Qualche domanda sulla casa, poi ti chiamiamo noi e ti diciamo da dove partire.</p>
+                <h2>Vendere casa comincia con una telefonata.</h2>
+                <p className="sub">Rispondi a qualche domanda e ti chiamiamo noi, gratis. Ti diciamo cosa ti serve per arrivare al rogito.</p>
                 <div className="closing-form">
                   <Link href={CONSULENZA.href} className="btn btn-blue btn-lg">
                     Inizia la consulenza gratuita
