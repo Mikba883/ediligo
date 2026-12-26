@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import { DOC_KINDS } from "@/lib/documents";
-import { euro, extras, unico } from "@/lib/site";
+import { euro, extras, quotaAcquirente, unico } from "@/lib/site";
 
 // Chat dell'area riservata: risponde il "Supporto Ediligo", l'assistente virtuale (AI) di Ediligo.
 // Risponde da sola alle domande su come funziona Ediligo, i documenti, il piano e i prezzi.
@@ -37,6 +37,7 @@ Come funziona Ediligo
 - Due livelli nell'area: Free (consulenza e lista dei documenti) e Supporto Completo, un solo pacchetto tutto incluso: ${euro(unico.price)} una volta sola, niente provvigione né abbonamento. Per ora si attiva subito dal bottone "Passa al Supporto Completo" e il saldo lo gestisce un collega.
 - Cosa comprende il piano:
 ${planText}
+- I ${euro(unico.price)} li anticipa chi vende: gli vengono restituiti quando chi compra firma il preliminare e paga i suoi ${euro(quotaAcquirente)}. Se non si arriva al preliminare non vengono restituiti. Incasso e rimborso non sono ancora automatici nell'app: per le modalità passa a un operatore.
 - ${unico.excluded}
 - Sezioni dell'area: Documenti (carichi i file, l'AI li legge e li incrocia, semaforo verde/giallo/rosso), Proposta e compromesso (si sblocca quando hai caricato i documenti obbligatori, poi prepara la bozza precompilata da far controllare al notaio), Servizi extra.
 
@@ -47,7 +48,7 @@ Servizi extra (su preventivo, fatti da professionisti incaricati da Ediligo)
 ${extrasText}
 
 Per chi compra (sezione Compra dell'area)
-- Si compra direttamente dal proprietario: chi compra non paga nessuna provvigione a Ediligo.
+- Si compra direttamente dal proprietario: chi compra non paga una provvigione, ma ${euro(quotaAcquirente)} fissi a Ediligo solo quando firma il preliminare. Cercare e visitare è gratis.
 - Negli annunci Ediligo sui portali c'è un codice come ED-4K7P: si scrive nella sezione Compra e si apre la casa, con il prezzo e i documenti già controllati.
 - Per la visita si completa il profilo (budget, mutuo, tempi) e si tocca il bottone per chiederla nella pagina della casa: il proprietario riceve il profilo e richiama per fissare il giorno.
 

@@ -165,8 +165,7 @@ h2 {
   max-width: 15em;
 }
 
-/* I cinque passi e i professionisti: foto grandi, sul telefono si scorrono di lato */
-.passi,
+/* I professionisti: foto grandi, sul telefono si scorrono di lato */
 .pros {
   display: grid;
   grid-auto-flow: column;
@@ -181,15 +180,12 @@ h2 {
   scrollbar-width: none;
   list-style: none;
 }
-.passi::-webkit-scrollbar,
 .pros::-webkit-scrollbar {
   display: none;
 }
-.passi > *,
 .pros > * {
   scroll-snap-align: start;
 }
-.passi-photo,
 .pro-media {
   position: relative;
   aspect-ratio: 4 / 3.6;
@@ -198,47 +194,19 @@ h2 {
   border-radius: var(--r-m);
   background: var(--surface);
 }
-.passi-photo img,
 .pro-media img {
   object-fit: cover;
 }
-.passi h3,
 .pros h3 {
   margin: 0 0 0.4rem;
   font-size: var(--t-l);
   line-height: 1.2;
 }
-.passi p,
 .pros p {
   color: var(--ink-2);
   font-size: var(--t-m);
 }
-.passi dl {
-  display: grid;
-  gap: 0.15rem;
-  margin: 0.8rem 0 0;
-  font-size: var(--t-m);
-}
-.passi dl div {
-  display: flex;
-  gap: 0.4rem;
-}
-.passi dt {
-  color: var(--ink-3);
-}
-.passi dd {
-  margin: 0;
-  font-weight: 600;
-}
 @media (min-width: 1000px) {
-  .passi {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 1.4rem;
-    margin-inline: 0;
-    padding-inline: 0;
-    overflow: visible;
-  }
   .pros {
     grid-auto-flow: row;
     grid-template-columns: repeat(3, 1fr);
@@ -265,20 +233,6 @@ h2 {
 }
 .garanzia-ico {
   background: none;
-  color: var(--ink);
-}
-.segr {
-  background: var(--surface);
-}
-.segr-ico {
-  width: 28px;
-  height: 28px;
-  background: none;
-}
-.segr-note {
-  box-shadow: none;
-}
-.segr-tag {
   color: var(--ink);
 }
 .faq details {
@@ -972,21 +926,9 @@ h2 {
   padding-block: clamp(3.5rem, 8vw, 6rem);
 }
 @media (min-width: 1000px) {
-  .passi dl div {
-    display: block;
-  }
   .closing-inner,
   .closing-inner :is(h2, .sub, .closing-form) {
     margin-left: 0;
-  }
-  #risparmio .wrap {
-    display: grid;
-    grid-template-columns: 1fr minmax(0, 480px);
-    gap: 3rem;
-    align-items: start;
-  }
-  #risparmio .receipt {
-    margin: 0;
   }
 }
 .bh-hero-badge .sigillo {
@@ -1098,4 +1040,433 @@ section.portals {
 }
 .req-badge.tone-warn {
   color: #974700;
+}
+
+/* ---------- Home, seconda revisione del 26 dicembre 2026 ---------- */
+/* Barra: "Inizia" in verde acceso. Il resto sul telefono sta nel menu. */
+.topnav .btn,
+.topnav .btn:hover {
+  background: var(--blue);
+  color: var(--ink);
+}
+.topnav .btn:hover {
+  background: var(--blue-dark);
+}
+.topnav a:not(.btn) {
+  padding-inline: 0.7rem;
+  white-space: nowrap;
+}
+.topmenu {
+  display: none;
+}
+@media (max-width: 960px) {
+  .topbar .wrap {
+    position: relative;
+    gap: 0.4rem;
+  }
+  .topnav {
+    margin-left: auto;
+  }
+  .topnav a:not(.btn, .topnav-buy) {
+    display: none;
+  }
+  .topnav .btn {
+    margin-left: 0.2rem;
+  }
+  .topmenu {
+    display: block;
+    margin-right: -0.6rem;
+  }
+  .topmenu-btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .topmenu-list:not([hidden]) {
+    position: absolute;
+    top: calc(100% + 0.3rem);
+    right: var(--gutter);
+    display: grid;
+    width: min(300px, calc(100% - 2 * var(--gutter)));
+    padding: 0.5rem 1.2rem;
+    border-radius: var(--r-m);
+    background: #fff;
+    box-shadow: 0 24px 60px -20px rgba(0, 35, 29, 0.5);
+  }
+  .topmenu-list a {
+    padding: 0.85rem 0;
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .topmenu-list a + a {
+    border-top: 1px solid var(--line);
+  }
+}
+@media (max-width: 379px) {
+  .topnav a.topnav-buy {
+    display: none;
+  }
+}
+
+.chb-sheet h1 {
+  font-size: clamp(2.3rem, 11.6vw, 3.8rem);
+}
+.chb-sheet h1 .soft {
+  display: block;
+  width: fit-content;
+  background: linear-gradient(transparent 58%, var(--blue) 58%, var(--blue) 92%, transparent 92%);
+}
+
+/* Il conto del risparmio: tutto al centro */
+.head-mid {
+  max-width: none;
+  text-align: center;
+}
+.head-mid :is(h2, .sub) {
+  margin-inline: auto;
+}
+.receipt-group {
+  margin: 1.7rem 0 0.7rem;
+  text-align: center;
+  color: var(--ink);
+  font-size: var(--t-b);
+}
+.receipt-lines {
+  gap: 0.6rem;
+}
+.receipt-sub {
+  margin-top: 0.2rem;
+  padding-top: 0.7rem;
+}
+.receipt-total {
+  display: grid;
+  justify-content: center;
+  justify-items: center;
+  gap: 0.1rem;
+  margin-top: 1.8rem;
+  padding-top: 1.3rem;
+}
+.receipt-foot {
+  margin-top: 0.6rem;
+  text-align: center;
+}
+
+.pros-join {
+  margin-top: 1.75rem;
+}
+.pros-join a {
+  font-weight: 700;
+}
+
+/* Il fascicolo: i cinque passi visti da quello che resta in mano */
+.fasc-grid {
+  display: grid;
+  gap: 2rem;
+}
+.fasc-folder {
+  position: relative;
+  margin-top: 2.6rem;
+  padding: 1rem;
+  border-radius: 0 var(--r-l) var(--r-l) var(--r-l);
+  background: var(--ink);
+}
+.fasc-tab {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  padding: 0.7rem 1.2rem 0.5rem;
+  border-radius: 14px 14px 0 0;
+  background: var(--ink);
+  color: #fff;
+  font-size: var(--t-m);
+  font-weight: 700;
+}
+.fasc-folder ol {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fasc-folder li {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--r-s);
+  background: #fff;
+}
+.fasc-n {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--blue);
+  font-weight: 800;
+}
+.fasc-text {
+  display: grid;
+  flex: 1;
+  line-height: 1.3;
+}
+.fasc-text small {
+  margin-top: 0.15rem;
+  color: var(--ink-3);
+  font-size: var(--t-m);
+}
+.fasc-from {
+  color: var(--ink-3);
+  font-size: var(--t-m);
+}
+.fasc-end {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0.4rem 0.2rem;
+}
+.fasc-end p {
+  color: #fff;
+  font-size: var(--t-l);
+  font-weight: 800;
+}
+@media (max-width: 560px) {
+  .fasc-from {
+    display: none;
+  }
+}
+@media (min-width: 960px) {
+  .fasc-grid {
+    grid-template-columns: 1fr 1.15fr;
+    gap: 4rem;
+    align-items: center;
+  }
+}
+/* I fogli entrano nella cartella mentre scorri */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .fasc-folder li {
+      animation: fasc-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+@keyframes fasc-in {
+  from {
+    opacity: 0.2;
+    transform: translateY(28px);
+  }
+}
+
+/* Pagina per i professionisti */
+.pro-page {
+  display: grid;
+  gap: 2.5rem;
+}
+.pro-page .sub {
+  margin-top: 1rem;
+}
+.pro-points {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pro-points li {
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+}
+.pro-points p {
+  color: var(--ink-2);
+}
+.pro-page-photo {
+  position: relative;
+  display: none;
+  aspect-ratio: 16 / 9;
+  margin-top: 1rem;
+  overflow: hidden;
+  border-radius: var(--r-l);
+}
+.pro-page-photo img {
+  object-fit: cover;
+}
+.pro-form {
+  display: grid;
+  gap: 1.1rem;
+  align-content: start;
+  padding: 1.5rem 1.2rem;
+  border-radius: var(--r-l);
+  background: var(--surface);
+}
+.pro-form h2 {
+  font-size: var(--t-2xl);
+}
+.pro-form .input {
+  border-color: var(--line);
+  background: #fff;
+}
+.pro-form .consent input {
+  accent-color: var(--ink);
+}
+.pro-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pro-form legend {
+  padding: 0;
+  margin-bottom: 0.6rem;
+  font-size: var(--t-m);
+  font-weight: 600;
+}
+.pro-jobs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.pro-jobs label {
+  position: relative;
+}
+.pro-jobs input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.pro-jobs span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-weight: 600;
+}
+.pro-jobs input:checked + span {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+.pro-jobs input:focus-visible + span {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.pro-trap {
+  position: absolute;
+  left: -9999px;
+}
+.pro-sent {
+  justify-items: start;
+}
+@media (min-width: 640px) {
+  .pro-form:not(.pro-sent) {
+    grid-template-columns: 1fr 1fr;
+    padding: 2rem;
+  }
+  .pro-form > :is(h2, fieldset, .pro-full) {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 960px) {
+  .pro-page {
+    grid-template-columns: 1fr 1.1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+  .pro-page-photo {
+    display: block;
+  }
+}
+
+.tl-step.right.on .tl-card {
+  transform: none;
+}
+.portals-row {
+  border-top: 0;
+}
+.fasc .sub {
+  margin-top: 1rem;
+}
+.fasc-end .sigillo {
+  flex: none;
+  width: 92px;
+  height: 92px;
+  filter: none;
+}
+
+/* Il giro dei soldi: anticipi, chi compra paga, ti tornano */
+.giro {
+  display: grid;
+  gap: 0.75rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.giro li {
+  position: relative;
+  padding: 1.25rem 1.3rem;
+  border-radius: var(--r-m);
+  background: var(--surface);
+}
+.giro li.is-back {
+  background: var(--blue);
+}
+.giro strong {
+  display: block;
+  margin: 0.15rem 0 0.3rem;
+  font-size: var(--t-xl, 1.4rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.giro-when {
+  font-size: var(--t-m);
+  font-weight: 600;
+}
+.giro li:not(.is-back) :is(p, .giro-when) {
+  color: var(--ink-2);
+}
+.giro li + li::before {
+  content: "";
+  position: absolute;
+  top: -0.95rem;
+  left: 1.6rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  background: var(--ink);
+  clip-path: polygon(0 25%, 100% 25%, 50% 100%);
+}
+@media (min-width: 800px) {
+  .giro {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .giro li + li::before {
+    top: 50%;
+    left: -0.95rem;
+    transform: translateY(-50%) rotate(-90deg);
+  }
+}
+/* Il logo non si stringe: se il pulsante ha un nome lungo, "Trova casa" resta nel menu */
+.topbar .logo {
+  flex: none;
+}
+@media (max-width: 480px) {
+  .topnav:has(.cta-short) a.topnav-buy {
+    display: none;
+  }
 }

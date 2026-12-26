@@ -5,13 +5,12 @@ import { Icon } from "@/components/Icon";
 import { AppPromo } from "@/components/AppPromo";
 import { MappaMilano } from "@/components/MappaMilano";
 import { SidePromo } from "@/components/SidePromo";
-import { Segretaria } from "@/components/Segretaria";
+import { Fascicolo } from "@/components/Fascicolo";
 import { SavingsReceipt } from "@/components/SavingsReceipt";
 import { Sigillo } from "@/components/Sigillo";
-import { Passi } from "@/components/Passi";
-import type { Step } from "@/components/Timeline";
+import { Timeline, type Step } from "@/components/Timeline";
 import { Footer, TopBar } from "@/components/Site";
-import { agencyRate, euro, unico, vatRate } from "@/lib/site";
+import { agencyRate, euro, quotaAcquirente, unico, vatRate } from "@/lib/site";
 
 // Variante B della home, più semplice: una sola azione, la consulenza gratuita.
 // La variante A (con la valutazione) è in app/v1/page.tsx e resta online per i test A/B.
@@ -79,8 +78,8 @@ const portals = [
 const buyer = [
   {
     icon: "percent",
-    title: "Zero provvigione anche per chi compra",
-    text: `Niente agenzia, quindi niente commissione: su una casa da 400.000 € sono circa ${euro(Math.round(400000 * agencyRate * (1 + vatRate)))} risparmiati.`,
+    title: `${euro(quotaAcquirente)} fissi, niente provvigione`,
+    text: `Chi compra li paga solo quando firma il preliminare. Su una casa da 400.000 € sono circa ${euro(Math.round(400000 * agencyRate * (1 + vatRate)) - quotaAcquirente)} in meno di un'agenzia.`,
   },
   {
     icon: "shield",
@@ -143,7 +142,11 @@ const faqs = [
   },
   {
     q: "Quanto costa?",
-    a: `Un solo pacchetto, tutto incluso: ${euro(unico.price)} una volta sola, IVA inclusa. Niente provvigione, niente abbonamento, niente costi nascosti. La consulenza è gratis. Se la tua casa ha bisogno di un professionista (geometra, certificatore, avvocato) te lo diciamo prima, con un preventivo scritto.`,
+    a: `Anticipi ${euro(unico.price)} una volta sola, IVA inclusa. Quando chi compra firma il preliminare paga ${euro(quotaAcquirente)} a Ediligo, e i tuoi ${euro(unico.price)} ti vengono restituiti. Niente provvigione e niente abbonamento. Se la tua casa ha bisogno di un professionista (geometra, certificatore, avvocato) te lo diciamo prima, con un preventivo scritto.`,
+  },
+  {
+    q: "E se la casa non si vende?",
+    a: `I ${euro(unico.price)} tornano solo quando chi compra firma il preliminare. Se non si arriva al preliminare restano a copertura del lavoro fatto: sopralluogo, controllo dei documenti, annuncio.`,
   },
 ];
 
@@ -157,10 +160,12 @@ export default function Home() {
             <Image src="/immagini/annunci/annunci-08-palazzo-milano.jpg" alt="Un palazzo di Milano con le persiane aperte" fill priority sizes="100vw" />
           </div>
           <div className="chb-sheet">
-            <h1>Vendi casa da privato. Tutto quello che ti serve, a {euro(unico.price)}.</h1>
+            <h1>
+              Vendi casa <span className="soft">senza agenzia</span>
+            </h1>
             <p className="sub">
-              Dal sopralluogo al rogito, a Milano e provincia: documenti controllati, proposta guidata, carte pronte per il
-              notaio. Senza provvigione.
+              Documenti controllati, proposta guidata, carte pronte per il notaio. Anticipi {euro(unico.price)} e ti tornano indietro
+              quando chi compra firma il preliminare.
             </p>
             <Link href={CONSULENZA.href} className="btn btn-blue btn-lg">
               Inizia la consulenza gratuita
@@ -169,28 +174,15 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="portals" aria-labelledby="portali-title">
-          <div className="wrap portals-row">
-            <p id="portali-title">Pubblichi tu, come privato, dove cercano tutti</p>
-            <ul>
-              {portals.map((p) => (
-                <li key={p.name}>
-                  <Image src={p.src} alt={p.name} width={p.w} height={p.h} style={{ height: p.show }} />
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
         <section className="section" id="servizi" aria-labelledby="servizi-title">
           <div className="wrap">
             <div className="head head-center">
-              <h2 id="servizi-title">Cinque passi, dal sopralluogo al notaio.</h2>
+              <h2 id="servizi-title">Cinque passi, dal sopralluogo al notaio</h2>
               <p className="sub">
                 Un tecnico viene a vedere la casa, poi ti accompagniamo fino al rogito. A ogni passo sai cosa succede e chi ti aiuta.
               </p>
             </div>
-            <Passi steps={steps} />
+            <Timeline steps={steps} />
           </div>
         </section>
 
@@ -200,13 +192,11 @@ export default function Home() {
           <div className="wrap">
             <div className="head head-center">
               <h2 id="confronto-title">Agenzia, fai da te o Ediligo?</h2>
-              <p className="sub">Le stesse cose, messe una accanto all&apos;altra. L&apos;esempio è una casa da 400.000 €.</p>
+              <p className="sub">Le stesse cose, messe una accanto all&apos;altra.</p>
             </div>
             <Confronto />
           </div>
         </section>
-
-        <Segretaria />
 
         <section className="section garanzia" aria-labelledby="garanzia-title">
           <div className="wrap garanzia-grid">
@@ -214,7 +204,7 @@ export default function Home() {
               <Sigillo size={260} />
             </div>
             <div>
-              <h2 id="garanzia-title">Il marchio che fa fidare chi compra.</h2>
+              <h2 id="garanzia-title">Il marchio che fa fidare chi compra</h2>
               <p className="sub">
                 «Documentazione verificata» va sull&apos;annuncio quando abbiamo controllato i documenti della casa. Chi compra lo
                 vede prima della visita, e tu vendi con più sicurezza.
@@ -239,10 +229,23 @@ export default function Home() {
           </div>
         </section>
 
+        <section className="portals" aria-labelledby="portali-title">
+          <div className="wrap portals-row">
+            <p id="portali-title">Pubblichi tu, come privato, dove cercano tutti</p>
+            <ul>
+              {portals.map((p) => (
+                <li key={p.name}>
+                  <Image src={p.src} alt={p.name} width={p.w} height={p.h} style={{ height: p.show }} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
         <section className="section section-tight" aria-labelledby="pro-title">
           <div className="wrap">
             <div className="head">
-              <h2 id="pro-title">Professionisti veri, solo quando servono.</h2>
+              <h2 id="pro-title">Professionisti veri, solo quando servono</h2>
               <p className="sub">Geometra, certificatore e avvocato ricevono i tuoi documenti già in ordine. Il preventivo lo vedi prima di iniziare.</p>
             </div>
             <div className="pros">
@@ -256,13 +259,16 @@ export default function Home() {
                 </article>
               ))}
             </div>
+            <p className="pros-join">
+              Sei un professionista? <Link href="/professionisti">Entra nel team Ediligo</Link>
+            </p>
           </div>
         </section>
 
         <section className="section mappa-section" id="dove" aria-labelledby="dove-title">
           <div className="wrap">
             <div className="head head-center">
-              <h2 id="dove-title">Milano e tutta la Città metropolitana.</h2>
+              <h2 id="dove-title">Milano e tutta la Città metropolitana</h2>
               <p className="sub">
                 Seguiamo le case a Milano e nei 133 comuni della Città metropolitana, con tecnici che conoscono il territorio, i
                 Comuni e il Catasto.
@@ -274,25 +280,44 @@ export default function Home() {
 
         <section className="section section-tight" id="risparmio" aria-labelledby="risparmio-title">
           <div className="wrap">
-            <div className="head head-center">
-              <h2 id="risparmio-title">Quanto risparmi senza agenzia?</h2>
+            <div className="head head-mid">
+              <h2 id="risparmio-title">Quanto risparmi con Ediligo</h2>
               <p className="sub">Il conto della vendita, riga per riga.</p>
             </div>
             <SavingsReceipt cta={{ href: "/consulenza", label: "Chiedi la consulenza gratuita" }} />
           </div>
         </section>
 
+        <Fascicolo />
+
         <section className="section section-tight" id="prezzi" aria-labelledby="prezzi-title">
           <div className="wrap">
             <div className="head head-center">
-              <h2 id="prezzi-title">Pacchetto vendita Ediligo: {euro(unico.price)}.</h2>
-              <p className="sub">Dal sopralluogo al notaio, un prezzo solo, pagato una volta sola. Niente provvigione. La consulenza è gratis.</p>
+              <h2 id="prezzi-title">Anticipi {euro(unico.price)}, poi ti tornano indietro</h2>
+              <p className="sub">Un solo pacchetto, dal sopralluogo al notaio. Niente provvigione, la consulenza è gratis.</p>
             </div>
+            <ol className="giro">
+              <li>
+                <span className="giro-when">All&apos;inizio</span>
+                <strong>Tu anticipi {euro(unico.price)}</strong>
+                <p>Partono il sopralluogo e il controllo dei documenti.</p>
+              </li>
+              <li>
+                <span className="giro-when">Al preliminare</span>
+                <strong>Chi compra paga {euro(quotaAcquirente)}</strong>
+                <p>Una cifra fissa a Ediligo, al posto della provvigione di un&apos;agenzia.</p>
+              </li>
+              <li className="is-back">
+                <span className="giro-when">Dopo la firma</span>
+                <strong>Ti tornano {euro(unico.price)}</strong>
+                <p>Alla fine Ediligo, a te che vendi, è costato {euro(0)}.</p>
+              </li>
+            </ol>
             <div className="plan">
               <div className="plan-price">
-                <p className="plan-name">Tutto incluso</p>
+                <p className="plan-name">Pacchetto vendita Ediligo</p>
                 <div className="plan-amount">{euro(unico.price)}</div>
-                <p className="plan-once">una volta sola, IVA inclusa</p>
+                <p className="plan-once">li anticipi una volta sola, IVA inclusa</p>
                 <p className="plan-summary">{unico.summary}</p>
                 <ul className="plan-vs">
                   <li>
@@ -300,8 +325,8 @@ export default function Home() {
                     <s>{euro(Math.round(400000 * agencyRate * (1 + vatRate)))}</s>
                   </li>
                   <li>
-                    <span>Con Ediligo</span>
-                    <strong>{euro(unico.price)}</strong>
+                    <span>Con Ediligo, a preliminare firmato</span>
+                    <strong>{euro(0)}</strong>
                   </li>
                 </ul>
                 <Link href={CONSULENZA.href} className="btn btn-white">
@@ -333,14 +358,16 @@ export default function Home() {
                 ))}
               </div>
             </div>
-            <p className="small muted plan-excluded">{unico.excluded}</p>
+            <p className="small muted plan-excluded">
+              I {euro(unico.price)} tornano solo se si arriva alla firma del preliminare. {unico.excluded}
+            </p>
           </div>
         </section>
 
         <section className="section section-tight" id="domande" aria-labelledby="faq-title">
           <div className="wrap faq-grid">
             <div>
-              <h2 id="faq-title">Le domande che ci fanno tutti.</h2>
+              <h2 id="faq-title">Le domande che ci fanno tutti</h2>
             </div>
             <div className="faq">
               {faqs.map((f) => (
@@ -364,7 +391,7 @@ export default function Home() {
                 className="closing-bg"
               />
               <div className="closing-inner">
-                <h2>Vendere casa comincia con una telefonata.</h2>
+                <h2>Vendere casa comincia con una telefonata</h2>
                 <p className="sub">Rispondi a qualche domanda e ti chiamiamo noi, gratis. Ti diciamo cosa ti serve per arrivare al rogito.</p>
                 <div className="closing-form">
                   <Link href={CONSULENZA.href} className="btn btn-blue btn-lg">

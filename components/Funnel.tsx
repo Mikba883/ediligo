@@ -727,7 +727,7 @@ export function Funnel({
               }}
             >
               <h1 ref={titleRef} tabIndex={-1}>
-                Incolla il link del tuo annuncio.
+                Incolla il link del tuo annuncio
               </h1>
               <p className="sub">
                 Lo apriamo noi e prendiamo metri quadri, piano, stato e foto. Poi ti facciamo vedere cosa abbiamo trovato,
@@ -765,7 +765,7 @@ export function Funnel({
               }}
             >
               <h1 ref={titleRef} tabIndex={-1}>
-                Carica i documenti della casa.
+                Carica i documenti della casa
               </h1>
               <p className="sub">
                 Visura catastale, planimetria o APE: anche solo uno. PDF o foto fatte col telefono, fino a {MAX_DOCS} file.
@@ -845,10 +845,10 @@ export function Funnel({
               <h1 ref={titleRef} tabIndex={-1}>
                 {read.status === "error"
                   ? mode === "link"
-                    ? "Non riusciamo a leggere l'annuncio."
-                    : "Non riusciamo a leggere i documenti."
+                    ? "Non riusciamo a leggere l'annuncio"
+                    : "Non riusciamo a leggere i documenti"
                   : read.status === "done"
-                    ? "Fatto. Ora controlla."
+                    ? "Fatto. Ora controlla"
                     : mode === "link"
                       ? "Sto leggendo l'annuncio…"
                       : "Sto leggendo i documenti…"}
@@ -894,7 +894,7 @@ export function Funnel({
               }}
             >
               <h1 ref={titleRef} tabIndex={-1}>
-                Ecco cosa abbiamo trovato.
+                Ecco cosa abbiamo trovato
               </h1>
               <p className="sub">
                 Controlla e correggi quello che non torna. Completa le righe segnate: senza quelle la stima è meno precisa.
@@ -1078,7 +1078,7 @@ export function Funnel({
           {step === "analysis" && (
             <>
               <h1 ref={titleRef} tabIndex={-1}>
-                {geo.status === "error" ? "Non troviamo l'indirizzo." : phase >= 3 ? "Ecco cosa abbiamo trovato." : "Stiamo analizzando l'indirizzo…"}
+                {geo.status === "error" ? "Non troviamo l'indirizzo" : phase >= 3 ? "Ecco cosa abbiamo trovato" : "Stiamo analizzando l'indirizzo…"}
               </h1>
               {geo.status === "error" ? (
                 <>
@@ -1398,7 +1398,7 @@ export function Funnel({
               }}
             >
               <h1 ref={titleRef} tabIndex={-1}>
-                La tua valutazione è pronta.
+                La tua valutazione è pronta
               </h1>
               <p className="sub">
                 Crea il tuo account gratuito con il cellulare per vederla. Niente password: ti mandiamo un codice SMS e
@@ -1495,7 +1495,7 @@ export function Funnel({
               }}
             >
               <h1 ref={titleRef} tabIndex={-1}>
-                Inserisci il codice.
+                Inserisci il codice
               </h1>
               <p className="sub">
                 L&apos;abbiamo mandato via SMS al {fmtPhone(sentTo)}.
@@ -1545,7 +1545,7 @@ export function Funnel({
           {step === "result" && result && (
             <>
               <h1 ref={titleRef} tabIndex={-1}>
-                Ecco quanto vale casa tua.
+                Ecco quanto vale casa tua
               </h1>
               <p className="sub">
                 {sqm} m² in {geo.status === "ok" ? geo.hit.label : `zona ${zone?.name}`}. Ti mostriamo anche come ci
@@ -1665,7 +1665,7 @@ export function Funnel({
                     <Icon name="spark" size={22} />
                   </span>
                   <div>
-                    <h2>Vuoi una stima più precisa? Gratis.</h2>
+                    <h2>Vuoi una stima più precisa? Gratis</h2>
                     <p>
                       {details.photoUrls.length
                         ? "Usiamo le foto del tuo annuncio: l'AI guarda lo stato della casa, la confronta con gli annunci simili in zona e ti scrive un report con prezzo consigliato, strategia e tempi di vendita."
@@ -1683,7 +1683,7 @@ export function Funnel({
                   <Icon name="phone" size={22} />
                 </span>
                 <div>
-                  <h2>Ti chiamiamo entro un giorno lavorativo.</h2>
+                  <h2>Ti chiamiamo entro un giorno lavorativo</h2>
                   <p>
                     {chosenPackage
                       ? `Un nostro esperto ti chiama al ${fmtPhone(sentTo)} per attivare il piano ${chosenPackage.name}.`

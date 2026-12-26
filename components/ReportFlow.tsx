@@ -283,7 +283,7 @@ export function ReportFlow() {
           {phase.at === "missing" && (
             <>
               <h1 ref={titleRef} tabIndex={-1}>
-                Prima facciamo la valutazione.
+                Prima facciamo la valutazione
               </h1>
               <p className="sub">
                 Il report con l&apos;AI parte dai dati della valutazione e dal
@@ -304,8 +304,8 @@ export function ReportFlow() {
             <>
               <h1 ref={titleRef} tabIndex={-1}>
                 {listingPhotos.length
-                  ? "Le foto ci sono già."
-                  : "Carica le foto di casa tua."}
+                  ? "Le foto ci sono già"
+                  : "Carica le foto di casa tua"}
               </h1>
               <p className="sub">
                 {listingPhotos.length
@@ -496,7 +496,7 @@ export function ReportFlow() {
           {phase.at === "working" && (
             <>
               <h1 ref={titleRef} tabIndex={-1}>
-                Sto preparando il tuo report.
+                Sto preparando il tuo report
               </h1>
               <p className="sub">
                 Non chiudere la pagina: ci vogliono un paio di minuti.
@@ -522,7 +522,7 @@ export function ReportFlow() {
           {phase.at === "error" && (
             <>
               <h1 ref={titleRef} tabIndex={-1}>
-                Il report non è riuscito.
+                Il report non è riuscito
               </h1>
               <p className="sub">{phase.message}</p>
               <div className="q-actions">
@@ -723,7 +723,7 @@ export function ReportView({
           <DownloadPdf address={house.address} className="btn btn-soft" />
         </div>
         <h1 ref={titleRef} tabIndex={-1}>
-          Il report di casa tua.
+          Il report di casa tua
         </h1>
         <p className="report-where">
           {house.address.toLowerCase().includes(cityOfZone(house.zoneId).toLowerCase())

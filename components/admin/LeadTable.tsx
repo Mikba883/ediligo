@@ -85,7 +85,9 @@ export function LeadTable({ rows: initial }: { rows: LeadRow[] }) {
   const shown = rows.filter((r) => {
     if (tags.length && !tags.includes(r.tag)) return false;
     if (plan === "premium" && !r.premium) return false;
-    if (plan === "free" && r.premium) return false;
+    const pro = r.plan === "Professionista";
+    if (plan === "free" && (r.premium || pro)) return false;
+    if (plan === "pro" && !pro) return false;
     if (from && r.created_at.slice(0, 10) < from) return false;
     if (to && r.created_at.slice(0, 10) > to) return false;
     if (recall && !due(r)) return false;
@@ -135,6 +137,7 @@ export function LeadTable({ rows: initial }: { rows: LeadRow[] }) {
             <option value="tutti">Tutti</option>
             <option value="premium">Premium</option>
             <option value="free">Free</option>
+            <option value="pro">Professionisti</option>
           </select>
         </label>
         <label>

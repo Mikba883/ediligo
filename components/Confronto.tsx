@@ -1,6 +1,6 @@
 import { Icon } from "./Icon";
 import { StickyTop } from "./StickyTop";
-import { agencyRate, euro, unico, vatRate } from "@/lib/site";
+import { agencyRate, euro, quotaAcquirente, unico, vatRate } from "@/lib/site";
 
 // Tabella di confronto della home: agenzia, fai da te, Ediligo. Perché è fatta così: docs/studio-confronto.md
 const PRICE = 400000;
@@ -19,7 +19,7 @@ const ROWS: Row[] = [
     cells: [
       { big: euro(agency), t: "provvigione 3% + IVA" },
       { t: "" },
-      { big: euro(unico.price), t: "una volta sola" },
+      { big: euro(0), t: `anticipi ${euro(unico.price)}, poi ti tornano` },
     ],
   },
   {
@@ -28,7 +28,7 @@ const ROWS: Row[] = [
     cells: [
       { big: euro(agency), t: "di solito, 3% + IVA" },
       { t: "" },
-      { big: euro(0), t: "niente provvigione" },
+      { big: euro(quotaAcquirente), t: "fissi, al preliminare" },
     ],
   },
   {
@@ -86,14 +86,14 @@ const ROWS: Row[] = [
     ],
   },
   {
-    label: "Totale provvigioni",
+    label: "Totale",
     short: "Totale in due",
     note: "venditore + acquirente",
     total: true,
     cells: [
       { big: euro(agency * 2), t: "" },
       { t: "" },
-      { big: euro(unico.price), t: "tutto controllato" },
+      { big: euro(quotaAcquirente), t: "tutto controllato" },
     ],
   },
 ];
@@ -175,8 +175,8 @@ export function Confronto() {
         ))}
       </ul>
       <p className="small muted cmp-foot">
-        Provvigione indicativa: a Milano un&apos;agenzia chiede di solito il 3% + IVA a chi vende e a chi compra. Il pacchetto
-        Ediligo non comprende notaio, imposte ed eventuali pratiche da sistemare, sempre su preventivo.
+        Esempio su una casa da 400.000 €. Provvigione indicativa: a Milano un&apos;agenzia chiede di solito il 3% + IVA a chi vende e a chi compra. Con Ediligo
+        anticipi {euro(unico.price)}, che ti tornano quando chi compra firma il preliminare. Il pacchetto non comprende notaio, imposte ed eventuali pratiche da sistemare, sempre su preventivo.
       </p>
     </div>
   );

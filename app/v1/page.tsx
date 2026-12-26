@@ -73,7 +73,7 @@ export const metadata: Metadata = { robots: { index: false } };
 export default function HomeValutazione() {
   return (
     <>
-      <TopBar promo home="/v1" />
+      <TopBar promo home="/v1" account="/casa" />
       <main id="contenuto">
         {/* Apertura: poche parole, un gesto */}
         <section className="hero">
@@ -81,7 +81,7 @@ export default function HomeValutazione() {
             <div>
               <h1>
                 Vendi casa da privato.
-                <span className="soft">Senza stress.</span>
+                <span className="soft">Senza stress</span>
               </h1>
               <p className="sub">Valutazione, documenti, annuncio e visite in un&apos;app. La provvigione resta a te.</p>
               <div className="hero-slide">
@@ -114,7 +114,7 @@ export default function HomeValutazione() {
         <section className="section" id="servizi" aria-labelledby="servizi-title">
           <div className="wrap">
             <div className="head head-center">
-              <h2 id="servizi-title">Tutto quello che fa un&apos;agenzia. Tranne la provvigione.</h2>
+              <h2 id="servizi-title">Tutto quello che fa un&apos;agenzia. Tranne la provvigione</h2>
               <p className="sub">Sette passi dalla valutazione al rogito: cosa succede, quanto ci vuole, chi ti aiuta e cosa fai tu.</p>
             </div>
             <Timeline />
@@ -125,7 +125,7 @@ export default function HomeValutazione() {
         <section className="section section-tight" aria-labelledby="pro-title">
           <div className="wrap">
             <div className="head">
-              <h2 id="pro-title">E quando serve una firma, un professionista.</h2>
+              <h2 id="pro-title">E quando serve una firma, un professionista</h2>
               <p className="sub">Sempre a prezzo fisso. Nessuna sorpresa.</p>
             </div>
             <div className="pros">
@@ -173,7 +173,7 @@ export default function HomeValutazione() {
         <section className="section section-tight" id="prezzi" aria-labelledby="prezzi-title">
           <div className="wrap">
             <div className="head">
-              <h2 id="prezzi-title">Un prezzo fisso. Niente percentuali.</h2>
+              <h2 id="prezzi-title">Un prezzo fisso. Niente percentuali</h2>
               <p className="sub">
                 Valuti casa gratis. Scegli un piano solo quando ti serve, e lo paghi una volta sola.
               </p>
@@ -215,7 +215,7 @@ export default function HomeValutazione() {
         <section className="section section-tight" id="domande" aria-labelledby="faq-title">
           <div className="wrap faq-grid">
             <div>
-              <h2 id="faq-title">Le domande che ci fanno tutti.</h2>
+              <h2 id="faq-title">Le domande che ci fanno tutti</h2>
             </div>
             <div className="faq">
               {faqs.map((f) => (
@@ -234,7 +234,7 @@ export default function HomeValutazione() {
             <div className="closing closing-photo">
               <Image src="/immagini/team/team-09-consegna-chiavi.jpg" alt="" fill sizes="(max-width: 1200px) 100vw, 1180px" className="closing-bg" />
               <div className="closing-inner">
-                <h2>Quanto vale casa tua? Scoprilo in 2 minuti.</h2>
+                <h2>Quanto vale casa tua? Scoprilo in 2 minuti</h2>
                 <p className="sub">Link dell&apos;annuncio, visura o qualche domanda: scegli tu da dove partire.</p>
                 <div className="closing-form">
                   <SlideCta dark />

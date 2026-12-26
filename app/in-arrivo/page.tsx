@@ -15,7 +15,7 @@ export default function InArrivoPage() {
       <div className="wrap soon-text">
         <Logo light />
         <p className="soon-tag">Stiamo per aprire a Milano</p>
-        <h1>Vendi casa da privato. Senza stress.</h1>
+        <h1>Vendi casa da privato. Senza stress</h1>
         <p className="sub">
           Documenti controllati, annuncio fatto bene e professionisti veri al tuo fianco. Senza agenzia.
         </p>

@@ -1,6 +1,7 @@
 import type { Account, Property } from "@/lib/accounts";
 import type { HouseDoc } from "@/lib/documents";
 import { DOC_BUCKET } from "@/lib/documents";
+import { FONTE_PRO } from "@/lib/professionisti";
 
 // Letture e scritture dell'area admin (service role). Le tabelle del CRM arrivano con la migrazione 0011:
 // senza, l'elenco funziona lo stesso e tag e note non si salvano.
@@ -155,7 +156,7 @@ export async function loadContacts(): Promise<Contact[]> {
         last_login_at: null,
         source: l.source_page,
         premium: false,
-        plan: "—",
+        plan: l.source_page === FONTE_PRO ? "Professionista" : "—",
         address: typeof l.survey?.address === "string" ? (l.survey.address as string) : l.zone,
         tag: c?.tag ?? "da_lavorare",
         manualTag: c?.tag ?? null,
