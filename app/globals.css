@@ -7,7 +7,7 @@
      Le variabili si chiamano ancora --blue per non toccare tutto il CSS: --blue è il colore principale. */
   --ink: #00493e;
   --ink-2: #2e5a52;
-  --ink-3: #5f7c76;
+  --ink-3: #56706a;
   --line: #dfe8e4;
   --bg: #ffffff;
   --surface: #f3f6f5;
@@ -33,7 +33,7 @@
 
   --ok: #12a150;
   --warn: #f5a524;
-  --bad: #e5484d;
+  --bad: #c9333a;
 
   --display: var(--font-sans), system-ui, sans-serif;
   --sans: var(--font-sans), system-ui, sans-serif;

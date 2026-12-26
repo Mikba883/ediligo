@@ -76,7 +76,7 @@ export default async function Visitatori({ params }: { params: Promise<{ id: str
 
       {live && (
         <p className="vis-preview">
-          <Icon name="search" size={15} /> Codice <b>{code}</b> ·{" "}
+          <Icon name="search" size={15} /> Codice <b>{code}</b>
           <Link href={`/area/compra/casa/${p.id}`}>Guarda la casa come la vede chi compra</Link>
         </p>
       )}

@@ -505,7 +505,7 @@ h2 {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(rgba(0, 35, 29, 0) 42%, rgba(0, 35, 29, 0.82));
+  background: linear-gradient(rgba(0, 35, 29, 0) 25%, rgba(0, 35, 29, 0.62) 60%, rgba(0, 35, 29, 0.85));
   pointer-events: none;
 }
 .house-card-title {
@@ -1022,4 +1022,80 @@ h2 {
     gap: 0.2rem;
     padding-inline: 0.7rem;
   }
+}
+
+/* ---------- Revisione del 26 dicembre 2026 ---------- */
+.btn {
+  text-align: center;
+}
+/* Con il verde acceso il browser disegna la barra quasi nera. */
+.slider,
+.receipt-ask .slider,
+.calc-inputs .slider {
+  accent-color: var(--ink);
+}
+.closing-inner h2 {
+  margin-left: 0;
+}
+section.portals {
+  display: block;
+}
+.bh-code-row input {
+  border: 2px solid var(--ink);
+  border-radius: var(--r-s);
+  background: #fff;
+}
+/* L'indirizzo si legge anche su una foto chiara */
+.house-card-title,
+.casa-top-title {
+  text-shadow: 0 1px 14px rgba(0, 35, 29, 0.55);
+}
+/* Altezza giusta della barra: senza, sopra la foto della casa restava una striscia bianca. */
+.app-me {
+  display: grid;
+}
+/* Le barre in basso sono piene: i testi della pagina non si vedono sotto le icone. */
+.app-tabs,
+.steps-bar {
+  background: #fff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.vis-card {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* Icone piccole, area da toccare grande */
+.icon-btn,
+.doc-info-btn,
+.acc-cam {
+  position: relative;
+}
+.acc-cam {
+  position: absolute;
+}
+.icon-btn::after,
+.doc-info-btn::after,
+.acc-cam::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+}
+@media (max-width: 640px) {
+  .extra-price {
+    max-width: none;
+  }
+}
+@media (max-width: 359px) {
+  .offer-bar {
+    column-gap: 0.5rem;
+  }
+  .offer-bar .btn {
+    padding-inline: 1.1rem;
+  }
+  .vis-head {
+    flex-wrap: wrap;
+  }
+}
+.req-badge.tone-warn {
+  color: #974700;
 }

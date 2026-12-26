@@ -26,10 +26,9 @@ export function SidePromo({
         variant === "consulenza"
           ? (doc.scrollHeight - window.innerHeight) * 0.5
           : window.innerHeight * 0.9;
-      if (window.scrollY > limit) {
-        setShow(true);
-        window.removeEventListener("scroll", onScroll);
-      }
+      // Chi torna in cima ritrova il pulsante dell'apertura: lì il banner lo coprirebbe.
+      if (window.scrollY > limit) setShow(true);
+      else if (window.scrollY < window.innerHeight * 0.5) setShow(false);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
