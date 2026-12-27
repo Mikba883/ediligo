@@ -5,7 +5,7 @@ import { TopMenu } from "./TopMenu";
 import { TopbarOver } from "./TopbarOver";
 
 type Cta = { href: string; label: string; short?: string };
-const INIZIA: Cta = { href: "/consulenza", label: "Inizia" };
+const INIZIA: Cta = { href: "/inizia", label: "Inizia" };
 
 // Il banner in alto: valutazione (home A) o consulenza gratuita (home B), si chiude con la X (torna ricaricando).
 type Promo = "valuta" | "consulenza";

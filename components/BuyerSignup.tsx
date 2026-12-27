@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Caricamento } from "@/components/Caricamento";
 import { Icon } from "@/components/Icon";
-import { markKnown, savePhone, savedPhone } from "@/lib/ingresso";
+import { markKnown, savePhone, saveVista, savedPhone } from "@/lib/ingresso";
 import { BUDGET, MUTUO, TEMPI, type BuyerInput } from "@/lib/compratori-opzioni";
 
 // Il modulo di chi compra.
@@ -106,6 +106,7 @@ export function BuyerSignup({
       router.refresh();
       return;
     }
+    saveVista("compra");
     router.push(data.next ?? "/area/compra");
     router.refresh();
   }
