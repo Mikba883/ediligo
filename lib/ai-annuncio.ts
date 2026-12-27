@@ -25,7 +25,7 @@ Regole (seguile tutte):
 5. Zona: scrivi solo quello che dice il venditore nelle note. Non inventare mai nomi di vie, fermate, scuole, distanze o servizi.
 6. Non inventare nulla che non sia nei dati. Se un dato manca, non citarlo. Eventuali difetti detti dal venditore si scrivono con calma e onestà.
 7. La classe energetica c'è sempre: se non la conosci scrivi esattamente "Classe energetica: [da completare]".
-8. Una riga sul vantaggio Ediligo: documenti già verificati da un tecnico, chi è interessato chiede il codice dell'immobile e li vede prima della visita.
+8. Una riga sul vantaggio Ediligo: con il codice dell'immobile chi è interessato vede nell'app a che punto sono i documenti della casa, prima della visita. Non scrivere mai che documenti, planimetria o conformità sono verificati, controllati, certificati o in regola: nemmeno se lo dicono le note o la versione precedente.
 9. Chiusura: vendita da privato, nessuna provvigione per chi compra; chiama il numero indicato citando il codice dell'immobile. Se il numero non c'è, scrivi "[numero dell'annuncio]".
 10. Formato: solo testo semplice. Paragrafi separati da una riga vuota. Elenchi con "– " a inizio riga. Niente emoji, asterischi, markdown, hashtag o simboli. Lunghezza 900-1600 caratteri.
 Italiano corretto e scorrevole, tono sobrio e caldo, dai del tu o forma impersonale (mai "Lei").

@@ -366,8 +366,8 @@ async function AnnuncioStep({
               <strong className="is-wait">In arrivo</strong>
             )}
             <p className="small muted">
-              Chi compra lo inserisce nell&apos;app Ediligo e vede i documenti
-              verificati.
+              Chi compra lo inserisce nell&apos;app Ediligo e vede il semaforo
+              dei documenti.
             </p>
           </div>
         </section>
@@ -416,12 +416,12 @@ function Notaio() {
       <h2>In arrivo</h2>
       <p className="muted">
         Quando c&apos;è la proposta firmata, da qui mandi al notaio di chi
-        compra tutta la documentazione già verificata: documenti della casa, i
+        compra tutta la documentazione: documenti della casa, i
         tuoi documenti d&apos;identità e la proposta. Il notaio riceve tutto in
         ordine, in un solo invio.
       </p>
       <ul className="app-checks">
-        <li>Documenti della casa verificati</li>
+        <li>Documenti della casa</li>
         <li>Documenti d&apos;identità di chi vende e di chi compra</li>
         <li>Proposta d&apos;acquisto firmata</li>
       </ul>

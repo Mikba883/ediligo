@@ -39,7 +39,7 @@ export default async function CompraPage({ searchParams }: { searchParams: Promi
     <AppShell d={d} tab="compra">
       <div className="app-hello">
         <h1>{first ? `${first}, che casa cerchi?` : "Che casa cerchi?"}</h1>
-        <p>Compra dal proprietario, con i documenti già controllati.</p>
+        <p>Compra dal proprietario e guarda subito a che punto sono i documenti.</p>
       </div>
 
       {sp.benvenuto && (

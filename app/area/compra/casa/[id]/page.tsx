@@ -4,16 +4,14 @@ import { AppShell } from "@/components/AppShell";
 import { AreaLogin } from "@/components/AreaLogin";
 import { VisitRequest } from "@/components/app/VisitRequest";
 import { Icon } from "@/components/Icon";
-import { Sigillo } from "@/components/Sigillo";
-import { REQUIRED } from "@/lib/area";
 import { day, loadCasa } from "@/lib/casa-data";
-import { buyerDocs, getBuyer, getListing, recordView } from "@/lib/compratori";
+import { buyerDocs, getBuyer, getListing, recordView, type BuyerDocs, type BuyerDocState } from "@/lib/compratori";
 import { listingMap, listingPhoto, listingTitle } from "@/lib/listing";
 import { mappaMissing } from "@/lib/mappa-casa";
 import { euro, quotaAcquirente } from "@/lib/site";
 import { annuncioOf, codiceOf, comuneOf, telefonoOf } from "@/lib/vendita";
 
-// Una casa in vendita, come la vede chi compra: foto, annuncio, numeri, documenti controllati e "Chiedi di vederla".
+// Una casa in vendita, come la vede chi compra: foto, annuncio, numeri, semaforo dei documenti e "Chiedi di vederla".
 // Niente indirizzo preciso e niente file: quelli arrivano dopo, dal proprietario.
 
 export const metadata: Metadata = {
@@ -22,11 +20,27 @@ export const metadata: Metadata = {
 };
 export const dynamic = "force-dynamic";
 
-const DOC_STATE = {
-  verificato: { label: "Controllato", cls: "is-ok", icon: "check" },
-  in_verifica: { label: "In controllo", cls: "is-wait", icon: "clock" },
-  in_arrivo: { label: "In arrivo", cls: "is-off", icon: "doc" },
-} as const;
+const DOC_STATE: Record<BuyerDocState, { label: string; cls: string; icon: string }> = {
+  in_regola: { label: "Nessun problema", cls: "is-ok", icon: "check" },
+  da_chiarire: { label: "Da chiarire", cls: "is-wait", icon: "alert" },
+  problema: { label: "Problema", cls: "is-bad", icon: "alert" },
+  in_controllo: { label: "In controllo", cls: "is-off", icon: "clock" },
+  da_ricaricare: { label: "Non leggibile", cls: "is-off", icon: "doc" },
+  manca: { label: "Manca", cls: "is-off", icon: "doc" },
+};
+
+function semaforoTesti({ luce, docs, altro }: BuyerDocs): { title: string; text: string } {
+  const mancano = docs.filter((x) => x.required && (x.state === "manca" || x.state === "da_ricaricare")).length;
+  const manca = mancano ? ` ${mancano === 1 ? "Manca anche un documento obbligatorio" : `Mancano anche ${mancano} documenti obbligatori`}.` : "";
+  const extra = altro ? " Non riguarda un singolo documento, ma la storia della casa o i proprietari." : "";
+  if (luce === "rosso")
+    return { title: "C'è un problema da risolvere", text: `Prima di firmare fattelo spiegare dal proprietario e fallo controllare a un professionista.${manca}${extra}` };
+  if (luce === "giallo")
+    return { title: "Ci sono cose da chiarire", text: `Chiedi al proprietario cosa va sistemato prima di fare una proposta.${manca}${extra}` };
+  if (luce === "verde") return { title: "I documenti obbligatori tornano", text: "Li abbiamo letti e confrontati tra loro: non sono usciti problemi." };
+  if (mancano) return { title: "Documenti non ancora completi", text: `${mancano === 1 ? "Manca un documento obbligatorio" : `Mancano ${mancano} documenti obbligatori`}: non possiamo ancora dire se è tutto a posto.` };
+  return { title: "Controllo in corso", text: "I documenti ci sono, ma non sono ancora stati letti tutti: non possiamo ancora dire se è tutto a posto." };
+}
 
 export default async function CasaInVendita({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -60,8 +74,7 @@ export default async function CasaInVendita({ params }: { params: Promise<{ id: 
   const foto = listingPhoto(p);
   const code = codiceOf(p);
   const tel = telefonoOf(p);
-  const okDocs = docs.filter((x) => x.state === "verificato").length;
-  const sealed = REQUIRED.every((k) => docs.find((x) => x.id === k)?.state === "verificato");
+  const sema = semaforoTesti(docs);
   const facts = [
     a?.mq ? { k: "Superficie", v: `${a.mq} m²` } : null,
     a?.locali ? { k: "Locali", v: String(a.locali) } : null,
@@ -106,11 +119,6 @@ export default async function CasaInVendita({ params }: { params: Promise<{ id: 
               </>
             )}
             {code && <span className="sale-code">{code}</span>}
-            {sealed && (
-              <span className="sale-seal" title="Documenti controllati da Ediligo">
-                <Sigillo size={76} />
-              </span>
-            )}
           </div>
 
           <div className="sale-head">
@@ -178,34 +186,40 @@ export default async function CasaInVendita({ params }: { params: Promise<{ id: 
           </section>
 
           <section className="ui-card sale-docs" aria-labelledby="h-docs">
-            <div className="sale-docs-head">
-              <span className="sale-docs-ico" aria-hidden="true">
-                <Icon name="shield" size={20} />
-              </span>
-              <span>
-                <h2 id="h-docs">Documenti della casa</h2>
-                <small>
-                  {okDocs} di {docs.length} controllati da un tecnico Ediligo
-                </small>
-              </span>
+            <div className={`sema is-${docs.luce} sale-sema`}>
+              <div className="sema-top">
+                <div className="sema-pole" role="img" aria-label={`Semaforo: ${docs.luce}`}>
+                  <span className="sema-lamp lamp-rosso" />
+                  <span className="sema-lamp lamp-giallo" />
+                  <span className="sema-lamp lamp-verde" />
+                </div>
+                <div className="sema-body">
+                  <span className="sema-eyebrow">Documenti della casa</span>
+                  <h2 id="h-docs">{sema.title}</h2>
+                  <p>{sema.text}</p>
+                </div>
+              </div>
             </div>
             <ul className="sale-docs-list">
-              {docs.map((x) => {
+              {docs.docs.map((x) => {
                 const s = DOC_STATE[x.state];
                 return (
                   <li key={x.id} className={s.cls}>
                     <span className="sale-doc-ico" aria-hidden="true">
                       <Icon name={s.icon} size={14} stroke={s.cls === "is-ok" ? 3 : 2} />
                     </span>
-                    <span>{x.name}</span>
+                    <span>
+                      {x.name}
+                      {!x.required && <small> · facoltativo</small>}
+                    </span>
                     <b>{s.label}</b>
                   </li>
                 );
               })}
             </ul>
             <p className="small muted">
-              I documenti completi te li dà il proprietario, per la proposta e per il notaio. Il controllo di Ediligo non sostituisce le
-              verifiche del notaio.
+              È un controllo automatico: l&apos;AI legge i documenti caricati dal proprietario e li confronta. Non è una certificazione. Prima di
+              firmare falli verificare a un notaio e a un tecnico: i documenti completi te li dà il proprietario.
             </p>
           </section>
         </aside>

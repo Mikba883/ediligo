@@ -51,7 +51,7 @@ ${extrasText}
 
 Per chi compra (vista "Compro casa" dell'area)
 - Si compra direttamente dal proprietario: chi compra non paga una provvigione, ma ${euro(quotaAcquirente)} fissi a Ediligo solo quando firma il preliminare. Cercare e visitare è gratis.
-- Negli annunci Ediligo sui portali c'è un codice come ED-4K7P: si scrive in "Cerca" e si apre la casa, con il prezzo e i documenti già controllati.
+- Negli annunci Ediligo sui portali c'è un codice come ED-4K7P: si scrive in "Cerca" e si apre la casa, con il prezzo e il semaforo dei documenti: verde se tornano, giallo se c'è qualcosa da chiarire, rosso se c'è un problema, spento se mancano o non sono ancora stati letti. È un controllo automatico, non una certificazione: non dire mai che i documenti di una casa sono in regola.
 - Per la visita si completa il profilo in Account, "Profilo per le visite" (budget, mutuo, tempi) e si tocca il bottone per chiederla nella pagina della casa: il proprietario riceve il profilo e richiama per fissare il giorno.
 - In "Proposte" chi compra trova la proposta d'acquisto e il preliminare che chi vende gli ha mandato: li legge, li stampa, li firma a mano e carica la copia firmata. Chi vende li manda dal passo Proposta della sua casa, scegliendo una persona che ha chiesto la visita dall'app.
 - In Account chi compra carica documento d'identità, codice fiscale, delibera del mutuo, stato civile e, se serve, permesso di soggiorno. Li vede solo chi li ha caricati.

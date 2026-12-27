@@ -1,4 +1,5 @@
 import type { Answers } from "@/lib/consulenza";
+import { REQUIRED, present } from "@/lib/area";
 import type { DocCheck, DocFacts, DocKindId, DocStatus } from "@/lib/documents";
 
 // Il semaforo dei documenti: incrocia i dati che l'AI ha letto da ogni documento.
@@ -6,7 +7,7 @@ import type { DocCheck, DocFacts, DocKindId, DocStatus } from "@/lib/documents";
 // Sono regole fisse e dichiarate, non un giudizio dell'AI: l'AI legge, le regole incrociano.
 
 export type Light = "verde" | "giallo" | "rosso";
-export type SemaforoItem = { light: Light; text: string; who?: string };
+export type SemaforoItem = { light: Light; text: string; who?: string; kind?: DocKindId };
 export type Semaforo = {
   light: Light | "incompleto";
   title: string;
@@ -53,6 +54,16 @@ const it = (d: Date) =>
     year: "numeric",
   });
 
+// La luce da mostrare, la stessa per chi vende e per chi compra: rosso e giallo contano anche a documenti incompleti;
+// il verde solo con tutti gli obbligatori caricati e letti.
+export type Luce = Light | "spento";
+export function luce(s: Semaforo, docs: { kind: string; status: DocStatus }[]): Luce {
+  if (s.items.some((x) => x.light === "rosso")) return "rosso";
+  if (s.items.some((x) => x.light === "giallo")) return "giallo";
+  const by = new Map(docs.map((d) => [d.kind, d.status]));
+  return REQUIRED.every((k) => present(by.get(k))) && !docs.some((d) => d.status === "caricato") ? "verde" : "spento";
+}
+
 // survey: le risposte al questionario, per vedere se tornano con i documenti.
 export function semaforo(docs: DocLike[], opts: { survey?: Answers | null; today?: Date } = {}): Semaforo {
   const today = opts.today ?? new Date();
@@ -63,11 +74,11 @@ export function semaforo(docs: DocLike[], opts: { survey?: Answers | null; today
   // Per ogni documento, se una regola ne ha già parlato: così i problemi segnalati dall'AI non si ripetono.
   const covered = new Set<string>();
   const red = (text: string, who?: string, kind?: DocKindId) => {
-    items.push({ light: "rosso", text, who });
+    items.push({ light: "rosso", text, who, kind });
     if (kind) covered.add(kind);
   };
   const yellow = (text: string, who?: string, kind?: DocKindId) => {
-    items.push({ light: "giallo", text, who });
+    items.push({ light: "giallo", text, who, kind });
     if (kind) covered.add(kind);
   };
   const green = (text: string) => items.push({ light: "verde", text });
@@ -216,6 +227,8 @@ export function semaforo(docs: DocLike[], opts: { survey?: Answers | null; today
       first
         ? `${NAME[k]}: ${first.problema}${more > 0 ? ` (e ${more} ${more === 1 ? "altra cosa" : "altre cose"})` : ""}`
         : `${NAME[k]}: c'è qualcosa da sistemare, apri il documento per i dettagli.`,
+      undefined,
+      k,
     );
   }
 

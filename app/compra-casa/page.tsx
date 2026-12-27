@@ -7,7 +7,6 @@ import { CodiceInput } from "@/components/CodiceInput";
 import { Icon } from "@/components/Icon";
 import { Garanzia } from "@/components/Garanzia";
 import { SavingsReceipt } from "@/components/SavingsReceipt";
-import { Sigillo } from "@/components/Sigillo";
 import { Footer, TopBar } from "@/components/Site";
 import { findByCodice, normCodice } from "@/lib/compratori";
 import { sessionPhone } from "@/lib/session";
@@ -19,13 +18,13 @@ import { euro, quotaAcquirente } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Trova casa a Milano dal proprietario, senza provvigione — Ediligo",
   description:
-    "Compra casa a Milano e nella Città metropolitana direttamente dal proprietario: niente provvigione, documenti già controllati da un tecnico prima della visita.",
+    "Compra casa a Milano e nella Città metropolitana direttamente dal proprietario: niente provvigione, e prima della visita vedi a che punto sono i documenti.",
 };
 export const dynamic = "force-dynamic";
 
 const HOW = [
   { n: 1, title: "Trova il codice", text: "Negli annunci Ediligo, sui portali, c'è un codice come ED-4K7P." },
-  { n: 2, title: "Aprilo nell'app", text: "Vedi la casa, il prezzo e quali documenti sono già stati controllati." },
+  { n: 2, title: "Aprilo nell'app", text: "Vedi la casa, il prezzo e il semaforo dei documenti: verde, giallo o rosso." },
   { n: 3, title: "Chiedi la visita", text: "Il proprietario vede il tuo profilo e ti contatta per fissare il giorno." },
 ];
 
@@ -67,8 +66,8 @@ export default async function TrovaCasa({ searchParams }: { searchParams: Promis
               </form>
 
               <p className="sub">
-                Le case Ediligo a Milano e nella Città metropolitana hanno i documenti già controllati da un tecnico. Con il codice vedi tutto
-                prima della visita.
+                Con il codice apri la casa e vedi subito il semaforo dei documenti: cosa torna, cosa va chiarito e cosa manca. Prima della
+                visita.
               </p>
 
               <div className="bh-hero-cta">
@@ -87,9 +86,9 @@ export default async function TrovaCasa({ searchParams }: { searchParams: Promis
             <div className="bh-hero-media">
               <Image src="/immagini/team/team-10-coppia-nuova-casa.jpg" alt="Una coppia nella casa appena comprata" fill priority sizes="(min-width: 900px) 520px, 100vw" />
               <div className="bh-hero-badge">
-                <Sigillo size={60} />
+                <Icon name="shield" size={30} />
                 <span>
-                  <strong>Documenti controllati</strong>
+                  <strong>Semaforo dei documenti</strong>
                   <small>prima della visita</small>
                 </span>
               </div>

@@ -13513,6 +13513,24 @@ label.prop-check {
 .sale-docs-list .is-off b {
   color: var(--app-muted);
 }
+.sale-docs-list .is-bad .sale-doc-ico {
+  background: var(--rose);
+  color: var(--rose-ink);
+}
+.sale-docs-list .is-bad b {
+  color: var(--bad);
+}
+.sale-docs-list small {
+  color: var(--app-muted);
+}
+.sale-sema {
+  margin-bottom: 0.9rem;
+  padding: 1.1rem;
+}
+.sale-sema p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.85);
+}
 
 /* La casa: "Chi è interessato" */
 .visit-card {

@@ -1,9 +1,11 @@
 import type { Account, Property } from "@/lib/accounts";
 import { isPremium } from "@/lib/area";
 import { avvisaProprietario } from "@/lib/avvisi";
-import { DOC_KINDS, listDocs, type DocKindId } from "@/lib/documents";
+import type { Answers } from "@/lib/consulenza";
+import { DOC_KINDS, listDocs, type DocKindId, type HouseDoc } from "@/lib/documents";
 import { listIdentita } from "@/lib/identita";
 import type { CallInput } from "@/lib/segretaria";
+import { luce, semaforo, type Luce } from "@/lib/semaforo";
 import { BUDGET, MUTUO, TEMPI, SELLER_STATUS, labelOf, pick, type BuyerInput, type SellerStatus } from "@/lib/compratori-opzioni";
 
 export { BUDGET, MUTUO, TEMPI, SELLER_STATUS, labelOf, pick };
@@ -113,17 +115,33 @@ export async function getListing(id: string): Promise<Listing | null> {
   return forSale(p);
 }
 
-// Lo stato dei documenti come lo vede chi compra: solo se ci sono e se il tecnico li ha controllati.
-// Mai i file, mai i dati personali dentro i documenti.
-export type BuyerDoc = { id: DocKindId; name: string; state: "verificato" | "in_verifica" | "in_arrivo" };
-export async function buyerDocs(p: Listing): Promise<BuyerDoc[]> {
-  const docs = await listDocs(p.account_id, p.id);
+// I documenti come li vede chi compra: lo stesso semaforo di chi vende e, per ogni documento, com'è andato il controllo.
+// Mai i file, mai i dati dentro i documenti, mai il testo del problema: quello lo spiega il proprietario.
+export type BuyerDocState = "in_regola" | "da_chiarire" | "problema" | "in_controllo" | "da_ricaricare" | "manca";
+export type BuyerDoc = { id: DocKindId; name: string; required: boolean; state: BuyerDocState };
+export type BuyerDocs = { luce: Luce; docs: BuyerDoc[]; altro: boolean };
+export async function buyerDocs(p: Listing): Promise<BuyerDocs> {
+  return statoPerChiCompra(await listDocs(p.account_id, p.id), (p.house?.survey ?? null) as Answers | null);
+}
+export function statoPerChiCompra(docs: HouseDoc[], survey: Answers | null): BuyerDocs {
+  const s = semaforo(docs, { survey });
   const by = new Map(docs.map((d) => [d.kind, d.status]));
-  return DOC_KINDS.map((k) => {
-    const st = by.get(k.id);
-    const state = st === "ok" || st === "attenzione" ? "verificato" : st ? "in_verifica" : "in_arrivo";
-    return { id: k.id, name: k.name, state };
-  });
+  const has = (k: DocKindId, light: string) => s.items.some((x) => x.kind === k && x.light === light);
+  const state = (k: DocKindId): BuyerDocState => {
+    const st = by.get(k);
+    if (!st) return "manca";
+    if (st === "illeggibile" || st === "errore") return "da_ricaricare";
+    if (has(k, "rosso")) return "problema";
+    if (st === "attenzione" || has(k, "giallo")) return "da_chiarire";
+    return st === "ok" ? "in_regola" : "in_controllo";
+  };
+  const list = DOC_KINDS.map((k) => ({ id: k.id, name: k.name, required: k.required, state: state(k.id) }));
+  return {
+    luce: luce(s, docs),
+    docs: list,
+    // La luce è accesa ma nessun documento è segnato: eredità, donazione, risposte che non tornano.
+    altro: s.items.some((x) => x.light !== "verde") && !list.some((x) => x.state === "problema" || x.state === "da_chiarire"),
+  };
 }
 
 // ---------- Case viste e richieste di visita ----------

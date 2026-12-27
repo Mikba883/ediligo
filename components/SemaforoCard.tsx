@@ -1,7 +1,7 @@
 import { Icon } from "@/components/Icon";
 import { present } from "@/lib/area";
 import type { DocKind, DocStatus } from "@/lib/documents";
-import type { Semaforo } from "@/lib/semaforo";
+import { luce, type Luce, type Semaforo } from "@/lib/semaforo";
 
 // Il semaforo dei documenti, pensato come il widget di un'app (studio in docs/studio-semaforo.md):
 // 1. un semaforo vero, con la luce accesa che "respira": si capisce lo stato in mezzo secondo;
@@ -10,7 +10,6 @@ import type { Semaforo } from "@/lib/semaforo";
 // 4. la prossima mossa, una sola, con chi se ne occupa;
 // 5. sotto, l'elenco completo dei controlli, rossi prima.
 
-type Light = "rosso" | "giallo" | "verde" | "spento";
 type DocRow = { kind: string; status: DocStatus };
 
 const segTone = (st: DocStatus | undefined) =>
@@ -61,8 +60,7 @@ export function SemaforoCard({
   // Salvati ma non ancora letti (lettura AI spenta): non si sa se tornano, quindi niente verde.
   const unread = kinds.filter((k) => by.get(k.id) === "caricato").length;
 
-  // La luce: rosso e giallo contano anche a documenti incompleti; il verde solo con tutti gli obbligatori, letti.
-  const light: Light = reds.length ? "rosso" : yellows.length ? "giallo" : missingReq.length || unread ? "spento" : "verde";
+  const light: Luce = luce(s, docs);
 
   const title = locked
     ? "Il semaforo si accende con i tuoi documenti"
