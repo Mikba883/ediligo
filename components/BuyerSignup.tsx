@@ -10,7 +10,7 @@ import { BUDGET, MUTUO, TEMPI, type BuyerInput } from "@/lib/compratori-opzioni"
 
 // Il modulo di chi compra.
 // mode "signup" (pagina Trova casa): nome, cellulare, email, privacy e le tre domande; nasce l'account e si entra nell'app.
-// mode "profile" (tab Cosa cerchi, già dentro): solo le domande, per completare o cambiare il profilo.
+// mode "profile" (da Account, già dentro): solo le domande, per completare o cambiare il profilo.
 type Opt = readonly { id: string; label: string }[];
 
 function Chips({ name, label, list, value, onChange }: { name: string; label: string; list: Opt; value: string; onChange: (v: string) => void }) {

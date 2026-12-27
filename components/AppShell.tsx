@@ -17,7 +17,7 @@ import { VISTA_HOME, type Vista } from "@/lib/ingresso";
 // Le viste sono due, ognuna con il suo menu: chi vende e chi compra. Si cambia vista da Account.
 // Sul computer le tab diventano un menu a sinistra.
 type VendiTab = "vendi" | "interessati" | "valuta";
-type CompraTab = "compra" | "viste" | "profilo";
+type CompraTab = "compra" | "viste" | "proposte";
 export type AppTab = VendiTab | CompraTab | "account";
 type Tab = { id: AppTab; href: string; icon: string; label: string };
 
@@ -32,7 +32,7 @@ const TABS: Record<Vista, Tab[]> = {
   compra: [
     { id: "compra", href: VISTA_HOME.compra, icon: "search", label: "Cerca" },
     { id: "viste", href: "/area/compra/viste", icon: "home", label: "Case viste" },
-    { id: "profilo", href: "/area/compra/profilo", icon: "list", label: "Cosa cerchi" },
+    { id: "proposte", href: "/area/compra/proposte", icon: "sign", label: "Proposte" },
     ACCOUNT,
   ],
 };

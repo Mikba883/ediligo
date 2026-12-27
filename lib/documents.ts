@@ -197,7 +197,7 @@ export type HouseDoc = {
   check: DocCheck | null;
 };
 
-function conn() {
+export function conn() {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return null;
@@ -212,7 +212,7 @@ function conn() {
 const q = encodeURIComponent;
 const FIELDS = "id,created_at,updated_at,property_id,kind,path,filename,mime,size,status,check";
 
-async function safe(input: string, init?: RequestInit): Promise<Response> {
+export async function safe(input: string, init?: RequestInit): Promise<Response> {
   try {
     return await fetch(input, { cache: "no-store", ...init });
   } catch (err) {
@@ -257,7 +257,8 @@ export async function getDoc(accountId: string, id: string): Promise<HouseDoc | 
   const res = await safe(`${c.rest}?select=${FIELDS}&id=eq.${q(id)}&account_id=eq.${q(accountId)}`, { headers: c.headers });
   if (!res.ok) return null;
   const [row] = (await res.json()) as HouseDoc[];
-  return row ?? null;
+  // Proposte e preliminari mandati a chi compra (lib/proposte.ts) stanno nella stessa tabella: qui non si toccano.
+  return row && (isDocKind(row.kind) || isIdKind(row.kind)) ? row : null;
 }
 
 // Quanti file ha caricato l'account nelle ultime 24 ore: un tetto contro gli abusi (ogni verifica costa).
@@ -276,6 +277,22 @@ const extOf: Record<DocMime, string> = {
   "image/webp": "webp",
 };
 
+// Link firmato con cui il browser carica un file direttamente su Storage. Con upsert può sostituire quello che c'è.
+export async function signUpload(path: string, upsert = false): Promise<string | null> {
+  const c = conn();
+  if (!c) return null;
+  const sign = await safe(`${c.storage}/object/upload/sign/${DOC_BUCKET}/${path}`, {
+    method: "POST",
+    headers: { ...c.headers, "Content-Type": "application/json", ...(upsert ? { "x-upsert": "true" } : {}) },
+    body: "{}",
+  });
+  if (!sign.ok) {
+    console.error("Link di caricamento non creato:", sign.status, await sign.text().catch(() => ""));
+    return null;
+  }
+  return `${c.storage}${((await sign.json()) as { url: string }).url}`;
+}
+
 // Crea la riga e un link firmato per caricare il file direttamente su Storage.
 export async function startUpload(
   accountId: string,
@@ -288,16 +305,8 @@ export async function startUpload(
   const c = conn();
   if (!c) return null;
   const path = `${accountId}/${propertyId}/${kind}/${crypto.randomUUID()}.${extOf[mime]}`;
-  const sign = await safe(`${c.storage}/object/upload/sign/${DOC_BUCKET}/${path}`, {
-    method: "POST",
-    headers: { ...c.headers, "Content-Type": "application/json" },
-    body: "{}",
-  });
-  if (!sign.ok) {
-    console.error("Link di caricamento non creato:", sign.status, await sign.text().catch(() => ""));
-    return null;
-  }
-  const { url } = (await sign.json()) as { url: string };
+  const uploadUrl = await signUpload(path);
+  if (!uploadUrl) return null;
   const res = await safe(c.rest, {
     method: "POST",
     headers: { ...c.headers, "Content-Type": "application/json", Prefer: "return=representation" },
@@ -317,7 +326,7 @@ export async function startUpload(
     return null;
   }
   const [doc] = (await res.json()) as HouseDoc[];
-  return { doc, uploadUrl: `${c.storage}${url}` };
+  return { doc, uploadUrl };
 }
 
 export async function updateDoc(
@@ -344,7 +353,7 @@ export async function readDocFile(doc: HouseDoc): Promise<Buffer | null> {
 }
 
 // Link per scaricare il proprio file, valido 5 minuti.
-export async function docDownloadUrl(doc: HouseDoc): Promise<string | null> {
+export async function fileUrl(doc: { path: string; filename: string }): Promise<string | null> {
   const c = conn();
   if (!c) return null;
   const res = await safe(`${c.storage}/object/sign/${DOC_BUCKET}/${doc.path}`, {
@@ -357,6 +366,8 @@ export async function docDownloadUrl(doc: HouseDoc): Promise<string | null> {
   // download=nome: il browser lo scarica con il nome originale invece di aprirlo.
   return `${c.storage}${signedURL}&download=${q(doc.filename)}`;
 }
+
+export const docDownloadUrl = (doc: HouseDoc) => fileUrl(doc);
 
 // Cancella righe e file. Con except si tengono quelli indicati (es. il file appena caricato).
 async function removeRows(accountId: string, rows: Pick<HouseDoc, "id" | "path">[]): Promise<boolean> {

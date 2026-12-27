@@ -4,14 +4,17 @@ import { PremiumButton } from "@/components/PremiumModal";
 import { IdDocsPanel, type IdSlot } from "@/components/IdDocsPanel";
 import { ProposalBuilder } from "@/components/ProposalBuilder";
 import { isPremium, missingRequired, present } from "@/lib/area";
-import type { CasaData } from "@/lib/casa-data";
+import { bozzaFacts } from "@/lib/bozza";
+import { day, type CasaData } from "@/lib/casa-data";
+import { ProposteInviate } from "@/components/app/ProposteInviate";
 import { VisitLink } from "@/components/app/VisitLink";
 import { labelOf, listVisitors, SELLER_STATUS } from "@/lib/compratori";
-import { DOC_KINDS, ID_KINDS, listDocs, listIdDocs, type DocFacts, type IdKindId } from "@/lib/documents";
-import { conformityIssues, fullName, ownersOf, type DraftFacts } from "@/lib/proposta";
+import { DOC_KINDS, ID_KINDS, listDocs, listIdDocs } from "@/lib/documents";
+import { conformityIssues, fullName, ownersOf } from "@/lib/proposta";
 import type { Answers } from "@/lib/consulenza";
 import { semaforo } from "@/lib/semaforo";
-import { cityOfZone } from "@/lib/valuation";
+import { NOMI, inviate } from "@/lib/proposte";
+import { euro } from "@/lib/site";
 
 // Passo 4: proposta d'acquisto (e compromesso). Si sblocca quando ci sono i documenti obbligatori:
 // la bozza si precompila con i dati già letti dai documenti.
@@ -19,6 +22,7 @@ export async function PropostaStep({ d, chosen }: { d: CasaData; chosen?: string
   const p = d.active;
   const premium = isPremium(p);
   const [docs, ids] = p && premium ? await Promise.all([listDocs(d.account.id, p.id), listIdDocs(d.account.id, p.id)]) : [[], []];
+  const sent = p ? await inviate(p.id) : [];
   // Chi ha chiesto la visita: da qui si sceglie con chi fare la proposta.
   const vis = p ? await listVisitors(p.id) : { visitors: [], opened: 0, views: 0 };
   const buyers = vis.visitors
@@ -26,37 +30,16 @@ export async function PropostaStep({ d, chosen }: { d: CasaData; chosen?: string
     .map((x) => ({
       id: x.v.id,
       name: x.account!.name!,
+      inApp: !x.call,
       status: labelOf(SELLER_STATUS, x.v.seller_status) ?? "",
       mortgage: x.profile?.mutuo ? x.profile.mutuo !== "no" : null,
     }));
   const idBy = new Map(ids.map((x) => [x.kind, x]));
-  const person = (k: IdKindId) => {
-    const c = idBy.get(k)?.check;
-    return c?.leggibile && c.documento_identita && fullName(c.persona) ? c.persona : null;
-  };
   const missing = missingRequired(docs);
   const by = new Map(docs.map((x) => [x.kind, x]));
-  const facts = <K extends keyof DocFacts>(k: K) => (by.get(k)?.check?.fatti as DocFacts[K] | undefined) ?? null;
-
   const house = (p?.house ?? {}) as Record<string, unknown>;
-  const city =
-    (typeof house.zoneId === "string" ? cityOfZone(house.zoneId) : null) ||
-    (typeof house.city === "string" && house.city.trim() ? house.city.trim() : null) ||
-    facts("visura")?.comune ||
-    null;
-  const draftFacts: DraftFacts = {
-    address: p?.address ?? null,
-    city,
-    seller: d.account.name,
-    sellers: [person("id_venditore"), person("id_venditore_2")].filter((x) => x !== null),
-    buyerId: person("id_compratore"),
-    planimetria: facts("planimetria"),
-    visura: facts("visura"),
-    provenienza: facts("provenienza"),
-    ape: facts("ape"),
-    ipotecaria: facts("ipotecaria"),
-    pratiche: facts("pratiche"),
-  };
+  const draftFacts = bozzaFacts(d.account, p, docs, ids);
+  const city = draftFacts.city;
   const v = draftFacts.visura;
   const known = [
     { label: "Indirizzo", value: p?.address ?? "—" },
@@ -111,7 +94,20 @@ export async function PropostaStep({ d, chosen }: { d: CasaData; chosen?: string
   return (
     <>
       {p && <VisitLink propertyId={p.id} visitors={vis.visitors} views={vis.views} />}
-      {ready ? (
+      {p && sent.length > 0 && (
+        <ProposteInviate
+          propertyId={p.id}
+          list={sent.map((x) => ({
+            id: x.id,
+            nome: NOMI[x.kind],
+            a: x.c.buyer,
+            prezzo: x.c.price ? euro(x.c.price) : null,
+            inviata: day(x.sent_at),
+            firmata: x.firmata_at ? day(x.firmata_at) : null,
+          }))}
+        />
+      )}
+      {ready && p ? (
         <>
           {(warnings.length > 0 || owners > 1) && (
             <section className={`prop-warn is-${light.light === "rosso" ? "rosso" : "giallo"}`}>
@@ -136,8 +132,8 @@ export async function PropostaStep({ d, chosen }: { d: CasaData; chosen?: string
               </ul>
             </section>
           )}
-          {p && <IdDocsPanel propertyId={p.id} slots={slots} />}
-          <ProposalBuilder key={chosen ?? ""} facts={draftFacts} known={known} buyers={buyers} chosen={chosen} />
+          <IdDocsPanel propertyId={p.id} slots={slots} />
+          <ProposalBuilder key={chosen ?? ""} propertyId={p.id} facts={draftFacts} known={known} buyers={buyers} chosen={chosen} />
         </>
       ) : (
         <section className="phase-box prop-locked">

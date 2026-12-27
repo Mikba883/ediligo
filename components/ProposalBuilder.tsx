@@ -1,7 +1,9 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
+import { PropPaper } from "@/components/PropPaper";
 import { buildDraft, cityOf, fullName, type DraftFacts, type DraftFields, type DraftKind } from "@/lib/proposta";
 
 // Scrivi la proposta o il compromesso: scegli il documento, metti le condizioni dell'accordo,
@@ -20,14 +22,16 @@ const inMonths = (m: number) => {
 const inDays = (n: number) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 
 // Chi ha chiesto la visita: si tocca il nome e la bozza si compila (il mutuo solo se l'ha detto nel suo profilo).
-type Buyer = { id: string; name: string; status: string; mortgage: boolean | null };
+type Buyer = { id: string; name: string; status: string; mortgage: boolean | null; inApp: boolean };
 
 export function ProposalBuilder({
+  propertyId,
   facts,
   known,
   buyers = [],
   chosen,
 }: {
+  propertyId: string;
   facts: DraftFacts;
   known: { label: string; value: string }[];
   buyers?: Buyer[];
@@ -46,6 +50,11 @@ export function ProposalBuilder({
     extras: "",
   });
   const [copied, setCopied] = useState(false);
+  const router = useRouter();
+  const [whoId, setWhoId] = useState(start?.id ?? "");
+  const who = buyers.find((b) => b.id === whoId);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   // Documento di chi compra caricato adesso: se il nome è ancora vuoto, lo scriviamo noi.
   const idName = fullName(facts.buyerId);
   useEffect(() => {
@@ -55,6 +64,31 @@ export function ProposalBuilder({
   const draft = useMemo(() => buildDraft(kind, facts, f), [kind, facts, f]);
   const asText = () =>
     [draft.title.toUpperCase(), "", draft.subtitle, "", ...draft.clauses.map((c, i) => `${i + 1}. ${c.title}\n${c.text}\n`)].join("\n");
+
+  const doc = kind === "proposta" ? "la proposta" : "il compromesso";
+  async function send() {
+    if (!who) return;
+    if (!f.buyer.trim() || !Number(f.price.replace(/\D/g, ""))) return setMsg({ ok: false, text: "Scrivi il nome di chi compra e il prezzo." });
+    const blanks = asText().split("________").length - 1;
+    if (
+      !window.confirm(
+        `Mandi ${doc} a ${who.name}? Vedrà il testo com'è adesso, con i tuoi dati.${blanks ? `\n\nSpazi ancora vuoti: ${blanks}. Si completano a penna prima di firmare.` : ""}`,
+      )
+    )
+      return;
+    setBusy(true);
+    setMsg(null);
+    const res = await fetch(`/api/casa/${propertyId}/proposte`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kind, viewId: who.id, fields: f }),
+    }).catch(() => null);
+    const data = (await res?.json().catch(() => null)) as { error?: string } | null;
+    setBusy(false);
+    if (!res?.ok) return setMsg({ ok: false, text: data?.error ?? "L'invio non è riuscito. Riprova tra poco." });
+    setMsg({ ok: true, text: `Fatto: ${who.name} trova ${doc} nella sua app, in Proposte.` });
+    router.refresh();
+  }
 
   return (
     <div className="prop">
@@ -77,8 +111,12 @@ export function ProposalBuilder({
                   <button
                     key={b.id}
                     type="button"
-                    aria-pressed={f.buyer.trim() === b.name.trim()}
-                    onClick={() => setF((x) => ({ ...x, buyer: b.name, mortgage: b.mortgage ?? x.mortgage }))}
+                    aria-pressed={whoId === b.id}
+                    onClick={() => {
+                      setWhoId(b.id);
+                      setMsg(null);
+                      setF((x) => ({ ...x, buyer: b.name, mortgage: b.mortgage ?? x.mortgage }));
+                    }}
                   >
                     {b.name}
                     <small>{b.status}</small>
@@ -148,8 +186,28 @@ export function ProposalBuilder({
         </form>
 
         <div className="prop-preview">
+          <div className="prop-actions prop-send">
+            {who?.inApp ? (
+              <button type="button" className="btn btn-blue" onClick={send} disabled={busy}>
+                <Icon name="sign" size={16} /> {busy ? "Invio…" : `Manda ${doc} a ${who.name.split(" ")[0]}`}
+              </button>
+            ) : (
+              <p className="small muted">
+                {who
+                  ? `${who.name} ha telefonato: per ricevere ${doc} nell'app deve prima chiedere la visita con il codice della casa.`
+                  : buyers.length
+                    ? `Scegli con chi la fai e gli mandi ${doc} nell'app, da firmare.`
+                    : `Quando qualcuno chiede la visita dall'app, da qui gli mandi ${doc} da firmare.`}
+              </p>
+            )}
+            {msg && (
+              <p className={msg.ok ? "bs-saved" : "err"} role={msg.ok ? "status" : "alert"}>
+                {msg.text}
+              </p>
+            )}
+          </div>
           <div className="prop-actions">
-            <button type="button" className="btn btn-blue btn-sm" onClick={() => window.print()}>
+            <button type="button" className="btn btn-soft btn-sm" onClick={() => window.print()}>
               <Icon name="doc" size={16} /> Stampa o salva PDF
             </button>
             <button
@@ -164,23 +222,7 @@ export function ProposalBuilder({
               {copied ? "Copiato" : "Copia il testo"}
             </button>
           </div>
-          <article className="prop-paper" aria-label="Bozza">
-            <p className="prop-stamp">Bozza · da far controllare al notaio prima della firma</p>
-            <h2>{draft.title}</h2>
-            <p className="prop-sub">{draft.subtitle}</p>
-            <ol>
-              {draft.clauses.map((c) => (
-                <li key={c.title}>
-                  <strong>{c.title}.</strong> {c.text}
-                </li>
-              ))}
-            </ol>
-            <div className="prop-sign">
-              <span>{cityOf(facts) ?? "________"}, il ________</span>
-              <span>{kind === "proposta" ? "La parte acquirente" : "La parte venditrice"}</span>
-              <span>{kind === "proposta" ? "Per accettazione, la parte venditrice" : "La parte acquirente"}</span>
-            </div>
-          </article>
+          <PropPaper draft={draft} kind={kind} city={cityOf(facts)} stamp="Bozza · da far controllare al notaio prima della firma" />
         </div>
       </div>
     </div>

@@ -1,13 +1,15 @@
-import { DOC_BUCKET } from "@/lib/documents";
+import { DOC_BUCKET, signUpload } from "@/lib/documents";
 
-// I documenti di chi compra: identità, codice fiscale e (se c'è) la delibera del mutuo.
+// I documenti personali: quelli che servono per la proposta, il preliminare e il notaio.
 // Stanno nello Storage privato a percorsi fissi (`{account}/identita/{tipo}`): niente tabelle nuove.
 // Li vede solo chi li ha caricati. Servono per la proposta d'acquisto e per il notaio (fase 3, con il suo consenso).
 
 export const ID_DOCS = [
   { id: "documento", name: "Documento d'identità", hint: "Carta d'identità o passaporto, fronte e retro (anche in un PDF).", required: true },
   { id: "codice_fiscale", name: "Codice fiscale", hint: "Tessera sanitaria o codice fiscale, se non è già sul documento.", required: false },
-  { id: "mutuo", name: "Delibera o pre-delibera del mutuo", hint: "Se compri con il mutuo: la lettera della banca.", required: false },
+  { id: "mutuo", name: "Delibera o pre-delibera del mutuo", hint: "Se compri con il mutuo: la lettera della banca.", required: false, solo: "compra" },
+  { id: "stato_civile", name: "Stato civile", hint: "Estratto di matrimonio o certificato di stato libero: di solito lo chiede il notaio.", required: false },
+  { id: "permesso_soggiorno", name: "Permesso di soggiorno", hint: "Solo se non hai la cittadinanza di un Paese dell'Unione Europea.", required: false },
 ] as const;
 export type IdDocKind = (typeof ID_DOCS)[number]["id"];
 export const isIdDocKind = (k: string): k is IdDocKind => ID_DOCS.some((d) => d.id === k);
@@ -50,21 +52,7 @@ export async function listIdentita(accountId: string): Promise<IdDocFile[]> {
   }
 }
 
-export async function putIdentita(accountId: string, kind: IdDocKind, body: ArrayBuffer, mime: string): Promise<boolean> {
-  const c = conn();
-  if (!c) return false;
-  try {
-    const res = await fetch(`${c.storage}/object/${DOC_BUCKET}/${idPath(accountId, kind)}`, {
-      method: "POST",
-      headers: { ...c.headers, "Content-Type": mime, "x-upsert": "true" },
-      body,
-    });
-    if (!res.ok) console.error("Documento non caricato:", res.status, await res.text().catch(() => ""));
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
+export const linkIdentita = (accountId: string, kind: IdDocKind) => signUpload(idPath(accountId, kind), true);
 
 export async function getIdentita(accountId: string, kind: IdDocKind): Promise<Response | null> {
   const c = conn();
