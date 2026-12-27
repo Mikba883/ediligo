@@ -8,7 +8,7 @@ import { VISTA_HOME, saveVista, type Vista } from "@/lib/ingresso";
 // Account: passa da "Vendo casa" a "Compro casa". Cambia il menu e si apre la prima pagina di quella vista.
 const VISTE: { id: Vista; icon: string; label: string; text: string }[] = [
   { id: "vendi", icon: "home", label: "Vendo casa", text: "Immobili, visite, valutazione" },
-  { id: "compra", icon: "search", label: "Compro casa", text: "Codici, case viste, profilo" },
+  { id: "compra", icon: "search", label: "Compro casa", text: "Codici, case viste, proposte" },
 ];
 
 export function VistaSwitch({ vista }: { vista: Vista }) {

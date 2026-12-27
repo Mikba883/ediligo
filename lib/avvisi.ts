@@ -1,6 +1,7 @@
 import { twilioAuth } from "@/lib/otp";
 
-// Avviso via SMS al proprietario quando arriva una richiesta per la sua casa (dall'app o dalla segretaria virtuale).
+// Avviso via SMS al proprietario quando arriva una richiesta per la sua casa (dall'app o dalla segretaria virtuale)
+// e a chi compra quando riceve una proposta o un preliminare.
 // Spento finché manca TWILIO_SMS_FROM: un numero (+39…), un Messaging Service (MG…) o un nome mittente ("Ediligo").
 // Nell'SMS non ci sono dati di chi compra: quelli si leggono solo dopo il login.
 
@@ -12,7 +13,10 @@ export function testoAvviso(address: string | null, link: string): string {
   return `Ediligo: nuova richiesta per ${via || "la tua casa"}. ${link}`;
 }
 
-export async function avvisaProprietario(to: string, address: string | null, link: string): Promise<void> {
+export const avvisaProprietario = (to: string, address: string | null, link: string) => sms(to, testoAvviso(address, link));
+export const avvisaCompratore = (to: string, cosa: string, link: string) => sms(to, `Ediligo: hai ricevuto ${plain(cosa)} da leggere e firmare. ${link}`);
+
+async function sms(to: string, body: string): Promise<void> {
   const from = process.env.TWILIO_SMS_FROM?.trim();
   const sid = process.env.TWILIO_ACCOUNT_SID;
   if (!from || !sid || !process.env.TWILIO_AUTH_TOKEN) return;
@@ -20,7 +24,7 @@ export async function avvisaProprietario(to: string, address: string | null, lin
     const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
       method: "POST",
       headers: { Authorization: twilioAuth(), "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ To: to, Body: testoAvviso(address, link), [/^MG[0-9a-f]{32}$/i.test(from) ? "MessagingServiceSid" : "From"]: from }),
+      body: new URLSearchParams({ To: to, Body: body, [/^MG[0-9a-f]{32}$/i.test(from) ? "MessagingServiceSid" : "From"]: from }),
       signal: AbortSignal.timeout(10_000),
     });
     if (res.ok) return;

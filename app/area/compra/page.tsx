@@ -9,6 +9,7 @@ import { CodiceInput } from "@/components/CodiceInput";
 import { CaseViste } from "@/components/app/CaseViste";
 import { Icon } from "@/components/Icon";
 import { loadCasa } from "@/lib/casa-data";
+import { ricevute } from "@/lib/proposte";
 import { buyerHistory, findByCodice, getBuyer, normCodice } from "@/lib/compratori";
 
 // Tab "Cerca" (vista di chi compra): il codice dell'annuncio e le ultime case aperte. Tutte le altre stanno in "Case viste".
@@ -30,7 +31,8 @@ export default async function CompraPage({ searchParams }: { searchParams: Promi
   const found = codice ? await findByCodice(codice) : null;
   if (found) redirect(`/area/compra/casa/${found.id}`);
 
-  const [profile, history] = await Promise.all([getBuyer(d.account.id), buyerHistory(d.account.id)]);
+  const [profile, history, proposte] = await Promise.all([getBuyer(d.account.id), buyerHistory(d.account.id), ricevute(d.account.id)]);
+  const daFirmare = proposte.filter((x) => !x.firmata_at);
   const first = d.account.name?.split(" ")[0];
 
   return (
@@ -47,6 +49,17 @@ export default async function CompraPage({ searchParams }: { searchParams: Promi
             <strong>Benvenuto!</strong> Inserisci il codice di un annuncio Ediligo per vedere la casa e chiedere la visita.
           </p>
         </div>
+      )}
+
+      {daFirmare.length > 0 && (
+        <Link href={daFirmare.length === 1 ? `/area/compra/proposte/${daFirmare[0].id}` : "/area/compra/proposte"} className="buy-nudge">
+          <Icon name="sign" size={18} />
+          <span>
+            <strong>{daFirmare.length === 1 ? "Hai un documento da firmare" : `Hai ${daFirmare.length} documenti da firmare`}</strong>
+            <small>{daFirmare[0].c.address ?? "Te l'ha mandato chi vende"}</small>
+          </span>
+          <Icon name="chevron" size={18} />
+        </Link>
       )}
 
       {!profile && (

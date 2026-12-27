@@ -2,9 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { ACCEPT, carica } from "@/components/app/carica";
 import { Icon } from "@/components/Icon";
 
-// I documenti di chi compra, nell'Account: carica, apri, sostituisci, cancella. PDF o foto, massimo 10 MB.
+// I documenti personali, nell'Account: carica, apri, sostituisci, cancella. PDF o foto, massimo 10 MB.
 type Doc = { id: string; name: string; hint: string; required: boolean; at: string | null };
 
 function Row({ d }: { d: Doc }) {
@@ -20,10 +21,9 @@ function Row({ d }: { d: Doc }) {
     if (!file) return;
     setBusy(true);
     setError("");
-    const res = await fetch(url, { method: "POST", headers: { "Content-Type": file.type || "application/octet-stream" }, body: file }).catch(() => null);
-    const data = (await res?.json().catch(() => null)) as { error?: string } | null;
+    const up = await carica(url, file);
     setBusy(false);
-    if (!res?.ok) return setError(data?.error ?? "Documento non caricato. Riprova.");
+    if ("error" in up) return setError(up.error);
     router.refresh();
   }
 
@@ -67,7 +67,7 @@ function Row({ d }: { d: Doc }) {
           </button>
         )}
       </span>
-      <input ref={input} type="file" accept="application/pdf,image/jpeg,image/png,image/webp" hidden onChange={pick} />
+      <input ref={input} type="file" accept={ACCEPT} hidden onChange={pick} />
     </li>
   );
 }

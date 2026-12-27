@@ -1757,3 +1757,86 @@ section.portals {
 .topnav a.topnav-account {
   font-weight: 500;
 }
+
+/* Proposte e preliminari: mandati da chi vende, firmati da chi compra */
+.prop-card {
+  align-items: center;
+  padding: 0.9rem;
+}
+.prop-card-ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--mint);
+}
+.prop-card .buy-hcard-text strong,
+.prop-card .buy-hcard-text small {
+  white-space: normal;
+}
+.firma-card {
+  display: grid;
+  gap: 0.9rem;
+}
+.firma-card p,
+.firma-card h2 {
+  margin: 0;
+}
+.firma-card ol {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding-left: 1.3rem;
+  line-height: 1.5;
+}
+.firma-azioni {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.firma-azioni .err {
+  flex-basis: 100%;
+}
+.prop-send {
+  justify-content: flex-start;
+}
+.prop-send p {
+  margin: 0;
+}
+.prop-sent {
+  margin-bottom: 1.2rem;
+}
+.prop-sent .bd-row {
+  background: var(--app-gray);
+}
+.prop-sent .bd-btn:not(.is-main),
+.firma-card .btn-soft {
+  background: #fff;
+}
+@media (max-width: 520px) {
+  .prop-send .btn,
+  .firma-azioni .btn {
+    width: 100%;
+  }
+}
+@media print {
+  body:has(.prop-paper) .prop-actions-intro,
+  body:has(.prop-paper) .firma-card {
+    display: none !important;
+  }
+}
+/* Sul telefono i pulsanti di un documento caricato vanno sotto il nome */
+@media (max-width: 520px) {
+  #documenti .bd-row.is-ok {
+    flex-wrap: wrap;
+  }
+  #documenti .bd-row.is-ok .bd-actions {
+    flex-basis: 100%;
+    padding-left: 2.95rem;
+  }
+  #documenti .bd-row.is-ok .bd-btn {
+    min-height: 2.5rem;
+  }
+}

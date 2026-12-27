@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { getAccount } from "@/lib/accounts";
-import { ID_TYPES, MAX_ID, deleteIdentita, getIdentita, isIdDocKind, putIdentita } from "@/lib/identita";
+import { ID_TYPES, MAX_ID, deleteIdentita, getIdentita, isIdDocKind, linkIdentita } from "@/lib/identita";
 import { sessionPhone } from "@/lib/session";
 
-// I documenti di chi compra (identità, codice fiscale, mutuo): solo il titolare li carica, li apre e li cancella.
+// I documenti personali (identità, codice fiscale, mutuo, stato civile): solo il titolare li carica, li apre e li cancella.
 async function me(kind: string) {
   if (!isIdDocKind(kind)) return null;
   const phone = await sessionPhone();
@@ -24,17 +24,18 @@ export async function GET(_req: Request, { params }: { params: Promise<{ kind: s
   });
 }
 
+// Il link per caricare il file direttamente nell'archivio.
 export async function POST(req: Request, { params }: { params: Promise<{ kind: string }> }) {
   const m = await me((await params).kind);
   if (!m) return NextResponse.json({ error: "Accedi con il tuo cellulare." }, { status: 401 });
-  const mime = (req.headers.get("content-type") ?? "").split(";")[0].trim();
-  if (!ID_TYPES.includes(mime)) return NextResponse.json({ error: "Carica un PDF o una foto (JPG, PNG)." }, { status: 400 });
-  const body = await req.arrayBuffer();
-  if (!body.byteLength) return NextResponse.json({ error: "Il file è vuoto." }, { status: 400 });
-  if (body.byteLength > MAX_ID) return NextResponse.json({ error: "Il file è troppo grande (massimo 10 MB)." }, { status: 400 });
-  if (!(await putIdentita(m.account.id, m.kind, body, mime)))
-    return NextResponse.json({ error: "Non riusciamo a salvare il documento. Riprova tra poco." }, { status: 502 });
-  return NextResponse.json({ ok: true });
+  const b = (await req.json().catch(() => null)) as { mime?: unknown; size?: unknown } | null;
+  if (typeof b?.mime !== "string" || !ID_TYPES.includes(b.mime)) return NextResponse.json({ error: "Carica un PDF o una foto (JPG, PNG o WebP)." }, { status: 400 });
+  if (typeof b.size !== "number" || b.size <= 0 || b.size > MAX_ID)
+    return NextResponse.json({ error: "Il file deve pesare al massimo 10 MB." }, { status: 400 });
+  const uploadUrl = await linkIdentita(m.account.id, m.kind);
+  return uploadUrl
+    ? NextResponse.json({ uploadUrl })
+    : NextResponse.json({ error: "Non riusciamo a salvare il documento. Riprova tra poco." }, { status: 502 });
 }
 
 export async function DELETE(_req: Request, { params }: { params: Promise<{ kind: string }> }) {

@@ -229,7 +229,7 @@ export async function loadClient(propertyId: string): Promise<Client | null> {
 export async function adminDocs(propertyId: string): Promise<HouseDoc[]> {
   if (!UUID.test(propertyId)) return [];
   return get<HouseDoc>(
-    `documents?select=id,created_at,updated_at,property_id,kind,path,filename,mime,size,status,check&property_id=eq.${q(propertyId)}&status=neq.caricamento&order=created_at.desc`,
+    `documents?select=id,created_at,updated_at,property_id,kind,path,filename,mime,size,status,check&property_id=eq.${q(propertyId)}&status=neq.caricamento&kind=not.in.(proposta_inviata,preliminare_inviato)&order=created_at.desc`,
   );
 }
 
@@ -267,7 +267,7 @@ export async function noteCounts(): Promise<Map<string, number>> {
 // Quanti tipi di documento ha caricato ogni casa.
 export async function adminDocsCount(): Promise<Map<string, number>> {
   const kinds = new Map<string, Set<string>>();
-  for (const d of await get<{ property_id: string; kind: string }>("documents?select=property_id,kind&status=neq.caricamento&limit=20000")) {
+  for (const d of await get<{ property_id: string; kind: string }>("documents?select=property_id,kind&status=neq.caricamento&kind=not.in.(proposta_inviata,preliminare_inviato)&limit=20000")) {
     kinds.set(d.property_id, (kinds.get(d.property_id) ?? new Set()).add(d.kind));
   }
   return new Map([...kinds].map(([k, v]) => [k, v.size]));

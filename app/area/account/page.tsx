@@ -35,7 +35,7 @@ export default async function AccountPage() {
   });
   const vista = await vistaDi(d);
   const vendi = vista === "vendi";
-  const docs = vendi ? await docsPersonali(d.account.id) : [];
+  const docs = await docsPersonali(d.account.id, vista);
 
   return (
     <AppShell d={d} tab="account" vista={vista}>
@@ -56,46 +56,34 @@ export default async function AccountPage() {
 
       <div className="acc-body">
         {vendi ? (
-          <>
-            <section className="app-section">
-              <h2 className="app-h2">I tuoi immobili</h2>
-              <ul className="acc-list">
-                {d.properties.map((p) => (
-                  <li key={p.id}>
-                    <Link href={`/area/casa/${p.id}`}>
-                      <span className="acc-ico tone-sopralluogo">
-                        <Icon name="home" size={18} />
-                      </span>
-                      <span>
-                        <strong>{houseName(p)}</strong>
-                        <small>
-                          Piano {planLabel(p)}
-                          {isPremium(p) && !p.paid_at ? " · pagamento da completare" : ""}
-                        </small>
-                      </span>
-                    </Link>
-                    {payOnline() && p.package === "base" && !p.paid_at && (
-                      <BookButton propertyId={p.id} next="/area/account" online className="btn btn-blue btn-sm">
-                        Paga {euro(p.package_price ?? unico.price)}
-                      </BookButton>
-                    )}
-                    <DeletePropertyButton id={p.id} />
-                  </li>
-                ))}
-                {d.properties.length === 0 && <li className="muted">Nessun immobile salvato.</li>}
-              </ul>
-            </section>
-
-            <section className="app-section" id="documenti">
-              <h2 className="app-h2">I tuoi documenti</h2>
-              <div className="ui-card acc-card">
-                <p className="small muted acc-card-note">
-                  Per la proposta d&apos;acquisto e il notaio. Li vedi solo tu: li condividi tu, quando serve.
-                </p>
-                <BuyerDocs docs={docs} />
-              </div>
-            </section>
-          </>
+          <section className="app-section">
+            <h2 className="app-h2">I tuoi immobili</h2>
+            <ul className="acc-list">
+              {d.properties.map((p) => (
+                <li key={p.id}>
+                  <Link href={`/area/casa/${p.id}`}>
+                    <span className="acc-ico tone-sopralluogo">
+                      <Icon name="home" size={18} />
+                    </span>
+                    <span>
+                      <strong>{houseName(p)}</strong>
+                      <small>
+                        Piano {planLabel(p)}
+                        {isPremium(p) && !p.paid_at ? " · pagamento da completare" : ""}
+                      </small>
+                    </span>
+                  </Link>
+                  {payOnline() && p.package === "base" && !p.paid_at && (
+                    <BookButton propertyId={p.id} next="/area/account" online className="btn btn-blue btn-sm">
+                      Paga {euro(p.package_price ?? unico.price)}
+                    </BookButton>
+                  )}
+                  <DeletePropertyButton id={p.id} />
+                </li>
+              ))}
+              {d.properties.length === 0 && <li className="muted">Nessun immobile salvato.</li>}
+            </ul>
+          </section>
         ) : (
           <section className="app-section">
             <h2 className="app-h2">Compro casa</h2>
@@ -106,25 +94,24 @@ export default async function AccountPage() {
                     <Icon name="list" size={18} />
                   </span>
                   <span>
-                    <strong>Cosa cerchi e documenti</strong>
-                    <small>Budget, mutuo, tempi e carta d&apos;identità</small>
-                  </span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/area/compra/viste">
-                  <span className="acc-ico tone-documenti">
-                    <Icon name="home" size={18} />
-                  </span>
-                  <span>
-                    <strong>Case viste</strong>
-                    <small>Con le visite che hai chiesto</small>
+                    <strong>Profilo per le visite</strong>
+                    <small>Budget, mutuo e tempi: chi vende lo vede quando chiedi una visita</small>
                   </span>
                 </Link>
               </li>
             </ul>
           </section>
         )}
+
+        <section className="app-section" id="documenti">
+          <h2 className="app-h2">I tuoi documenti</h2>
+          <div className="ui-card acc-card">
+            <p className="small muted acc-card-note">
+              {vendi ? "Per la proposta d'acquisto e il notaio." : "Per la proposta, il preliminare e il notaio."} Li vedi solo tu: li condividi tu, quando serve.
+            </p>
+            <BuyerDocs docs={docs} />
+          </div>
+        </section>
 
         <section className="app-section">
           <h2 className="app-h2">Aiuto</h2>

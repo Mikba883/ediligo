@@ -75,6 +75,13 @@ export default function PrivacyPage() {
             tuo cellulare anche per avvisarti con un SMS quando arriva una richiesta per la tua casa.
           </p>
 
+          <h2>Proposta e preliminare</h2>
+          <p>
+            Quando chi vende manda una proposta o un preliminare, chi compra vede i dati scritti nel testo: quelli della casa e
+            quelli delle persone che firmano. Chi vende riceve la copia firmata che chi compra carica nell&apos;app. I documenti
+            personali caricati in Account li vede solo chi li ha caricati.
+          </p>
+
           <h2>Se sei un professionista</h2>
           <p>
             Se ci lasci i tuoi contatti per collaborare, raccogliamo nome, studio, telefono, email, professione, comuni in cui
