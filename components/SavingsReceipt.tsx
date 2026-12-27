@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { euro, unico, vatRate } from "@/lib/site";
+import { euro, quotaAcquirente, unico, vatRate } from "@/lib/site";
 
 // Il calcolatore della home B: una sola colonna, come uno scontrino.
 // Due domande in cima (prezzo e provvigione), poi le righe una sotto l'altra fino al totale: quanto risparmi.
@@ -9,7 +9,9 @@ import { euro, unico, vatRate } from "@/lib/site";
 
 const RATES = [2, 3, 4];
 
-export function SavingsReceipt({ cta }: { cta: { href: string; label: string } }) {
+// chi: "vende" (home) o "compra" (Trova casa): cambiano le parole e quello che si paga a Ediligo.
+export function SavingsReceipt({ cta, chi = "vende" }: { cta: { href: string; label: string }; chi?: "vende" | "compra" }) {
+  const compra = chi === "compra";
   const [price, setPrice] = useState(400000);
   const [rate, setRate] = useState(3);
 
@@ -17,14 +19,14 @@ export function SavingsReceipt({ cta }: { cta: { href: string; label: string } }
   const fee = Math.round((price * rate) / 100);
   const vat = Math.round(fee * vatRate);
   const agency = fee + vat;
-  const saving = agency;
+  const saving = compra ? Math.max(0, agency - quotaAcquirente) : agency;
   const pct = (n: number) => n.toLocaleString("it-IT");
 
   return (
     <div className="receipt-wrap">
       <div className="receipt" aria-live="polite">
         <div className="receipt-ask">
-          <label htmlFor="r-price">A quanto vendi casa?</label>
+          <label htmlFor="r-price">{compra ? "Quanto costa la casa?" : "A quanto vendi casa?"}</label>
           <div className="price-input">
             <input
               id="r-price"
@@ -57,11 +59,11 @@ export function SavingsReceipt({ cta }: { cta: { href: string; label: string } }
         </div>
 
         <div className="receipt-paper">
-          <p className="receipt-title">La vendita di casa tua</p>
+          <p className="receipt-title">{compra ? "La casa che compri" : "La vendita di casa tua"}</p>
 
           <dl className="receipt-lines">
             <div className="receipt-line">
-              <dt>Prezzo di vendita</dt>
+              <dt>{compra ? "Prezzo della casa" : "Prezzo di vendita"}</dt>
               <dd>{euro(price)}</dd>
             </div>
           </dl>
@@ -84,17 +86,26 @@ export function SavingsReceipt({ cta }: { cta: { href: string; label: string } }
 
           <p className="receipt-group">Con Ediligo</p>
           <dl className="receipt-lines">
-            <div className="receipt-line">
-              <dt>Anticipi all&apos;inizio</dt>
-              <dd>{euro(plan.price)}</dd>
-            </div>
-            <div className="receipt-line">
-              <dt>Ti tornano al preliminare</dt>
-              <dd>−{euro(plan.price)}</dd>
-            </div>
+            {compra ? (
+              <div className="receipt-line">
+                <dt>Quota fissa al preliminare</dt>
+                <dd>{euro(quotaAcquirente)}</dd>
+              </div>
+            ) : (
+              <>
+                <div className="receipt-line">
+                  <dt>Anticipi all&apos;inizio</dt>
+                  <dd>{euro(plan.price)}</dd>
+                </div>
+                <div className="receipt-line">
+                  <dt>Ti tornano al preliminare</dt>
+                  <dd>−{euro(plan.price)}</dd>
+                </div>
+              </>
+            )}
             <div className="receipt-line receipt-sub">
               <dt>Paghi a Ediligo</dt>
-              <dd>{euro(0)}</dd>
+              <dd>{euro(compra ? quotaAcquirente : 0)}</dd>
             </div>
           </dl>
 
@@ -103,7 +114,8 @@ export function SavingsReceipt({ cta }: { cta: { href: string; label: string } }
             <strong>{euro(saving)}</strong>
           </div>
           <p className="receipt-foot">
-            Ti restano <strong>{euro(price)}</strong> invece di {euro(price - agency)}.
+            {compra ? "Spendi" : "Ti restano"} <strong>{euro(compra ? price + quotaAcquirente : price)}</strong> invece di{" "}
+            {euro(compra ? price + agency : price - agency)}.
           </p>
         </div>
       </div>

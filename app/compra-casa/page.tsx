@@ -5,11 +5,13 @@ import { redirect } from "next/navigation";
 import { BuyerSignup } from "@/components/BuyerSignup";
 import { CodiceInput } from "@/components/CodiceInput";
 import { Icon } from "@/components/Icon";
+import { Garanzia } from "@/components/Garanzia";
+import { SavingsReceipt } from "@/components/SavingsReceipt";
 import { Sigillo } from "@/components/Sigillo";
 import { Footer, TopBar } from "@/components/Site";
 import { normCodice } from "@/lib/compratori";
 import { sessionPhone } from "@/lib/session";
-import { agencyRate, euro, quotaAcquirente, vatRate } from "@/lib/site";
+import { euro, quotaAcquirente } from "@/lib/site";
 
 // "Trova casa": la pagina per chi vuole comprare. I vantaggi di Ediligo, il codice dell'annuncio e la registrazione.
 // Dopo la registrazione si entra nell'app, nella vista di chi compra.
@@ -20,17 +22,6 @@ export const metadata: Metadata = {
     "Compra casa a Milano e nella Città metropolitana direttamente dal proprietario: niente provvigione, documenti già controllati da un tecnico prima della visita.",
 };
 export const dynamic = "force-dynamic";
-
-const saving = euro(Math.round(400000 * agencyRate * (1 + vatRate)) - quotaAcquirente);
-
-const PERKS = [
-  { icon: "percent", tone: "sky", title: "Zero provvigione", text: `Compri dal proprietario, senza agenzia. Paghi ${euro(quotaAcquirente)} fissi solo quando firmi il preliminare: su una casa da 400.000 € risparmi circa ${saving}.` },
-  { icon: "shield", tone: "butter", title: "Documenti già controllati", text: "Planimetria, visura, conformità e APE li ha visti un tecnico. Lo sai prima di andare a vedere la casa." },
-  { icon: "user", tone: "peach", title: "Proprietario verificato", text: "Controlliamo chi è intestatario e se ci sono ipoteche: sai con chi tratti." },
-  { icon: "calendar", tone: "lilac", title: "Visita in un tocco", text: "Chiedi di vedere la casa dall'app: il proprietario riceve il tuo profilo e ti richiama." },
-  { icon: "clock", tone: "rose", title: "Le tue case in un posto", text: "Ritrovi le case che hai aperto con il codice, con lo stato delle tue richieste." },
-  { icon: "doc", tone: "sky", title: "Più veloce dal notaio", text: "I documenti sono già in ordine per il notaio e per la banca del mutuo." },
-] as const;
 
 const HOW = [
   { n: 1, title: "Trova il codice", text: "Negli annunci Ediligo, sui portali, c'è un codice come ED-4K7P." },
@@ -91,7 +82,6 @@ export default async function TrovaCasa({ searchParams }: { searchParams: Promis
                     Registrati gratis <Icon name="arrow" size={18} />
                   </a>
                 )}
-                <span className="bh-free">Cercare e visitare è gratis. Se compri, {euro(quotaAcquirente)} al preliminare.</span>
               </div>
             </div>
 
@@ -108,23 +98,21 @@ export default async function TrovaCasa({ searchParams }: { searchParams: Promis
           </div>
         </section>
 
-        <section className="section section-tight" aria-labelledby="bh-perks-title">
+        <Garanzia
+          title="Sai cosa compri, prima della visita"
+          sub="Quando sull'annuncio vedi «Documentazione verificata», un tecnico ha già controllato i documenti della casa. Tu tratti direttamente con chi vende."
+        />
+
+        <section className="section section-tight" id="risparmio" aria-labelledby="bh-risparmio-title">
           <div className="wrap">
-            <div className="head head-center">
-              <h2 id="bh-perks-title">Perché comprare con Ediligo</h2>
-              <p className="sub">Tratti direttamente con chi vende. Noi controlliamo i documenti prima, così tu non scopri i problemi dal notaio.</p>
+            <div className="head head-mid">
+              <h2 id="bh-risparmio-title">Quanto risparmi di provvigione</h2>
+              <p className="sub">Scrivi il prezzo della casa che ti piace e guarda il conto.</p>
             </div>
-            <ul className="bh-perks">
-              {PERKS.map((p) => (
-                <li key={p.title} className={`tone-${p.tone}`}>
-                  <span className="bh-perk-ico" aria-hidden="true">
-                    <Icon name={p.icon} size={22} />
-                  </span>
-                  <strong>{p.title}</strong>
-                  <p>{p.text}</p>
-                </li>
-              ))}
-            </ul>
+            <SavingsReceipt
+              chi="compra"
+              cta={loggedIn ? { href: "/area/compra", label: "Vai alla tua app" } : { href: "#registrati", label: "Registrati gratis" }}
+            />
           </div>
         </section>
 
