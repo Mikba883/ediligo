@@ -1515,26 +1515,21 @@ section.portals {
   }
 }
 
-/* "Trova casa" nel menu si vede come un pulsante */
-.topnav a.topnav-buy {
-  padding: 0.62rem 1.1rem;
+/* Il pulsante del menu ("Inizia") ha solo il contorno; "Trova casa" è una voce come le altre */
+.topnav .btn,
+.topnav .btn:hover {
   border: 2px solid currentColor;
-  border-radius: 999px;
-  font-weight: 700;
-  white-space: nowrap;
+  background: transparent;
+  color: var(--ink);
 }
-.topbar.is-over:not(.is-solid) .topnav a.topnav-buy {
+.topbar.is-over:not(.is-solid) .topnav .btn {
   background: rgba(0, 35, 29, 0.35);
-}
-@media (max-width: 480px) {
-  .topnav a.topnav-buy {
-    padding: 0.5rem 0.8rem;
-  }
+  color: #fff;
 }
 
 /* Apertura della home: quanto costa a chi vende */
 .chb-prezzo {
-  margin-top: 1rem;
+  margin: 0 0 1.35rem;
   color: var(--ink);
   font-size: clamp(1.25rem, 5.4vw, 1.6rem);
   font-weight: 700;
@@ -1754,4 +1749,11 @@ section.portals {
 }
 .ing-go {
   margin-top: 1.4rem;
+}
+.chb-sheet .sub {
+  margin-bottom: 0.9rem;
+}
+.topnav a.topnav-buy,
+.topnav a.topnav-account {
+  font-weight: 500;
 }
