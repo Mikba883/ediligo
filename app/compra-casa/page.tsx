@@ -9,7 +9,7 @@ import { Garanzia } from "@/components/Garanzia";
 import { SavingsReceipt } from "@/components/SavingsReceipt";
 import { Sigillo } from "@/components/Sigillo";
 import { Footer, TopBar } from "@/components/Site";
-import { normCodice } from "@/lib/compratori";
+import { findByCodice, normCodice } from "@/lib/compratori";
 import { sessionPhone } from "@/lib/session";
 import { euro, quotaAcquirente } from "@/lib/site";
 
@@ -35,6 +35,8 @@ export default async function TrovaCasa({ searchParams }: { searchParams: Promis
   const loggedIn = Boolean(await sessionPhone());
   // Già dentro: il codice si apre direttamente nell'app.
   if (loggedIn && codice) redirect(`/area/compra?codice=${codice}`);
+  // Fuori: se la casa c'è, prima ci si registra in una schermata a parte e poi si apre. Se non c'è, lo diciamo subito.
+  if (codice && (await findByCodice(codice))) redirect(`/compra-casa/registrati?codice=${codice}`);
 
   return (
     <>
@@ -57,12 +59,9 @@ export default async function TrovaCasa({ searchParams }: { searchParams: Promis
                     <Icon name="alert" size={15} /> Dopo ED servono quattro lettere o numeri. Controlla il codice e riprova.
                   </p>
                 )}
-                {codice && !loggedIn && (
-                  <p className="bh-code-note" role="status">
-                    <Icon name="lock" size={14} />
-                    <span>
-                      <a href="#registrati">Registrati gratis</a> per aprire la casa <strong>{codice}</strong>.
-                    </span>
+                {codice && (
+                  <p className="bh-code-note is-err" role="alert">
+                    <Icon name="alert" size={15} /> Nessuna casa in vendita con il codice {codice}. Controlla le lettere e riprova.
                   </p>
                 )}
               </form>
@@ -166,7 +165,7 @@ export default async function TrovaCasa({ searchParams }: { searchParams: Promis
                   Apri la tua app <Icon name="arrow" size={18} />
                 </Link>
               ) : (
-                <BuyerSignup mode="signup" codice={codice} />
+                <BuyerSignup mode="signup" />
               )}
             </div>
           </div>

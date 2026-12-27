@@ -35,6 +35,7 @@ export function BuyerSignup({
   initial,
   submitLabel,
   onExists,
+  onLogin,
 }: {
   mode: "signup" | "profile";
   codice?: string | null;
@@ -42,6 +43,8 @@ export function BuyerSignup({
   submitLabel?: string;
   /** il numero ha già un account: senza, compare il link per entrare */
   onExists?: () => void;
+  /** "Hai già un account?": senza, è un link all'app */
+  onLogin?: () => void;
 }) {
   const router = useRouter();
   const [name, setName] = useState("");
@@ -128,7 +131,7 @@ export function BuyerSignup({
       {busy && signup && (
         <Caricamento
           title="Creiamo il tuo account"
-          lines={["Salviamo cosa cerchi…", "Prepariamo il tuo profilo…", "Apriamo la tua app…"]}
+          lines={["Salviamo cosa cerchi…", "Prepariamo il tuo profilo…", codice ? "Apriamo la casa…" : "Apriamo la tua app…"]}
         />
       )}
       {signup && (
@@ -205,7 +208,13 @@ export function BuyerSignup({
       </button>
       {signup && (
         <p className="small muted bs-login">
-          Hai già un account? <Link href={codice ? `/area/compra?codice=${codice}` : "/area/compra"}>Entra con il cellulare</Link>
+          Hai già un account? {onLogin ? (
+            <button type="button" className="link-btn" onClick={onLogin}>
+              Entra con il cellulare
+            </button>
+          ) : (
+            <Link href={codice ? `/area/compra?codice=${codice}` : "/area/compra"}>Entra con il cellulare</Link>
+          )}
         </p>
       )}
     </form>

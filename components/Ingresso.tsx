@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AccountLogin } from "@/components/AccountLogin";
 import { BuyerSignup } from "@/components/BuyerSignup";
@@ -20,9 +21,10 @@ const TESTI = {
   compra: { title: "Compra casa", sub: "Le case che hai visto e le tue visite, in un posto solo.", nuovo: "Gratis: ci dici cosa cerchi, un minuto" },
 } as const;
 
-export function Ingresso({ off, vista: fissa }: { off: boolean; vista?: Vista }) {
+export function Ingresso({ off, vista: fissa, codice, registra }: { off: boolean; vista?: Vista; codice?: string | null; registra?: boolean }) {
+  const router = useRouter();
   const [vista, setVista] = useState<Vista>(fissa ?? "vendi");
-  const [view, setView] = useState<View>(fissa ? "scelta" : "vista");
+  const [view, setView] = useState<View>(registra ? "nuovo" : fissa ? "scelta" : "vista");
   const [unknown, setUnknown] = useState(false);
   const title = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
@@ -95,16 +97,23 @@ export function Ingresso({ off, vista: fissa }: { off: boolean; vista?: Vista })
 
   if (view === "nuovo" && vista === "compra")
     return (
-      <Frame wide onBack={() => go("scelta")}>
+      <Frame wide onBack={() => (registra ? router.push("/compra-casa") : go("scelta"))}>
         <h1 ref={title} tabIndex={-1}>
-          Che casa cerchi?
+          {codice ? `Registrati per vedere la casa ${codice}` : "Che casa cerchi?"}
         </h1>
         <p className="sub">
-          {unknown ? "Questo numero non ha ancora un account: lo creiamo adesso. " : ""}Il proprietario vede queste risposte solo quando gli
+          {unknown ? "Questo numero non ha ancora un account: lo creiamo adesso. " : ""}
+          {codice ? "Gratis, un minuto: appena finisci si apre la casa. " : ""}Il proprietario vede queste risposte solo quando gli
           chiedi una visita.
         </p>
         <div className="ing-form">
-          <BuyerSignup mode="signup" onExists={() => go("login")} />
+          <BuyerSignup
+            mode="signup"
+            codice={codice}
+            submitLabel={codice ? "Registrati e apri la casa" : undefined}
+            onExists={() => go("login")}
+            onLogin={() => go("login")}
+          />
         </div>
       </Frame>
     );

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAccount } from "@/lib/accounts";
 import { ID_TYPES, MAX_ID, deleteIdentita, getIdentita, isIdDocKind, linkIdentita } from "@/lib/identita";
-import { sessionPhone } from "@/lib/session";
+import { numeroDaConfermare, sessionPhone } from "@/lib/session";
 
 // I documenti personali (identità, codice fiscale, mutuo, stato civile): solo il titolare li carica, li apre e li cancella.
 async function me(kind: string) {
@@ -32,6 +32,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ kind: s
   if (typeof b?.mime !== "string" || !ID_TYPES.includes(b.mime)) return NextResponse.json({ error: "Carica un PDF o una foto (JPG, PNG o WebP)." }, { status: 400 });
   if (typeof b.size !== "number" || b.size <= 0 || b.size > MAX_ID)
     return NextResponse.json({ error: "Il file deve pesare al massimo 10 MB." }, { status: 400 });
+  const conferma = await numeroDaConfermare();
+  if (conferma) return NextResponse.json({ error: "Per caricare i documenti conferma il tuo cellulare.", conferma }, { status: 403 });
   const uploadUrl = await linkIdentita(m.account.id, m.kind);
   return uploadUrl
     ? NextResponse.json({ uploadUrl })

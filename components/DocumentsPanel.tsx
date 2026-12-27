@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { postDocumento } from "@/components/app/ConfermaNumero";
 import { useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { openPremium } from "@/components/PremiumModal";
@@ -106,15 +107,11 @@ export function DocumentsPanel({
       setError(kind, msg);
     };
 
-    const start = await fetch(`/api/casa/${propertyId}/documenti`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        kind,
-        filename: file.name,
-        mime: file.type,
-        size: file.size,
-      }),
+    const start = await postDocumento(`/api/casa/${propertyId}/documenti`, {
+      kind,
+      filename: file.name,
+      mime: file.type,
+      size: file.size,
     }).catch(() => null);
     const s = (await start?.json().catch(() => null)) as {
       id?: string;

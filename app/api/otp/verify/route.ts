@@ -71,7 +71,7 @@ export async function POST(req: Request) {
 
   // Permesso per chiedere il report con l'AI (valido 24 ore).
   const out = NextResponse.json({ ok: true, saved, account: Boolean(account), propertyId, reportToken: createReportToken(phone) });
-  const session = account ? createSessionValue(phone) : null;
+  const session = account ? createSessionValue(phone, true) : null;
   if (session) out.cookies.set(SESSION_COOKIE, session, cookieOptions);
   return out;
 }
