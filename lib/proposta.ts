@@ -187,6 +187,10 @@ function compliance(f: DraftFacts) {
   if (issues.length) {
     return `La parte venditrice dichiara che, rispetto ai titoli edilizi${list} e ai dati catastali, risulta che ${issues.join(" e che ")}. La parte venditrice si impegna a regolarizzare queste difformità a propria cura e spese (con pratica in sanatoria e/o aggiornamento catastale) prima del rogito, che potrà essere stipulato solo a regolarizzazione avvenuta, ai sensi dell'art. 29, comma 1-bis, della legge 52/1985.`;
   }
+  // Planimetria mai letta: la conformità non si dichiara, resta da verificare.
+  if (!f.planimetria) {
+    return `La conformità dell'immobile ai titoli edilizi${list} e la corrispondenza dei dati catastali e della planimetria depositata allo stato di fatto sono da verificare prima della firma: ${BLANK}. La dichiarazione della parte venditrice sarà resa nell'atto ai sensi dell'art. 29, comma 1-bis, della legge 52/1985.`;
+  }
   return `La parte venditrice dichiara che l'immobile è conforme ai titoli edilizi${list} e che i dati catastali e la planimetria depositata corrispondono allo stato di fatto, come sarà confermato nell'atto ai sensi dell'art. 29, comma 1-bis, della legge 52/1985.`;
 }
 

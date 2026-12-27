@@ -440,10 +440,9 @@ export function Funnel({
           // Navigazione privata senza sessionStorage: il report con l'AI non sarà disponibile.
         }
       }
-      // Account creato con la casa appena salvata: si apre subito l'offerta Premium per quella casa
-      // (come dopo la consulenza). "Non ora" porta nell'area.
+      // Account creato con la casa appena salvata: si vede subito il valore, gratis. Da lì si prenota la visita.
       if (json.account) {
-        window.location.assign(typeof json.propertyId === "string" ? `/area/offerta?c=${json.propertyId}` : "/casa?benvenuto=1");
+        window.location.assign(typeof json.propertyId === "string" ? `/area/valuta?fatta=${json.propertyId}` : "/casa?benvenuto=1");
         return;
       }
       next();
@@ -477,8 +476,7 @@ export function Funnel({
         // sessionStorage non disponibile: il report si riprende da "La mia casa"
       }
       if (typeof json.propertyId === "string") {
-        // Dall'area si torna a "Valuta" con il risultato. Altrimenti è una casa nuova: ognuna ha il suo piano, si apre l'offerta.
-        window.location.assign(casa ? `/area/valuta?fatta=${json.propertyId}` : `/area/offerta?c=${json.propertyId}`);
+        window.location.assign(`/area/valuta?fatta=${json.propertyId}`);
         return;
       }
       setIndex(flow.indexOf("result"));
