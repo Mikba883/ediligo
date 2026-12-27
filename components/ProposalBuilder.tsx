@@ -4,14 +4,14 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { PropPaper } from "@/components/PropPaper";
-import { buildDraft, cityOf, fullName, type DraftFacts, type DraftFields, type DraftKind } from "@/lib/proposta";
+import { EMPTY_FIELDS, buildDraft, cityOf, fullName, type DraftFacts, type DraftFields, type DraftKind } from "@/lib/proposta";
 
 // Scrivi la proposta o il compromesso: scegli il documento, metti le condizioni dell'accordo,
 // i dati della casa sono già letti dai documenti. La bozza si aggiorna mentre scrivi; poi la stampi o la copi.
 
 const TABS: { id: DraftKind; label: string; hint: string }[] = [
-  { id: "proposta", label: "Proposta d'acquisto", hint: "La firma chi compra: offre un prezzo, tu accetti." },
-  { id: "preliminare", label: "Compromesso", hint: "Il contratto preliminare: vi impegnate entrambi fino al rogito." },
+  { id: "proposta", label: "Proposta d'acquisto", hint: "Chi compra offre un prezzo. Se tu accetti, vi impegna già entrambi." },
+  { id: "preliminare", label: "Compromesso", hint: "Il contratto preliminare, più completo, se volete riscrivere gli accordi." },
 ];
 
 const inMonths = (m: number) => {
@@ -40,14 +40,11 @@ export function ProposalBuilder({
   const start = buyers.find((b) => b.id === chosen);
   const [kind, setKind] = useState<DraftKind>("proposta");
   const [f, setF] = useState<DraftFields>({
+    ...EMPTY_FIELDS,
     buyer: start?.name ?? fullName(facts.buyerId),
-    price: "",
-    deposit: "",
     deedBy: inMonths(3),
     validUntil: inDays(7),
     mortgage: start?.mortgage ?? false,
-    mortgageDays: "45",
-    extras: "",
   });
   const [copied, setCopied] = useState(false);
   const router = useRouter();
@@ -63,13 +60,13 @@ export function ProposalBuilder({
   const set = <K extends keyof DraftFields>(k: K, val: DraftFields[K]) => setF((x) => ({ ...x, [k]: val }));
   const draft = useMemo(() => buildDraft(kind, facts, f), [kind, facts, f]);
   const asText = () =>
-    [draft.title.toUpperCase(), "", draft.subtitle, "", ...draft.clauses.map((c, i) => `${i + 1}. ${c.title}\n${c.text}\n`)].join("\n");
+    [draft.title.toUpperCase(), "", draft.subtitle, "", ...draft.clauses.map((c, i) => [`${i + 1}. ${c.title}`, c.text, ...(c.points ?? []).map((t) => `- ${t}`), ""].join("\n")), ...(draft.signs ?? []).map((s) => `${s.text ? `${s.text}\n` : ""}Data ____________  ${s.who} ____________\n`)].join("\n");
 
   const doc = kind === "proposta" ? "la proposta" : "il compromesso";
   async function send() {
     if (!who) return;
     if (!f.buyer.trim() || !Number(f.price.replace(/\D/g, ""))) return setMsg({ ok: false, text: "Scrivi il nome di chi compra e il prezzo." });
-    const blanks = asText().split("________").length - 1;
+    const blanks = [draft.subtitle, ...draft.clauses.filter((c) => c.title !== "Note").flatMap((c) => [c.text, ...(c.points ?? [])])].join(" ").split("________").length - 1;
     if (
       !window.confirm(
         `Mandi ${doc} a ${who.name}? Vedrà il testo com'è adesso, con i tuoi dati.${blanks ? `\n\nSpazi ancora vuoti: ${blanks}. Si completano a penna prima di firmare.` : ""}`,
@@ -169,6 +166,98 @@ export function ProposalBuilder({
             Compresi nel prezzo (facoltativo)
             <textarea rows={2} value={f.extras} onChange={(e) => set("extras", e.target.value)} placeholder="Es. cucina arredata, cantina" />
           </label>
+
+          {kind === "proposta" && (
+            <details className="prop-more">
+              <summary>Altri dati della proposta</summary>
+              <p className="small muted">Quello che lasci vuoto resta come spazio da completare a penna.</p>
+            <label>
+              Chi c&apos;è in casa oggi?
+              <select value={f.use} onChange={(e) => set("use", e.target.value as DraftFields["use"])}>
+                <option value="">Da completare</option>
+                <option value="libera">È libera</option>
+                <option value="proprietario">Ci abito io</option>
+                <option value="affittata">È affittata</option>
+              </select>
+            </label>
+              {f.use === "affittata" && (
+                <div className="prop-row">
+            <label>
+              L&apos;affitto scade il
+              <input type="date" value={f.rentUntil} onChange={(e) => set("rentUntil", e.target.value)} />
+            </label>
+            <label>
+              Affitto in un anno (€)
+              <input inputMode="numeric" value={f.rent} onChange={(e) => set("rent", e.target.value)} />
+            </label>
+                </div>
+              )}
+              <div className="prop-row">
+            <label>
+              Impianti a norma?
+              <select value={f.plants} onChange={(e) => set("plants", e.target.value as DraftFields["plants"])}>
+                <option value="">Da completare</option>
+                <option value="conformi">Sì</option>
+                <option value="non_conformi">No</option>
+              </select>
+            </label>
+            <label>
+              Regolamento di condominio
+              <select value={f.rules} onChange={(e) => set("rules", e.target.value as DraftFields["rules"])}>
+                <option value="">Da completare</option>
+                <option value="allegato">Lo allego</option>
+                <option value="non_allegato">Non lo allego</option>
+              </select>
+            </label>
+              </div>
+            <label>
+              Spese straordinarie già decise dal condominio?
+              <select value={f.works} onChange={(e) => set("works", e.target.value as DraftFields["works"])}>
+                <option value="">Da completare</option>
+                <option value="no">No</option>
+                <option value="si">Sì</option>
+              </select>
+            </label>
+              {f.works === "si" && (
+                <label>
+                  Quali, quanto e chi le paga
+                  <textarea rows={2} value={f.worksText} onChange={(e) => set("worksText", e.target.value)} />
+                </label>
+              )}
+              <div className="prop-row">
+            <label>
+              Altra caparra (€)
+              <input inputMode="numeric" value={f.second} onChange={(e) => set("second", e.target.value)} />
+            </label>
+            <label>
+              Da versare entro il
+              <input type="date" value={f.secondBy} onChange={(e) => set("secondBy", e.target.value)} />
+            </label>
+              </div>
+              <div className="prop-row">
+            <label>
+              Notaio, se già scelto
+              <input value={f.notary} onChange={(e) => set("notary", e.target.value)} />
+            </label>
+            <label>
+              Usufruttuario, se c&apos;è
+              <input value={f.usufruct} onChange={(e) => set("usufruct", e.target.value)} />
+            </label>
+              </div>
+            <label>
+              PEC o indirizzo di chi compra, per l&apos;accettazione
+              <input value={f.contact} onChange={(e) => set("contact", e.target.value)} />
+            </label>
+              <label className="prop-check">
+                <input type="checkbox" checked={f.escrow} onChange={(e) => set("escrow", e.target.checked)} />
+                Chi compra vuole lasciare il saldo in deposito dal notaio
+              </label>
+              <label>
+                Note
+                <textarea rows={3} value={f.notes} onChange={(e) => set("notes", e.target.value)} placeholder="Es. servitù, accordi particolari" />
+              </label>
+            </details>
+          )}
 
           <div className="prop-known">
             <strong>

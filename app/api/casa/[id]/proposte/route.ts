@@ -4,7 +4,7 @@ import { isPremium, missingRequired } from "@/lib/area";
 import { bozzaFacts } from "@/lib/bozza";
 import { listVisitors } from "@/lib/compratori";
 import { listDocs, listIdDocs } from "@/lib/documents";
-import { buildDraft, cityOf, type DraftFields, type DraftKind } from "@/lib/proposta";
+import { buildDraft, cityOf, parseFields, type DraftKind } from "@/lib/proposta";
 import { avvisa, inviate, manda } from "@/lib/proposte";
 import { sessionPhone } from "@/lib/session";
 
@@ -15,22 +15,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const me = phone ? await getAccount(phone) : null;
   const p = me ? await getProperty(me.id, (await params).id) : null;
   if (!me || !p) return NextResponse.json({ error: "Casa non trovata." }, { status: 404 });
-  if (!isPremium(p)) return NextResponse.json({ error: "Per mandare la proposta serve il Supporto Completo." }, { status: 403 });
+  if (!isPremium(p)) return NextResponse.json({ error: "Per mandare la proposta serve Premium." }, { status: 403 });
 
   const body = (await req.json().catch(() => null)) as { kind?: unknown; viewId?: unknown; fields?: Record<string, unknown> } | null;
   const kind = body?.kind as DraftKind;
   if (kind !== "proposta" && kind !== "preliminare") return NextResponse.json({ error: "Richiesta non valida." }, { status: 400 });
-  const text = (k: keyof DraftFields, max: number) => (typeof body?.fields?.[k] === "string" ? (body.fields[k] as string).trim().slice(0, max) : "");
-  const f: DraftFields = {
-    buyer: text("buyer", 120),
-    price: text("price", 20),
-    deposit: text("deposit", 20),
-    deedBy: text("deedBy", 10),
-    validUntil: text("validUntil", 10),
-    mortgage: body?.fields?.mortgage === true,
-    mortgageDays: text("mortgageDays", 4),
-    extras: text("extras", 1000),
-  };
+  const f = parseFields(body?.fields);
   const price = Number(f.price.replace(/\D/g, ""));
   if (!f.buyer || !price) return NextResponse.json({ error: "Scrivi il nome di chi compra e il prezzo." }, { status: 400 });
 

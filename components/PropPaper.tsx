@@ -11,14 +11,31 @@ export function PropPaper({ draft, kind, city, stamp }: { draft: Draft; kind: Dr
         {draft.clauses.map((c) => (
           <li key={c.title}>
             <strong>{c.title}.</strong> {c.text}
+            {c.points && (
+              <ul>
+                {c.points.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+            )}
           </li>
         ))}
       </ol>
-      <div className="prop-sign">
-        <span>{city ?? "________"}, il ________</span>
-        <span>{kind === "proposta" ? "La parte acquirente" : "La parte venditrice"}</span>
-        <span>{kind === "proposta" ? "Per accettazione, la parte venditrice" : "La parte acquirente"}</span>
-      </div>
+      {draft.signs ? (
+        draft.signs.map((s, i) => (
+          <div className="prop-sign is-one" key={i}>
+            {s.text && <p>{s.text}</p>}
+            <span>{city ?? "________"}, il ________</span>
+            <span>{s.who}</span>
+          </div>
+        ))
+      ) : (
+        <div className="prop-sign">
+          <span>{city ?? "________"}, il ________</span>
+          <span>{kind === "proposta" ? "La parte acquirente" : "La parte venditrice"}</span>
+          <span>{kind === "proposta" ? "Per accettazione, la parte venditrice" : "La parte acquirente"}</span>
+        </div>
+      )}
     </article>
   );
 }
