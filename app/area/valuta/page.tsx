@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { AreaLogin } from "@/components/AreaLogin";
 import { Icon } from "@/components/Icon";
+import { isPremium } from "@/lib/area";
 import { houseName, loadCasa, valueText } from "@/lib/casa-data";
 import { cities } from "@/lib/valuation";
 import type { Property } from "@/lib/accounts";
@@ -61,6 +62,11 @@ export default async function ValutaArea({ searchParams }: { searchParams: Promi
                     <Link href={valutaHref(p)} className="btn btn-soft">
                       Rifai
                     </Link>
+                    {!isPremium(p) && (
+                      <Link href={`/area/offerta?c=${p.id}`} className="btn btn-soft">
+                        Prenota la visita dell&apos;architetto
+                      </Link>
+                    )}
                   </span>
                 </>
               ) : (

@@ -48,7 +48,7 @@ export async function PropostaStep({ d, chosen }: { d: CasaData; chosen?: string
       value: v?.foglio || v?.particella ? `foglio ${v.foglio ?? "—"}, particella ${v.particella ?? "—"}, sub. ${v.subalterno ?? "—"}` : "— (ricarica la visura)",
     },
     { label: "Comune", value: city ?? "—" },
-    { label: "Proprietari", value: String(ownersOf(draftFacts)) },
+    { label: "Proprietari", value: v?.intestatari || draftFacts.provenienza?.proprietari ? String(ownersOf(draftFacts)) : "—" },
     { label: "Categoria catastale", value: v?.categoria ? `${v.categoria}${v.classe ? `, classe ${v.classe}` : ""}` : "—" },
     { label: "Superficie", value: v?.superficie_mq ? `${v.superficie_mq} m²` : "—" },
     { label: "Rendita", value: v?.rendita_euro ? `${v.rendita_euro.toLocaleString("it-IT")} €` : "—" },

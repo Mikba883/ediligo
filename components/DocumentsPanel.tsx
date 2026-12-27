@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { openPremium } from "@/components/PremiumModal";
@@ -72,6 +73,7 @@ export function DocumentsPanel({
   unlocked: boolean;
   lockedHref?: string; // dove porta "Carica" se il piano non c'è; senza, si apre il popup Premium
 }) {
+  const router = useRouter();
   const [docs, setDocs] = useState<Record<string, Row>>(() =>
     Object.fromEntries(initial.map((d) => [d.kind, d])),
   );
@@ -144,6 +146,7 @@ export function DocumentsPanel({
     } | null;
     if (c?.doc) setRow(kind, c.doc);
     else setRow(kind, before ?? null);
+    router.refresh(); // aggiorna "X di 4 obbligatori" e i passi, che arrivano dal server
     if (!check?.ok)
       setError(
         kind,
@@ -156,8 +159,10 @@ export function DocumentsPanel({
     const res = await fetch(`/api/casa/${propertyId}/documenti/${doc.id}`, {
       method: "DELETE",
     }).catch(() => null);
-    if (res?.ok) setRow(kind, null);
-    else
+    if (res?.ok) {
+      setRow(kind, null);
+      router.refresh();
+    } else
       setError(kind, "Non riusciamo a cancellare il file. Riprova tra poco.");
   }
 

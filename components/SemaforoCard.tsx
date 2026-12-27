@@ -58,8 +58,11 @@ export function SemaforoCard({
   const greens = s.items.filter((x) => x.light === "verde");
   const missingReq = req.filter((k) => !present(by.get(k.id)));
 
-  // La luce: rosso e giallo contano anche a documenti incompleti; il verde solo con tutti gli obbligatori.
-  const light: Light = reds.length ? "rosso" : yellows.length ? "giallo" : missingReq.length ? "spento" : "verde";
+  // Salvati ma non ancora letti (lettura AI spenta): non si sa se tornano, quindi niente verde.
+  const unread = kinds.filter((k) => by.get(k.id) === "caricato").length;
+
+  // La luce: rosso e giallo contano anche a documenti incompleti; il verde solo con tutti gli obbligatori, letti.
+  const light: Light = reds.length ? "rosso" : yellows.length ? "giallo" : missingReq.length || unread ? "spento" : "verde";
 
   const title = locked
     ? "Il semaforo si accende con i tuoi documenti"
@@ -71,7 +74,9 @@ export function SemaforoCard({
           ? "Via libera: i documenti tornano"
           : loaded === 0
             ? "Partiamo: carica il primo documento"
-            : `Ci siamo quasi: ${plural(missingReq.length, "documento obbligatorio", "documenti obbligatori")} da caricare`;
+            : !missingReq.length
+              ? "Documenti ricevuti: ora vanno controllati"
+              : `Ci siamo quasi: ${plural(missingReq.length, "documento obbligatorio", "documenti obbligatori")} da caricare`;
 
   const next = locked
     ? { text: "Passa al Supporto Completo e carica il rogito: è il primo che chiede il notaio.", who: null }
@@ -81,7 +86,9 @@ export function SemaforoCard({
         ? { text: yellows[0].text, who: yellows[0].who ?? null }
         : missingReq[0]
           ? { text: `Carica ${THE[missingReq[0].id]}.`, who: null }
-          : { text: "Vai alla proposta: i dati sono pronti per la bozza.", who: null };
+          : unread
+            ? { text: "Li controlliamo noi: il semaforo si accende quando sono stati letti.", who: null }
+            : { text: "Vai alla proposta: i dati sono pronti per la bozza.", who: null };
 
   const sorted = [...reds, ...yellows, ...greens];
 

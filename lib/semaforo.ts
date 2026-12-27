@@ -77,6 +77,8 @@ export function semaforo(docs: DocLike[], opts: { survey?: Answers | null; today
     const st = by.get(k)?.status;
     if (st === "illeggibile" || st === "errore") missing.push(k);
   }
+  // Salvati ma non ancora letti: non bastano per dire che tutto torna.
+  const unread = ALL.some((k) => by.get(k)?.status === "caricato");
 
   const prov = facts("provenienza");
   const vis = facts("visura");
@@ -221,12 +223,12 @@ export function semaforo(docs: DocLike[], opts: { survey?: Answers | null; today
   items.sort((a, b) => order[a.light] - order[b.light]);
 
   const has = (l: Light) => items.some((i) => i.light === l);
-  const light = has("rosso") ? "rosso" : has("giallo") ? "giallo" : missing.length ? "incompleto" : "verde";
+  const light = has("rosso") ? "rosso" : has("giallo") ? "giallo" : missing.length || unread ? "incompleto" : "verde";
   const title = {
     rosso: "Serve un professionista",
     giallo: "Da gestire",
     verde: "Tutto torna",
-    incompleto: missing.length === ALL.length ? "Carica i documenti" : "Mancano dei documenti",
+    incompleto: missing.length === ALL.length ? "Carica i documenti" : missing.length ? "Mancano dei documenti" : "Documenti da controllare",
   }[light];
   return { light, title, items, missing: [...new Set(missing)] };
 }
