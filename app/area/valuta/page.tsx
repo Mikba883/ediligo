@@ -64,7 +64,7 @@ export default async function ValutaArea({ searchParams }: { searchParams: Promi
                     </Link>
                     {!isPremium(p) && (
                       <Link href={`/area/offerta?c=${p.id}`} className="btn btn-soft">
-                        Prenota la visita dell&apos;architetto
+                        Diventa Premium
                       </Link>
                     )}
                   </span>

@@ -140,7 +140,7 @@ export async function PropostaStep({ d, chosen }: { d: CasaData; chosen?: string
           <span className="prop-lock-ico" aria-hidden="true">
             <Icon name="lock" size={26} />
           </span>
-          <h2>{premium ? "Mancano dei documenti obbligatori" : "Si sblocca con il Supporto Completo e i documenti"}</h2>
+          <h2>{premium ? "Mancano dei documenti obbligatori" : "Si sblocca con Premium e i documenti"}</h2>
           <p className="muted">
             Per scrivere proposta e compromesso servono i dati della casa: li leggiamo dai documenti, così non devi ricopiarli e
             non ci sono errori.
@@ -162,8 +162,8 @@ export async function PropostaStep({ d, chosen }: { d: CasaData; chosen?: string
               Carica i documenti <Icon name="arrow" size={16} />
             </Link>
           ) : (
-            <PremiumButton className="btn btn-blue" reason="Proposta e compromesso sono compresi nel Supporto Completo">
-              Passa al Supporto Completo <Icon name="arrow" size={16} />
+            <PremiumButton className="btn btn-blue" reason="Proposta e compromesso sono compresi in Premium">
+              Diventa Premium <Icon name="arrow" size={16} />
             </PremiumButton>
           )}
         </section>
