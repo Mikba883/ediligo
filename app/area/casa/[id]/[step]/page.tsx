@@ -44,7 +44,7 @@ export default async function StepPage({
   const sp = await searchParams;
   if (!isStep(step)) notFound();
   const d = await loadCasa(id);
-  if (d === "off" || !d) return <AreaLogin off={d === "off"} />;
+  if (d === "off" || !d) return <AreaLogin off={d === "off"} vista="vendi" />;
   const p = d.active;
   if (!p || p.id !== id) notFound();
 

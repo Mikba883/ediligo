@@ -198,6 +198,30 @@ export async function patchHouse(accountId: string | null, id: string, patch: Re
   return { ...row, house };
 }
 
+// La valutazione di una casa già nell'account. Dal modulo entrano solo questi dati, e solo se compilati:
+// indirizzo, codice, annuncio e foto della casa restano quelli che ci sono.
+const VALUED = [
+  "zoneId", "sqm", "sqmKind", "condition", "floor", "lift", "extras", "outdoorSize", "boxIncluded", "energy", "listingUrl",
+  "listingPrice", "rooms", "bathrooms", "heating", "condoFees", "building", "sourceNotes", "photoUrls",
+];
+export async function saveValuation(
+  accountId: string,
+  id: string,
+  house: Record<string, unknown>,
+  valuation: Record<string, unknown> | null,
+): Promise<boolean> {
+  const c = db();
+  if (!c) return false;
+  const patch = Object.fromEntries(VALUED.filter((k) => house[k] !== undefined && house[k] !== null).map((k) => [k, house[k]]));
+  if (!(await patchHouse(accountId, id, patch))) return false;
+  const res = await dbFetch(`${c.url}/properties?id=eq.${q(id)}&account_id=eq.${q(accountId)}`, {
+    method: "PATCH",
+    headers: { ...c.headers, Prefer: "return=minimal" },
+    body: JSON.stringify({ valuation, updated_at: new Date().toISOString() }),
+  });
+  return res.ok;
+}
+
 // Esiste già una casa con questo codice annuncio? (Il codice deve essere unico.)
 export async function codiceTaken(code: string): Promise<boolean> {
   const c = db();

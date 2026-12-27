@@ -11,20 +11,36 @@ import { StepsBar, type StepsNav } from "@/components/app/StepsBar";
 import { SIDE_SCRIPT, SideToggle } from "@/components/app/SideToggle";
 import { payOnline } from "@/lib/stripe";
 import type { CasaData } from "@/lib/casa-data";
+import { VISTA_HOME, type Vista } from "@/lib/ingresso";
 
-// L'app dopo il login, come un'app del telefono: barra in alto (indietro o logo, titolo, profilo)
-// e tre tab in basso: Vendi, Compra, Account. Sul computer le tab diventano un menu a sinistra.
-export type AppTab = "vendi" | "compra" | "account";
+// L'app dopo il login, come un'app del telefono: barra in alto (indietro o logo, titolo, profilo) e tab in basso.
+// Le viste sono due, ognuna con il suo menu: chi vende e chi compra. Si cambia vista da Account.
+// Sul computer le tab diventano un menu a sinistra.
+type VendiTab = "vendi" | "interessati" | "valuta";
+type CompraTab = "compra" | "viste" | "profilo";
+export type AppTab = VendiTab | CompraTab | "account";
+type Tab = { id: AppTab; href: string; icon: string; label: string };
 
-const TABS: { id: AppTab; href: string; icon: string; label: string }[] = [
-  { id: "vendi", href: "/area", icon: "home", label: "Vendi" },
-  { id: "compra", href: "/area/compra", icon: "bag", label: "Compra" },
-  { id: "account", href: "/area/account", icon: "user", label: "Account" },
-];
+const ACCOUNT: Tab = { id: "account", href: "/area/account", icon: "user", label: "Account" };
+const TABS: Record<Vista, Tab[]> = {
+  vendi: [
+    { id: "vendi", href: VISTA_HOME.vendi, icon: "home", label: "La tua casa" },
+    { id: "interessati", href: "/area/interessati", icon: "users", label: "Chi l'ha vista" },
+    { id: "valuta", href: "/area/valuta", icon: "euro", label: "Valuta" },
+    ACCOUNT,
+  ],
+  compra: [
+    { id: "compra", href: VISTA_HOME.compra, icon: "search", label: "Cerca" },
+    { id: "viste", href: "/area/compra/viste", icon: "home", label: "Case viste" },
+    { id: "profilo", href: "/area/compra/profilo", icon: "list", label: "Cosa cerchi" },
+    ACCOUNT,
+  ],
+};
 
 export function AppShell({
   d,
   tab,
+  vista: vistaProp,
   title,
   back,
   propertyId,
@@ -34,6 +50,8 @@ export function AppShell({
 }: {
   d: CasaData;
   tab: AppTab;
+  /** serve solo in Account, che è in tutte e due le viste: le altre tab dicono già quale è */
+  vista?: Vista;
   title?: string;
   back?: { href: string; label: string };
   propertyId?: string | null;
@@ -43,6 +61,7 @@ export function AppShell({
   cover?: boolean;
   children: ReactNode;
 }) {
+  const vista: Vista = vistaProp ?? (TABS.compra.some((t) => t.id === tab && t.id !== "account") ? "compra" : "vendi");
   const pid = propertyId === undefined ? (d.active?.id ?? null) : propertyId;
   return (
     <div className={`app${steps ? " has-steps" : ""}${cover ? " has-cover" : ""}`}>
@@ -78,7 +97,7 @@ export function AppShell({
           </Link>
           <SideToggle />
         </div>
-        {TABS.map((t) => (
+        {TABS[vista].map((t) => (
           <Link key={t.id} href={t.href} className="app-tab" title={t.label} aria-current={tab === t.id ? "page" : undefined}>
             <span className="app-tab-ico">
               <Icon name={t.icon} size={22} />
@@ -90,14 +109,14 @@ export function AppShell({
           <Avatar name={d.account.name} />
           <span>
             <strong>{d.account.name || "Il tuo profilo"}</strong>
-            <small>Il tuo account</small>
+            <small>{vista === "vendi" ? "Vendo casa" : "Compro casa"}</small>
           </span>
         </Link>
       </nav>
 
       {steps && <StepsBar nav={steps} />}
 
-      <KnownDevice />
+      <KnownDevice vista={vista} />
       <PremiumModal propertyId={pid} online={payOnline()} />
       <ChatWidget userName={d.account.name} houseId={pid} />
     </div>

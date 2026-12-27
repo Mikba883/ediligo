@@ -5,7 +5,7 @@ import { saveLead } from "@/lib/leads";
 import { normalizeItalianMobile } from "@/lib/otp";
 import { SESSION_COOKIE, cookieOptions, createSessionValue, sessionPhone } from "@/lib/session";
 
-// Registrazione di chi compra (pagina "Trova casa") e aggiornamento del suo profilo (tab Compra).
+// Registrazione di chi compra (pagina "Trova casa") e aggiornamento del suo profilo (tab Cosa cerchi).
 // Come la consulenza: niente codice SMS per un numero nuovo, si entra subito nell'app.
 // Un numero che ha già un account ma non è dentro NON apre la sessione: deve entrare con il codice SMS.
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -68,7 +68,7 @@ export async function POST(req: Request) {
   if (existing) return NextResponse.json({ ok: true, exists: true, next });
   if (!account) return NextResponse.json({ error: "Non riusciamo a creare il tuo account. Riprova tra poco." }, { status: 502 });
 
-  // Se la migrazione 0012 non c'è ancora il profilo non si salva, ma l'account sì: lo richiediamo nel tab Compra.
+  // Se la migrazione 0012 non c'è ancora il profilo non si salva, ma l'account sì: lo richiediamo nel tab Cosa cerchi.
   await saveBuyer(account.id, profile);
   const out = NextResponse.json({ ok: true, next });
   const session = createSessionValue(phone);

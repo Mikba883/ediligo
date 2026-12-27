@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 export default async function OffertaPage({ searchParams }: { searchParams: Promise<{ c?: string; pagamento?: string }> }) {
   const sp = await searchParams;
   const d = await loadCasa(sp.c);
-  if (d === "off" || !d) return <AreaLogin off={d === "off"} />;
+  if (d === "off" || !d) return <AreaLogin off={d === "off"} vista="vendi" />;
   const p = d.active;
   if (!p) redirect("/area");
   if (isPremium(p)) redirect(`/area/casa/${p.id}/sopralluogo`);

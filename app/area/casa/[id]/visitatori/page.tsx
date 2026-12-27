@@ -9,7 +9,7 @@ import { Icon } from "@/components/Icon";
 import { fmtPhone, isPremium } from "@/lib/area";
 import { houseName, loadCasa } from "@/lib/casa-data";
 import { BUDGET, MUTUO, SELLER_STATUS, TEMPI, labelOf, listVisitors } from "@/lib/compratori";
-import { codiceOf, houseState } from "@/lib/vendita";
+import { codiceOf } from "@/lib/vendita";
 
 // "Chi è interessato alla tua casa": le persone che hanno aperto la casa con il codice e hanno chiesto la visita.
 // Per ognuna: profilo (budget, mutuo, tempi, zona), messaggio, chiama / WhatsApp / email, e il feedback del venditore.
@@ -26,11 +26,11 @@ const when = (d: string) =>
 export default async function Visitatori({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const d = await loadCasa(id);
-  if (d === "off" || !d) return <AreaLogin off={d === "off"} />;
+  if (d === "off" || !d) return <AreaLogin off={d === "off"} vista="vendi" />;
   const p = d.active;
   if (!p || p.id !== id) notFound();
 
-  const [list, { states, current }] = await Promise.all([listVisitors(p.id), houseState(d.account.id, p)]);
+  const list = await listVisitors(p.id);
   const { opened, views } = list;
   // Prima chi aspetta una risposta, in fondo chi ha detto no; a pari merito, le richieste più recenti.
   const rank = (s: string) => (s === "nuovo" ? 0 : s === "non_interessato" ? 2 : 1);
@@ -42,9 +42,9 @@ export default async function Visitatori({ params }: { params: Promise<{ id: str
   const first = (n: string | null | undefined) => n?.split(" ")[0] ?? "";
 
   return (
-    <AppShell d={d} tab="vendi" back={{ href: `/area/casa/${p.id}`, label: "Torna alla casa" }} title="Chi è interessato" propertyId={p.id} steps={{ propertyId: p.id, open: null, states, current: current.id }}>
+    <AppShell d={d} tab="interessati" back={{ href: `/area/casa/${p.id}`, label: "Torna alla casa" }} title="Chi l'ha vista" propertyId={p.id}>
       <div className="app-hello">
-        <h1>Chi è interessato alla tua casa</h1>
+        <h1>Chi ha visto la tua casa</h1>
         <p>{houseName(p)}</p>
       </div>
 

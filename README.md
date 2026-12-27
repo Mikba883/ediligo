@@ -140,7 +140,7 @@ I documenti letti prima di questa versione non hanno `fatti`: vanno ricaricati p
 
 ## App dopo il login (fase 1: venditore)
 
-`/area` è un'app in stile telefono con tre tab in basso: **Vendi**, **Compra** e **Account**.
+`/area` è un'app in stile telefono con due viste, ognuna con il suo menu in basso: chi vende (**La tua casa**, **Chi l'ha vista**, **Valuta**, **Account**) e chi compra (**Cerca**, **Case viste**, **Cosa cerchi**, **Account**). "Accedi" chiede prima se vuoi vendere o comprare; la vista resta nel cookie `ediligo_vista` e si cambia da Account.
 
 - Dopo il quiz (`/consulenza`) si apre `/area/offerta`: prenota la visita dell'architetto a 300 €. Il bottone attiva subito Premium (il pagamento lo gestiamo a mano, Stripe dopo).
 - Vendi: le schede degli immobili; "Aggiungi un altro immobile" rifà il quiz (chi è già dentro aggiunge la casa al suo account).
@@ -153,7 +153,7 @@ I documenti letti prima di questa versione non hanno `fatti`: vanno ricaricati p
 Serve la migrazione `supabase/migrations/0012_compratori.sql` (tabelle `buyer_profiles` e `house_views`). Senza, le pagine si aprono ma il profilo e le richieste di visita non si salvano.
 
 - `/compra-casa` ("Trova casa" nel menu del sito): i vantaggi per chi compra, il codice dell'annuncio e la registrazione (nome, cellulare, email, budget, mutuo, tempi, zona). Come la consulenza: un numero nuovo entra subito nell'app; un numero già registrato deve entrare con il codice SMS.
-- Tab Compra (`/area/compra`): cerca un codice (`ED-XXXX`), le case viste, il profilo. Si trovano solo le case Premium con il codice.
+- Vista di chi compra: `/area/compra` (cerca un codice `ED-XXXX`), `/area/compra/viste` (case viste e visite chieste), `/area/compra/profilo` (cosa cerchi e documenti). Si trovano solo le case Premium con il codice.
 - `/area/compra/casa/[id]`: foto, annuncio, numeri, stato dei documenti (mai i file) e "Chiedi di vederla". Il proprietario riceve i contatti solo con il consenso di chi compra.
 - Segretaria virtuale (ElevenLabs): `/api/segretaria/cerca` trova la casa dalla via o dal codice, `/api/segretaria/richiesta` salva la richiesta di chi chiama (`phone_requests`, migrazione `0013_segretaria.sql`). Serve `SEGRETARIA_SECRET` (almeno 24 caratteri), la stessa chiave salvata su ElevenLabs e mandata in `x-segretaria-key`. Senza chiave le due API rispondono 401. Codice: `lib/segretaria.ts`.
 - Pulizia automatica (`0014_pulizia_richieste.sql`): ogni notte il database cancella le richieste con l'ultimo contatto più vecchio di 12 mesi (moduli, telefonate, visite). Restano i clienti con un pacchetto e chi ha dato il consenso agli aggiornamenti. Anteprima senza cancellare: `select * from public.richieste_scadute();`.

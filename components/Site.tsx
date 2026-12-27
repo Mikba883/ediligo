@@ -30,8 +30,7 @@ export function TopBar({
   const banner: Promo | null = promo === true ? "valuta" : promo || null;
   const go: Cta = cta ?? (banner === "valuta" ? { href: "/valuta", label: "Inizia" } : INIZIA);
   const links = [
-    { href: `${home}#servizi`, label: "Servizi" },
-    { href: `${home}#prezzi`, label: "Prezzi" },
+    { href: `${home}#servizi`, label: "Come funziona" },
     { href: `${home}#domande`, label: "Domande" },
     { href: "/compra-casa", label: "Trova casa" },
     { href: "/professionisti", label: "Professionisti" },

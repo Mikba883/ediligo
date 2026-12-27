@@ -1,6 +1,7 @@
 import { Ingresso } from "@/components/Ingresso";
+import type { Vista } from "@/lib/ingresso";
 
-// Area riservata senza sessione: hai già un account o ne crei uno? Vedi components/Ingresso.tsx.
-export function AreaLogin({ off, signup }: { off: boolean; signup?: "compra" }) {
-  return <Ingresso off={off} buyer={signup === "compra"} />;
+// Area riservata senza sessione. Senza vista (Accedi dal sito) si chiede prima: vuoi vendere o comprare casa?
+export function AreaLogin({ off, vista }: { off: boolean; vista?: Vista }) {
+  return <Ingresso off={off} vista={vista} />;
 }

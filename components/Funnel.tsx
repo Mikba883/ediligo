@@ -181,11 +181,14 @@ export function Funnel({
   initialAddress,
   initialMode,
   initialUrl,
+  casa,
 }: {
   packageId?: string;
   initialAddress?: string;
   initialMode?: string;
   initialUrl?: string;
+  /** dall'area di chi vende: la casa da valutare, oppure "nuova" */
+  casa?: string;
 }) {
   const startFromAddress = Boolean(initialAddress && initialAddress.trim().length >= 4 && /\d/.test(initialAddress));
   const initialLink = initialUrl ? parseListingUrl(initialUrl) : null;
@@ -459,7 +462,7 @@ export function Funnel({
       const res = await fetch("/api/casa/salva", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ house: houseData(), payload: { ...payload(), timing: t } }),
+        body: JSON.stringify({ house: houseData(), payload: { ...payload(), timing: t }, propertyId: casa && casa !== "nuova" ? casa : undefined }),
       });
       const json = await res.json().catch(() => ({}));
       if (res.status === 401) {
@@ -474,8 +477,8 @@ export function Funnel({
         // sessionStorage non disponibile: il report si riprende da "La mia casa"
       }
       if (typeof json.propertyId === "string") {
-        // Nuova casa: ognuna ha il suo piano, quindi si apre subito l'offerta anche qui.
-        window.location.assign(`/area/offerta?c=${json.propertyId}`);
+        // Dall'area si torna a "Valuta" con il risultato. Altrimenti è una casa nuova: ognuna ha il suo piano, si apre l'offerta.
+        window.location.assign(casa ? `/area/valuta?fatta=${json.propertyId}` : `/area/offerta?c=${json.propertyId}`);
         return;
       }
       setIndex(flow.indexOf("result"));
@@ -676,7 +679,7 @@ export function Funnel({
         ) : (
           <Stepper phases={stepperPhases} current={phaseIndex} />
         )}
-        <Link href="/" className="icon-btn" aria-label="Esci">
+        <Link href={casa ? "/area/valuta" : "/"} className="icon-btn" aria-label="Esci">
           <Icon name="close" />
         </Link>
       </div>
