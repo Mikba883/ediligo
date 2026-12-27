@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { CodiceInput } from "@/components/CodiceInput";
 import { Confronto } from "@/components/Confronto";
 import { Icon } from "@/components/Icon";
 import { AppPromo } from "@/components/AppPromo";
@@ -163,14 +164,17 @@ export default function Home() {
             <h1>
               Vendi casa <span className="soft">senza agenzia</span>
             </h1>
-            <p className="sub">
-              Documenti controllati, proposta guidata, carte pronte per il notaio. Anticipi {euro(unico.price)} e ti tornano indietro
-              quando chi compra firma il preliminare.
+            <p className="chb-prezzo">
+              <strong className="chb-gratis">Gratis*</strong> per chi vende
             </p>
+            <p className="sub">Documenti controllati, proposta guidata, carte pronte per il notaio.</p>
             <Link href={CONSULENZA.href} className="btn btn-blue btn-lg">
               Inizia la consulenza gratuita
             </Link>
-            <p className="chb-note">Prima ti chiamiamo, gratis. Decidi dopo.</p>
+            <p className="chb-note">
+              * Anticipi {euro(unico.price)}: ti tornano indietro quando chi compra firma il preliminare. Se non si arriva al
+              preliminare, restano a Ediligo.
+            </p>
           </div>
         </section>
 
@@ -361,6 +365,23 @@ export default function Home() {
             <p className="small muted plan-excluded">
               I {euro(unico.price)} tornano solo se si arriva alla firma del preliminare. {unico.excluded}
             </p>
+          </div>
+        </section>
+
+        <section className="section section-tight" id="trova-casa" aria-labelledby="trova-title">
+          <div className="wrap">
+            <div className="trova">
+              <div>
+                <h2 id="trova-title">Cerchi casa?</h2>
+                <p className="sub">Scrivi il codice che trovi nell&apos;annuncio Ediligo e apri la casa.</p>
+              </div>
+              <form action="/compra-casa" method="get">
+                <CodiceInput id="home-codice" label="Codice dell'annuncio: quattro lettere o numeri dopo ED" />
+                <Link href="/compra-casa" className="trova-link">
+                  Non hai un codice? Scopri come si compra
+                </Link>
+              </form>
+            </div>
           </div>
         </section>
 

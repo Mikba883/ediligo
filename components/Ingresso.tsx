@@ -6,23 +6,30 @@ import { AccountLogin } from "@/components/AccountLogin";
 import { BuyerSignup } from "@/components/BuyerSignup";
 import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
-import { isKnown } from "@/lib/ingresso";
+import { isKnown, saveVista, type Vista } from "@/lib/ingresso";
 
 // L'ingresso nell'app, una scelta per schermata:
-// 1. hai già un account (login con SMS) o sei nuovo? Chi è già entrato da questo dispositivo parte dal login;
-// 2. se sei nuovo: vendi (questionario della consulenza) o compri (modulo qui sotto). L'account nasce lì.
-// Se il numero del login non ha un account, dopo il codice si passa da soli al punto 2.
-type View = "scelta" | "login" | "nuovo" | "compra";
+// 1. vuoi vendere o comprare casa? (si salta se la pagina lo dice già);
+// 2. hai già un account (login con SMS) o sei nuovo? Chi è già entrato da questo dispositivo va dritto al login;
+// 3. se sei nuovo: chi vende fa le domande della consulenza, chi compra il modulo qui sotto. L'account nasce lì.
+// Se il numero del login non ha un account, dopo il codice si passa da soli al punto 3.
+type View = "vista" | "scelta" | "login" | "nuovo";
 
-export function Ingresso({ off, buyer }: { off: boolean; buyer: boolean }) {
-  const [view, setView] = useState<View>("scelta");
+const TESTI = {
+  vendi: { title: "Vendi casa", sub: "La tua casa, i documenti e chi vuole visitarla, in un posto solo.", nuovo: "Gratis: qualche domanda sulla casa e sei dentro" },
+  compra: { title: "Compra casa", sub: "Le case che hai visto e le tue visite, in un posto solo.", nuovo: "Gratis: ci dici cosa cerchi, un minuto" },
+} as const;
+
+export function Ingresso({ off, vista: fissa }: { off: boolean; vista?: Vista }) {
+  const [vista, setVista] = useState<Vista>(fissa ?? "vendi");
+  const [view, setView] = useState<View>(fissa ? "scelta" : "vista");
   const [unknown, setUnknown] = useState(false);
   const title = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
 
   useEffect(() => {
-    if (isKnown()) setView("login");
-  }, []);
+    if (fissa && isKnown()) setView("login");
+  }, [fissa]);
   useEffect(() => {
     if (moved.current) {
       window.scrollTo(0, 0);
@@ -35,6 +42,13 @@ export function Ingresso({ off, buyer }: { off: boolean; buyer: boolean }) {
     setUnknown(notFound);
     setView(v);
   };
+  // La scelta si ricorda: dopo il login si apre la vista giusta.
+  const scegli = (v: Vista) => {
+    setVista(v);
+    saveVista(v);
+    go(isKnown() ? "login" : "scelta");
+  };
+  const t = TESTI[vista];
 
   if (off)
     return (
@@ -44,37 +58,27 @@ export function Ingresso({ off, buyer }: { off: boolean; buyer: boolean }) {
       </Frame>
     );
 
-  if (view === "login")
+  if (view === "vista")
     return (
-      <Frame onBack={() => go("scelta")}>
-        <AccountLogin onNew={(verified) => go("nuovo", verified)} />
-      </Frame>
-    );
-
-  if (view === "nuovo")
-    return (
-      <Frame onBack={() => go("scelta")}>
+      <Frame>
         <h1 ref={title} tabIndex={-1}>
-          Cosa vuoi fare?
+          Vuoi vendere o comprare casa?
         </h1>
-        <p className="sub">
-          {unknown ? "Questo numero non ha ancora un account: lo creiamo adesso. " : ""}Potrai fare anche l&apos;altra cosa quando vuoi, con lo
-          stesso account.
-        </p>
-        <div className="ing-list">
-          <Link href="/consulenza" className="ing-opt">
+        <p className="sub">Ti apriamo la parte giusta. Puoi cambiare quando vuoi, dal tuo account.</p>
+        <div className="ing-list ing-vista">
+          <button type="button" className="ing-opt" onClick={() => scegli("vendi")}>
             <Ico name="home" />
             <span>
-              <strong>Vendere casa</strong>
-              <small>Qualche domanda sulla casa, poi sei dentro</small>
+              <strong>Voglio vendere</strong>
+              <small>La tua casa, i documenti, chi l&apos;ha vista</small>
             </span>
             <Icon name="chevron" size={20} />
-          </Link>
-          <button type="button" className="ing-opt" onClick={() => go("compra")}>
-            <Ico name="bag" />
+          </button>
+          <button type="button" className="ing-opt" onClick={() => scegli("compra")}>
+            <Ico name="search" />
             <span>
-              <strong>Comprare casa</strong>
-              <small>Ci dici cosa cerchi, un minuto</small>
+              <strong>Voglio comprare</strong>
+              <small>Codici, case viste, visite chieste</small>
             </span>
             <Icon name="chevron" size={20} />
           </button>
@@ -82,27 +86,51 @@ export function Ingresso({ off, buyer }: { off: boolean; buyer: boolean }) {
       </Frame>
     );
 
-  if (view === "compra")
+  if (view === "login")
     return (
-      <Frame wide onBack={() => go("nuovo")}>
+      <Frame onBack={() => go(fissa ? "scelta" : "vista")}>
+        <AccountLogin vista={vista} onNew={(verified) => go("nuovo", verified)} />
+      </Frame>
+    );
+
+  if (view === "nuovo" && vista === "compra")
+    return (
+      <Frame wide onBack={() => go("scelta")}>
         <h1 ref={title} tabIndex={-1}>
           Che casa cerchi?
         </h1>
-        <p className="sub">Il proprietario vede queste risposte solo quando gli chiedi una visita.</p>
+        <p className="sub">
+          {unknown ? "Questo numero non ha ancora un account: lo creiamo adesso. " : ""}Il proprietario vede queste risposte solo quando gli
+          chiedi una visita.
+        </p>
         <div className="ing-form">
           <BuyerSignup mode="signup" onExists={() => go("login")} />
         </div>
       </Frame>
     );
 
+  if (view === "nuovo")
+    return (
+      <Frame onBack={() => go("scelta")}>
+        <h1 ref={title} tabIndex={-1}>
+          Partiamo dalla tua casa
+        </h1>
+        <p className="sub">
+          {unknown ? "Questo numero non ha ancora un account: lo creiamo adesso. " : ""}Rispondi a qualche domanda, due minuti. Alla fine
+          entri nella tua area e ti chiamiamo noi, gratis.
+        </p>
+        <Link href="/consulenza" className="btn btn-blue btn-lg ing-go">
+          Inizia
+        </Link>
+      </Frame>
+    );
+
   return (
-    <Frame>
+    <Frame onBack={fissa ? undefined : () => go("vista")}>
       <h1 ref={title} tabIndex={-1}>
-        Entra in Ediligo
+        {t.title}
       </h1>
-      <p className="sub">
-        {buyer ? "Le case che hai visto e le tue richieste di visita, in un posto solo." : "La tua casa, i documenti e le visite, in un posto solo."}
-      </p>
+      <p className="sub">{t.sub}</p>
       <div className="ing-list">
         <button type="button" className="ing-opt is-main" onClick={() => go("login")}>
           <Ico name="user" />
@@ -116,7 +144,7 @@ export function Ingresso({ off, buyer }: { off: boolean; buyer: boolean }) {
           <Ico name="plus" />
           <span>
             <strong>Crea un account</strong>
-            <small>Gratis, per vendere o comprare</small>
+            <small>{t.nuovo}</small>
           </span>
           <Icon name="chevron" size={20} />
         </button>

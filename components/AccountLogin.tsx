@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { Caricamento } from "@/components/Caricamento";
-import { markKnown, savePhone, savedPhone } from "@/lib/ingresso";
+import { markKnown, savePhone, savedPhone, type Vista } from "@/lib/ingresso";
 
 // Accesso con il cellulare: niente password, arriva un codice via SMS.
-// Senza onNew (area /casa) il testo rimanda alla valutazione. Con onNew (ingresso di /area): cosa fare se il numero è nuovo.
-export function AccountLogin({ onNew }: { onNew?: (justVerified: boolean) => void } = {}) {
+// vista: cosa si trova dopo il login, per il testo. Senza onNew (area /casa) il testo rimanda alla valutazione. Con onNew (ingresso di /area): cosa fare se il numero è nuovo.
+export function AccountLogin({ onNew, vista }: { onNew?: (justVerified: boolean) => void; vista?: Vista } = {}) {
   const router = useRouter();
   const [phone, setPhone] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -74,7 +74,7 @@ export function AccountLogin({ onNew }: { onNew?: (justVerified: boolean) => voi
 
   return (
     <div className="login-card">
-      {entering && <Caricamento title="Stai entrando" lines={["Codice giusto, apriamo la tua area…", "Carichiamo i tuoi immobili…"]} />}
+      {entering && <Caricamento title="Stai entrando" lines={["Codice giusto, apriamo la tua area…", vista === "compra" ? "Carichiamo le case che hai visto…" : "Carichiamo i tuoi immobili…"]} />}
       {onNew ? (
         <>
           <h1>Bello rivederti</h1>

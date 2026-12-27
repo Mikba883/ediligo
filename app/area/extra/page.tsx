@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 export default async function ExtraPage({ searchParams }: { searchParams: Promise<{ c?: string }> }) {
   const sp = await searchParams;
   const d = await loadCasa(sp.c);
-  if (d === "off" || !d) return <AreaLogin off={d === "off"} />;
+  if (d === "off" || !d) return <AreaLogin off={d === "off"} vista="vendi" />;
 
   return (
     <AppShell d={d} tab="vendi" back={{ href: "/area", label: "Torna ai tuoi immobili" }} title="Servizi extra">

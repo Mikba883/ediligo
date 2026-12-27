@@ -336,7 +336,7 @@ export function Consulenza() {
               </p>
               <div className="q-actions">
                 {/* Numero nuovo: sei già dentro (sessione aperta). Numero già registrato: l'area ti chiede di accedere. */}
-                <Link href={sent === "nuovo" ? "/area?nuovo=1" : "/area"} className="btn btn-blue btn-lg">
+                <Link href={sent === "nuovo" ? "/area?nuovo=1" : "/area?vista=vendi"} className="btn btn-blue btn-lg">
                   Vai alla tua area riservata <Icon name="arrow" size={18} />
                 </Link>
               </div>

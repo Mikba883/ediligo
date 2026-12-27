@@ -31,8 +31,8 @@ const DOC_STATE = {
 export default async function CasaInVendita({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const d = await loadCasa();
-  if (d === "off" || !d) return <AreaLogin off={d === "off"} signup="compra" />;
-  const back = { href: "/area/compra", label: "Torna a Compra" };
+  if (d === "off" || !d) return <AreaLogin off={d === "off"} vista="compra" />;
+  const back = { href: "/area/compra", label: "Torna alla ricerca" };
 
   const p = await getListing(id);
   if (!p)
@@ -71,7 +71,12 @@ export default async function CasaInVendita({ params }: { params: Promise<{ id: 
   ].filter(Boolean) as { k: string; v: string }[];
 
   return (
-    <AppShell d={d} tab="compra" back={back} title="Casa in vendita">
+    <AppShell
+      d={d}
+      tab={mine ? "interessati" : "viste"}
+      back={mine ? { href: `/area/casa/${p.id}/visitatori`, label: "Torna a chi l'ha vista" } : back}
+      title="Casa in vendita"
+    >
       {mine && (
         <div className="area-welcome" role="status">
           <Icon name="user" size={20} />

@@ -7,6 +7,6 @@ export const dynamic = "force-dynamic";
 
 export default async function PropostaRedirect({ searchParams }: { searchParams: Promise<{ c?: string }> }) {
   const d = await loadCasa((await searchParams).c);
-  if (d === "off" || !d) return <AreaLogin off={d === "off"} />;
+  if (d === "off" || !d) return <AreaLogin off={d === "off"} vista="vendi" />;
   redirect(d.active ? `/area/casa/${d.active.id}/proposta` : "/area");
 }

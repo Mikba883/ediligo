@@ -34,7 +34,7 @@ export default async function CasaPage({
 }) {
   const { id } = await params;
   const d = await loadCasa(id);
-  if (d === "off" || !d) return <AreaLogin off={d === "off"} />;
+  if (d === "off" || !d) return <AreaLogin off={d === "off"} vista="vendi" />;
   const p = d.active;
   if (!p || p.id !== id) notFound();
   const { states, current } = await houseState(d.account.id, p);

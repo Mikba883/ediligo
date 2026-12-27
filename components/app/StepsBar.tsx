@@ -3,7 +3,7 @@ import { Icon } from "@/components/Icon";
 import { STEPS, type StepId, type StepState } from "@/lib/vendita";
 
 // Dentro un immobile, sul telefono, la barra in basso diventa quella dei 5 passi della vendita.
-// Per tornare a Vendi / Compra / Account c'è la freccia in alto. Studio: docs/studio-menu-immobile.md
+// Per tornare al menu dell'app c'è la freccia in alto. Studio: docs/studio-menu-immobile.md
 export type StepsNav = { propertyId: string; open: StepId | null; states: StepState[]; current: StepId };
 
 export function StepsBar({ nav }: { nav: StepsNav }) {

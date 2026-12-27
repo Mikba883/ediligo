@@ -17,3 +17,12 @@ export const isKnown = () => safe(() => localStorage.getItem(KNOWN) === "1", fal
 
 export const savePhone = (phone: string) => safe(() => sessionStorage.setItem(PHONE, phone), undefined);
 export const savedPhone = () => safe(() => sessionStorage.getItem(PHONE) ?? "", "");
+
+// La vista dell'app: chi vende e chi compra hanno due menu diversi. Il ricordo sta in un cookie, così lo legge anche il server.
+export type Vista = "vendi" | "compra";
+export const VISTA_COOKIE = "ediligo_vista";
+export const VISTA_HOME: Record<Vista, string> = { vendi: "/area?vista=vendi", compra: "/area/compra" };
+export const saveVista = (v: Vista) =>
+  safe(() => {
+    document.cookie = `${VISTA_COOKIE}=${v}; path=/; max-age=31536000; samesite=lax`;
+  }, undefined);

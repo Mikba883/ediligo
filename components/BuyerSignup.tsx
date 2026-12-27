@@ -10,7 +10,7 @@ import { BUDGET, MUTUO, TEMPI, type BuyerInput } from "@/lib/compratori-opzioni"
 
 // Il modulo di chi compra.
 // mode "signup" (pagina Trova casa): nome, cellulare, email, privacy e le tre domande; nasce l'account e si entra nell'app.
-// mode "profile" (tab Compra, già dentro): solo le domande, per completare o cambiare il profilo.
+// mode "profile" (tab Cosa cerchi, già dentro): solo le domande, per completare o cambiare il profilo.
 type Opt = readonly { id: string; label: string }[];
 
 function Chips({ name, label, list, value, onChange }: { name: string; label: string; list: Opt; value: string; onChange: (v: string) => void }) {
@@ -115,7 +115,7 @@ export function BuyerSignup({
         </span>
         <div>
           <strong>Questo numero ha già un account Ediligo.</strong>
-          <p>Entra con il cellulare: ti mandiamo un codice via SMS e trovi tutto nella sezione Compra.</p>
+          <p>Entra con il cellulare: ti mandiamo un codice via SMS e trovi le case che hai visto.</p>
           <Link href={exists} className="btn btn-blue">
             Entra con il cellulare <Icon name="arrow" size={16} />
           </Link>
@@ -128,7 +128,7 @@ export function BuyerSignup({
       {busy && signup && (
         <Caricamento
           title="Creiamo il tuo account"
-          lines={["Salviamo cosa cerchi…", "Prepariamo il tuo profilo…", "Apriamo la sezione Compra…"]}
+          lines={["Salviamo cosa cerchi…", "Prepariamo il tuo profilo…", "Apriamo la tua app…"]}
         />
       )}
       {signup && (

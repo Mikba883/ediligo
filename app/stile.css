@@ -1497,3 +1497,261 @@ section.portals {
 .acc-list li:has(> .btn) > a {
   flex: 1 1 100%;
 }
+
+/* ---------- Due viste, "Trova casa" e codice facile (27 dicembre 2026) ---------- */
+.app-tabs {
+  grid-template-columns: repeat(4, 1fr);
+}
+.app-tabs .app-tab {
+  white-space: nowrap;
+  font-size: clamp(0.68rem, 3vw, 0.8125rem);
+}
+@media (min-width: 1000px) {
+  .app-tabs {
+    grid-template-columns: 1fr;
+  }
+  .app-tabs .app-tab {
+    font-size: var(--t-m);
+  }
+}
+
+/* "Trova casa" nel menu si vede come un pulsante */
+.topnav a.topnav-buy {
+  padding: 0.62rem 1.1rem;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.topbar.is-over:not(.is-solid) .topnav a.topnav-buy {
+  background: rgba(0, 35, 29, 0.35);
+}
+@media (max-width: 480px) {
+  .topnav a.topnav-buy {
+    padding: 0.5rem 0.8rem;
+  }
+}
+
+/* Apertura della home: quanto costa a chi vende */
+.chb-prezzo {
+  margin-top: 1rem;
+  color: var(--ink);
+  font-size: clamp(1.25rem, 5.4vw, 1.6rem);
+  font-weight: 700;
+}
+.chb-gratis {
+  padding: 0.05rem 0.5rem;
+  border-radius: 0.35rem;
+  background: var(--blue);
+  color: var(--ink);
+  font-weight: 800;
+}
+.chb-note {
+  line-height: 1.45;
+}
+
+/* Il codice dell'annuncio: ED- e quattro caselle */
+.codice {
+  display: grid;
+  gap: 0.8rem;
+}
+.codice-campo {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto repeat(4, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(0.35rem, 1.6vw, 0.6rem);
+  max-width: 440px;
+}
+.codice-ed {
+  color: var(--ink);
+  font-size: clamp(1.5rem, 7vw, 2.1rem);
+  font-weight: 800;
+}
+.codice-box {
+  display: grid;
+  place-items: center;
+  height: clamp(3.6rem, 17vw, 4.6rem);
+  border: 2px solid #8fa8a1;
+  border-radius: var(--r-s);
+  background: #fff;
+  color: var(--ink);
+  font-size: clamp(1.7rem, 8vw, 2.3rem);
+  font-weight: 800;
+}
+.codice-box.is-full {
+  border-color: var(--ink);
+}
+.codice-box.is-now {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 4px var(--blue);
+}
+.codice-campo input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 1.5rem;
+  cursor: text;
+}
+.codice-campo input::selection {
+  background: transparent;
+}
+.codice-btn {
+  gap: 0.5rem;
+  max-width: 440px;
+  background: var(--ink);
+  color: #fff;
+}
+.codice-btn:hover {
+  background: #003a31;
+}
+
+/* Pagina "Trova casa": il codice è la prima cosa */
+.bh-code {
+  max-width: none;
+  margin-top: 1.4rem;
+  padding: clamp(1.1rem, 4vw, 1.8rem);
+  border: 0;
+  border-radius: var(--r-l);
+  background: var(--mint);
+}
+.bh-code label strong {
+  display: block;
+  font-size: var(--t-l);
+}
+.bh-code label small {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: var(--t-m);
+  font-weight: 500;
+}
+.bh-code label {
+  margin-bottom: 1rem;
+}
+.bh-code-note {
+  align-items: flex-start;
+}
+.bh-code-note svg {
+  flex: none;
+  margin-top: 0.2rem;
+}
+.bh-code-note.is-err {
+  color: var(--rose-ink);
+  font-weight: 600;
+}
+.trova {
+  display: grid;
+  gap: 1.4rem;
+  padding: clamp(1.4rem, 5vw, 3rem);
+  border-radius: var(--r-l);
+  background: var(--mint);
+}
+.trova .sub {
+  margin: 0.6rem 0 0;
+}
+.trova-link {
+  display: inline-block;
+  margin-top: 0.9rem;
+  color: var(--ink);
+  font-weight: 600;
+}
+@media (min-width: 900px) {
+  .trova {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 3rem;
+  }
+}
+
+/* Account: vendo o compro */
+.vista-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+  margin: 1.4rem 0 0.4rem;
+}
+.vista-switch button {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 0.15rem;
+  padding: 1rem;
+  border: 2px solid var(--app-gray-2);
+  border-radius: var(--r-m);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.vista-switch button strong {
+  margin-top: 0.35rem;
+}
+.vista-switch button small {
+  color: var(--app-muted);
+}
+.vista-switch button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+.vista-switch button[aria-pressed="true"] small {
+  color: #d6ece4;
+}
+.vista-switch[aria-busy="true"] {
+  opacity: 0.6;
+}
+
+/* Valuta */
+.val-list {
+  display: grid;
+  gap: 0.9rem;
+  margin: 1.2rem 0;
+  padding: 0;
+  list-style: none;
+}
+.val-card {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1.3rem;
+  border-radius: var(--r-l);
+  background: var(--app-gray);
+}
+.val-card.is-done {
+  background: var(--mint);
+}
+.val-casa,
+.val-ok {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+}
+.val-num {
+  font-size: clamp(1.9rem, 8vw, 2.8rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.val-num.is-off {
+  font-size: var(--t-l);
+  letter-spacing: 0;
+}
+.val-azioni {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.7rem;
+}
+.riga-nuovi {
+  color: var(--ink);
+}
+.ing-go {
+  margin-top: 1.4rem;
+}

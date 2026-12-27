@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { AreaLogin } from "@/components/AreaLogin";
 import { InstallInvite } from "@/components/InstallApp";
 import { Icon } from "@/components/Icon";
 import { isPremium, planLabel } from "@/lib/area";
 import { houseName, loadCasa } from "@/lib/casa-data";
+import { VISTA_HOME } from "@/lib/ingresso";
 import { mappaMissing } from "@/lib/mappa-casa";
 import { euro, unico } from "@/lib/site";
 import { comuneOf, fotoCasa, houseState, mappaCasa, OFFERTA_IMG, STEPS } from "@/lib/vendita";
+import { vistaDi } from "@/lib/vista";
 
-// Tab "Vendi", come la home di un'app: le schede dei tuoi immobili con la foto (quello della consulenza c'è già),
+// Tab "La tua casa" (vista di chi vende), come la home di un'app: le schede dei tuoi immobili con la foto (quello della consulenza c'è già),
 // i servizi in riquadri colorati e, in fondo, "Aggiungi un immobile" (in alto solo per chi non ne ha ancora). Tocchi la scheda e si aprono i 5 passi.
 
 export const metadata: Metadata = {
@@ -27,10 +30,12 @@ const TILES = [
   { step: "proposta", title: "Proposta", text: "Quando arriva l'offerta", img: STEPS[3].img },
 ] as const;
 
-export default async function VendiPage({ searchParams }: { searchParams: Promise<{ nuovo?: string }> }) {
+export default async function VendiPage({ searchParams }: { searchParams: Promise<{ nuovo?: string; vista?: string }> }) {
   const sp = await searchParams;
   const d = await loadCasa();
   if (d === "off" || !d) return <AreaLogin off={d === "off"} />;
+  // Chi l'ultima volta comprava riparte da lì. Il menu e i link di chi vende passano ?vista=vendi.
+  if (!sp.nuovo && sp.vista !== "vendi" && (await vistaDi(d)) === "compra") redirect(VISTA_HOME.compra);
 
   const first = d.account.name?.split(" ")[0];
   const cards = await Promise.all(d.properties.map(async (p) => ({ p, s: await houseState(d.account.id, p) })));

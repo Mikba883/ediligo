@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BuyerSignup } from "@/components/BuyerSignup";
+import { CodiceInput } from "@/components/CodiceInput";
 import { Icon } from "@/components/Icon";
 import { Sigillo } from "@/components/Sigillo";
 import { Footer, TopBar } from "@/components/Site";
@@ -11,7 +12,7 @@ import { sessionPhone } from "@/lib/session";
 import { agencyRate, euro, quotaAcquirente, vatRate } from "@/lib/site";
 
 // "Trova casa": la pagina per chi vuole comprare. I vantaggi di Ediligo, il codice dell'annuncio e la registrazione.
-// Dopo la registrazione si entra nell'app, nella sezione Compra.
+// Dopo la registrazione si entra nell'app, nella vista di chi compra.
 
 export const metadata: Metadata = {
   title: "Trova casa a Milano dal proprietario, senza provvigione — Ediligo",
@@ -54,34 +55,31 @@ export default async function TrovaCasa({ searchParams }: { searchParams: Promis
               <h1>
                 Compra casa dal proprietario. Senza provvigione
               </h1>
-              <p className="sub">
-                Le case Ediligo a Milano e nella Città metropolitana hanno i documenti già controllati da un tecnico. Inserisci il codice
-                dell&apos;annuncio e vedi tutto prima della visita.
-              </p>
-
               <form className="bh-code" action={loggedIn ? "/area/compra" : "/compra-casa"} method="get">
-                <label htmlFor="bh-codice">Hai il codice di un annuncio?</label>
-                <div className="bh-code-row">
-                  <input
-                    id="bh-codice"
-                    name="codice"
-                    className="ann-plate"
-                    placeholder="ED-4K7P"
-                    defaultValue={codice ?? ""}
-                    autoCapitalize="characters"
-                    autoComplete="off"
-                    maxLength={8}
-                  />
-                  <button className="btn btn-blue">
-                    <Icon name="search" size={16} /> Apri
-                  </button>
-                </div>
+                <label htmlFor="bh-codice">
+                  <strong>Scrivi il codice della casa</strong>
+                  <small>Lo trovi nel testo dell&apos;annuncio. ED c&apos;è già, mancano quattro caratteri.</small>
+                </label>
+                <CodiceInput id="bh-codice" initial={codice ?? sp.codice?.slice(0, 12)} label="Codice dell'annuncio: quattro lettere o numeri dopo ED" />
+                {sp.codice && !codice && (
+                  <p className="bh-code-note is-err" role="alert">
+                    <Icon name="alert" size={15} /> Dopo ED servono quattro lettere o numeri. Controlla il codice e riprova.
+                  </p>
+                )}
                 {codice && !loggedIn && (
                   <p className="bh-code-note" role="status">
-                    <Icon name="lock" size={14} /> Registrati gratis qui sotto per aprire la casa <strong>{codice}</strong>.
+                    <Icon name="lock" size={14} />
+                    <span>
+                      <a href="#registrati">Registrati gratis</a> per aprire la casa <strong>{codice}</strong>.
+                    </span>
                   </p>
                 )}
               </form>
+
+              <p className="sub">
+                Le case Ediligo a Milano e nella Città metropolitana hanno i documenti già controllati da un tecnico. Con il codice vedi tutto
+                prima della visita.
+              </p>
 
               <div className="bh-hero-cta">
                 {loggedIn ? (
@@ -159,12 +157,12 @@ export default async function TrovaCasa({ searchParams }: { searchParams: Promis
               <h2 id="bh-reg-title">{loggedIn ? "Sei già dentro" : "Registrati gratis"}</h2>
               <p className="sub">
                 {loggedIn
-                  ? "Apri l'app nella sezione Compra: lì inserisci i codici e vedi le tue case."
+                  ? "Apri l'app nella vista di chi compra: lì inserisci i codici e vedi le tue case."
                   : "Un minuto. Ci dici cosa cerchi, così il proprietario sa chi sei quando chiedi una visita. Poi entri subito nell'app."}
               </p>
               <ul className="bh-reg-list">
                 <li>
-                  <Icon name="check" size={16} stroke={3} /> Niente costi per chi compra
+                  <Icon name="check" size={16} stroke={3} /> Cercare e visitare è gratis: {euro(quotaAcquirente)} solo se firmi il preliminare
                 </li>
                 <li>
                   <Icon name="check" size={16} stroke={3} /> I tuoi contatti vanno al proprietario solo se chiedi la visita
@@ -177,7 +175,7 @@ export default async function TrovaCasa({ searchParams }: { searchParams: Promis
             <div className="bh-reg-card">
               {loggedIn ? (
                 <Link href="/area/compra" className="btn btn-blue btn-lg bs-submit">
-                  Apri la sezione Compra <Icon name="arrow" size={18} />
+                  Apri la tua app <Icon name="arrow" size={18} />
                 </Link>
               ) : (
                 <BuyerSignup mode="signup" codice={codice} />
