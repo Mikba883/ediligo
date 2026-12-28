@@ -10,6 +10,7 @@ import { listNotes, loadContact } from "@/lib/admin-db";
 import { sourceLabel } from "@/lib/admin-labels";
 import { fmtPhone } from "@/lib/area";
 import { listChat } from "@/lib/chat-db";
+import { MUTUO, TEMPI, labelOf as labelCompra } from "@/lib/compratori-opzioni";
 import { QUESTIONS, labelOf } from "@/lib/consulenza";
 
 import { euro, unico } from "@/lib/site";
@@ -30,6 +31,15 @@ function answersOf(survey: unknown): { q: string; a: string }[] {
     ["note", "Note"],
   ].flatMap(([k, q]) => (s.professione && typeof s[k] === "string" && s[k] ? [{ q, a: s[k] as string }] : []));
   if (pro.length) return pro;
+  // Chi ha chiamato la segretaria virtuale senza trovare la casa.
+  if (typeof s.cerca === "string") {
+    return [
+      { q: "Cosa cerca", a: s.cerca },
+      { q: "Budget", a: typeof s.budget === "string" ? s.budget : null },
+      { q: "Mutuo", a: labelCompra(MUTUO, s.mutuo as string | null) },
+      { q: "Tempi", a: labelCompra(TEMPI, s.tempi as string | null) },
+    ].flatMap(({ q, a }) => (a ? [{ q, a }] : []));
+  }
   return QUESTIONS.filter((q) => s[q.id] !== undefined).map((q) => {
     const v = s[q.id];
     return { q: q.title, a: (Array.isArray(v) ? v : [v]).map((x) => labelOf(q.id, String(x))).join(", ") };

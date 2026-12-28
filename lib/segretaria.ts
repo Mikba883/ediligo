@@ -1,8 +1,8 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { MUTUO, TEMPI, pick } from "@/lib/compratori-opzioni";
 
-// Segretaria virtuale (ElevenLabs): le due cose che può fare sul sito sono cercare una casa in vendita e lasciare
-// la richiesta di chi chiama. Ogni chiamata porta la chiave SEGRETARIA_SECRET: senza, il servizio è spento.
+// Segretaria virtuale (ElevenLabs): sul sito può cercare una casa in vendita, lasciare la richiesta di chi chiama
+// e, se la casa non si trova, lasciare il contatto a noi. Ogni chiamata porta la chiave SEGRETARIA_SECRET: senza, il servizio è spento.
 
 const hash = (s: string) => createHash("sha256").update(s).digest();
 export function isSegretaria(req: Request): boolean {
@@ -40,6 +40,64 @@ export function matchStreet(said: string, address: string | null, comune: string
   const street = words(address?.split(",")[0]);
   const all = [...street, ...words(address), ...words(comune)];
   return ask.some((w) => street.some((s) => same(w, s))) && ask.every((w) => all.some((s) => same(w, s)));
+}
+
+// Quando la ricerca precisa non trova niente: basta l'ultima parola della via ("Giuseppe Garibaldi" trova "Via Garibaldi").
+// Può sbagliare casa, quindi la segretaria deve sempre farsi confermare la via.
+export function maybeStreet(said: string, address: string | null): boolean {
+  const last = words(streetName(address)).at(-1); // senza "scala B" e simili
+  return Boolean(last) && words(said).some((w) => same(w, last!));
+}
+
+// La via senza il numero civico, che non si dice mai a chi chiama. "Via 20 Settembre 5" resta "Via 20 Settembre".
+export function streetName(address: string | null): string | null {
+  const out: string[] = [];
+  for (const t of (address?.split(",")[0] ?? "").split(/\s+/).filter(Boolean)) {
+    if (/^\d/.test(t) && words(out.join(" ")).length) break;
+    out.push(t);
+  }
+  return out.join(" ").replace(/\s+(n\.?|nr\.?|num\.?|numero|civico)$/i, "") || null;
+}
+
+// ---------- Trovare la casa da come la descrive ----------
+
+export type Wanted = { comune: string; zona: string; prezzo: number | null; locali: number | null };
+export type Described = { comune: string | null; address: string | null; testo: string; prezzo: number | null; locali: number | null };
+
+const num = (v: unknown, min: number, max: number) => {
+  const n = typeof v === "string" ? Number(v.replace(/[^\d]/g, "") || NaN) : v;
+  return typeof n === "number" && n >= min && n <= max ? n : null;
+};
+export const parseWanted = (b: Record<string, unknown>): Wanted => ({
+  comune: typeof b.comune === "string" ? b.comune.slice(0, 60) : "",
+  zona: typeof b.zona === "string" ? b.zona.slice(0, 80) : "",
+  prezzo: num(b.prezzo, 10_000, 50_000_000),
+  locali: num(b.locali, 1, 30),
+});
+export const hasWanted = (w: Wanted) => Boolean(words(w.comune).length || words(w.zona).length || w.prezzo || w.locali);
+
+// Quanto una casa è lontana dalla descrizione (0 = uguale). null = non c'entra.
+// Comune e zona devono tornare; prezzo e locali sono indicativi, perché chi chiama va a memoria.
+export function farFrom(w: Wanted, h: Described): number | null {
+  const every = (ask: string, where: string) => {
+    const all = words(where);
+    return words(ask).every((x) => all.some((s) => same(x, s)));
+  };
+  if (!every(w.comune, h.comune ?? "")) return null;
+  // "zona" è una parola comune negli annunci: non deve bastare.
+  if (!every(w.zona.replace(/\b(zona|quartiere|vicino|metro)\b/gi, " "), `${h.address ?? ""} ${h.testo}`)) return null;
+  let far = 0;
+  if (w.prezzo) {
+    if (!h.prezzo) far += 1;
+    else if (h.prezzo > w.prezzo * 1.15 || h.prezzo < w.prezzo * 0.7) return null;
+    else far += Math.abs(h.prezzo - w.prezzo) / w.prezzo;
+  }
+  if (w.locali) {
+    if (!h.locali) far += 1;
+    else if (Math.abs(h.locali - w.locali) > 1) return null;
+    else far += Math.abs(h.locali - w.locali) * 0.5;
+  }
+  return far;
 }
 
 // ---------- La richiesta ----------
@@ -83,4 +141,15 @@ export function parseCall(b: Record<string, unknown>): CallInput | string {
     questions: text(b.domande, 500),
     offer: text(b.proposta, 120),
   };
+}
+
+// La casa non si trova: chi chiama lascia il contatto e cosa cerca, e lo richiamiamo noi.
+export type LostCall = Pick<CallInput, "conversation_id" | "name" | "phone" | "budget" | "mutuo" | "tempi"> & { cerca: string };
+export function parseLost(b: Record<string, unknown>): LostCall | string {
+  const call = parseCall(b);
+  if (typeof call === "string") return call;
+  const cerca = text(b.cerca, 500);
+  if (!cerca) return "Manca cosa cerca: scrivi la casa come l'ha descritta chi chiama.";
+  const { conversation_id, name, phone, budget, mutuo, tempi } = call;
+  return { conversation_id, name, phone, budget, mutuo, tempi, cerca };
 }
