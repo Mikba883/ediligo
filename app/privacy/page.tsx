@@ -50,7 +50,8 @@ export default function PrivacyPage() {
             <li>
               <strong>Chi riceve la richiesta:</strong> il proprietario della casa per cui chiami, che vede quello che hai
               detto di volergli far sapere e ti richiama. Può usare i tuoi contatti solo per quella vendita. Riceve anche
-              un SMS di avviso, senza i tuoi dati.
+              un SMS di avviso, senza i tuoi dati. Se non troviamo la casa e ci lasci il tuo numero, la richiesta arriva a
+              Ediligo, che ti richiama.
             </li>
             <li>
               <strong>Perché possiamo farlo:</strong> per rispondere alla tua richiesta (art. 6.1.b GDPR).
@@ -71,7 +72,8 @@ export default function PrivacyPage() {
 
           <h2>Quando vendi casa</h2>
           <p>
-            Il tuo nome, il tuo numero e il numero civico non vengono dati a chi chiama la segretaria virtuale. Usiamo il
+            Il tuo nome, il tuo numero e il numero civico non vengono dati a chi chiama la segretaria virtuale: può dire solo
+            la via e quello che c&apos;è nell&apos;annuncio. Usiamo il
             tuo cellulare anche per avvisarti con un SMS quando arriva una richiesta per la tua casa.
           </p>
 
