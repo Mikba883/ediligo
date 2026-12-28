@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AccountLogin } from "@/components/AccountLogin";
 import { BuyerSignup } from "@/components/BuyerSignup";
@@ -20,9 +21,23 @@ const TESTI = {
   compra: { title: "Compra casa", sub: "Le case che hai visto e le tue visite, in un posto solo.", nuovo: "Gratis: ci dici cosa cerchi, un minuto" },
 } as const;
 
-export function Ingresso({ off, vista: fissa }: { off: boolean; vista?: Vista }) {
+type Props = {
+  off: boolean;
+  vista?: Vista;
+  /** la casa da aprire appena dentro */
+  codice?: string | null;
+  /** si parte dalla registrazione di chi compra */
+  registra?: boolean;
+  /** pagina /inizia: dopo la scelta si va dritti al questionario, senza chiedere dell'account */
+  inizia?: boolean;
+  /** /inizia: la sessione è già aperta */
+  dentro?: boolean;
+};
+
+export function Ingresso({ off, vista: fissa, codice, registra, inizia, dentro }: Props) {
+  const router = useRouter();
   const [vista, setVista] = useState<Vista>(fissa ?? "vendi");
-  const [view, setView] = useState<View>(fissa ? "scelta" : "vista");
+  const [view, setView] = useState<View>(registra ? "nuovo" : fissa ? "scelta" : "vista");
   const [unknown, setUnknown] = useState(false);
   const title = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
@@ -46,6 +61,11 @@ export function Ingresso({ off, vista: fissa }: { off: boolean; vista?: Vista })
   const scegli = (v: Vista) => {
     setVista(v);
     saveVista(v);
+    if (inizia) {
+      if (v === "vendi") return router.push("/consulenza");
+      if (dentro) return router.push("/area/compra");
+      return go("nuovo");
+    }
     go(isKnown() ? "login" : "scelta");
   };
   const t = TESTI[vista];
@@ -64,13 +84,13 @@ export function Ingresso({ off, vista: fissa }: { off: boolean; vista?: Vista })
         <h1 ref={title} tabIndex={-1}>
           Vuoi vendere o comprare casa?
         </h1>
-        <p className="sub">Ti apriamo la parte giusta. Puoi cambiare quando vuoi, dal tuo account.</p>
+        <p className="sub">{inizia ? "Ti facciamo le domande giuste. Gratis, un paio di minuti." : "Ti apriamo la parte giusta. Puoi cambiare quando vuoi, dal tuo account."}</p>
         <div className="ing-list ing-vista">
           <button type="button" className="ing-opt" onClick={() => scegli("vendi")}>
             <Ico name="home" />
             <span>
               <strong>Voglio vendere</strong>
-              <small>La tua casa, i documenti, chi l&apos;ha vista</small>
+              <small>{inizia ? "Domande sulla tua casa, poi ti chiamiamo noi" : "La tua casa, i documenti, chi l'ha vista"}</small>
             </span>
             <Icon name="chevron" size={20} />
           </button>
@@ -78,7 +98,7 @@ export function Ingresso({ off, vista: fissa }: { off: boolean; vista?: Vista })
             <Ico name="search" />
             <span>
               <strong>Voglio comprare</strong>
-              <small>Codici, case viste, visite chieste</small>
+              <small>{inizia ? "Domande su budget, mutuo e tempi" : "Codici, case viste, visite chieste"}</small>
             </span>
             <Icon name="chevron" size={20} />
           </button>
@@ -95,16 +115,23 @@ export function Ingresso({ off, vista: fissa }: { off: boolean; vista?: Vista })
 
   if (view === "nuovo" && vista === "compra")
     return (
-      <Frame wide onBack={() => go("scelta")}>
+      <Frame wide onBack={() => (registra ? router.push("/compra-casa") : go(inizia ? "vista" : "scelta"))}>
         <h1 ref={title} tabIndex={-1}>
-          Che casa cerchi?
+          {codice ? `Registrati per vedere la casa ${codice}` : "Che casa cerchi?"}
         </h1>
         <p className="sub">
-          {unknown ? "Questo numero non ha ancora un account: lo creiamo adesso. " : ""}Il proprietario vede queste risposte solo quando gli
+          {unknown ? "Questo numero non ha ancora un account: lo creiamo adesso. " : ""}
+          {codice ? "Gratis, un minuto: appena finisci si apre la casa. " : ""}Il proprietario vede queste risposte solo quando gli
           chiedi una visita.
         </p>
         <div className="ing-form">
-          <BuyerSignup mode="signup" onExists={() => go("login")} />
+          <BuyerSignup
+            mode="signup"
+            codice={codice}
+            submitLabel={codice ? "Registrati e apri la casa" : undefined}
+            onExists={() => go("login")}
+            onLogin={() => go("login")}
+          />
         </div>
       </Frame>
     );

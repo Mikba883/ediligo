@@ -8353,6 +8353,7 @@ button.side-logout {
   color: var(--ink-2);
 }
 .prop-form input:not([type="checkbox"]),
+.prop-form select,
 .prop-form textarea {
   width: 100%;
   padding: 0.6rem 0.75rem;
@@ -8459,6 +8460,40 @@ label.prop-check {
 }
 .prop-sign span:first-child {
   grid-column: 1 / -1;
+}
+.prop-sign.is-one {
+  align-items: end;
+  gap: 0.4rem 1.5rem;
+  break-inside: avoid;
+}
+.prop-sign.is-one p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.prop-sign.is-one span:first-of-type {
+  grid-column: auto;
+  padding: 0;
+  border: 0;
+}
+.prop-paper ol ul {
+  margin: 0.35rem 0 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.3rem;
+  list-style: lower-alpha;
+}
+.prop-more {
+  display: grid;
+  gap: 0.8rem;
+}
+.prop-more summary {
+  padding: 0.6rem 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+.prop-more > label,
+.prop-more > .prop-row {
+  margin-top: 0.8rem;
 }
 .prop-sign span:not(:first-child) {
   padding-top: 2.4rem;
@@ -8649,6 +8684,7 @@ label.prop-check {
   justify-items: stretch;
 }
 .prop-form input:not([type="checkbox"]),
+.prop-form select,
 .prop-form textarea {
   box-sizing: border-box;
   min-width: 0;
@@ -11515,6 +11551,54 @@ label.prop-check {
   line-height: 1;
   white-space: nowrap;
 }
+.offer-free {
+  margin-top: 1.1rem;
+  padding: 1rem 1.2rem;
+  border-radius: var(--r-l);
+  background: var(--app-gray);
+}
+.offer-free h2,
+.offer-plan {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.8rem;
+  margin: 0 0 0.6rem;
+  font-family: var(--display);
+  font-size: var(--t-xl);
+}
+.offer-free h2 small,
+.offer-plan small {
+  color: var(--app-muted);
+  font-family: var(--font-body, system-ui), sans-serif;
+  font-size: var(--t-s);
+  font-weight: 600;
+}
+.offer-free ul {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.offer-free li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.offer-free svg {
+  flex: none;
+  color: var(--ok);
+}
+.offer-sum .is-back {
+  color: var(--ok);
+  white-space: nowrap;
+}
+.offer-if {
+  margin: 0.4rem 0 0;
+  color: var(--app-muted);
+  font-size: var(--t-s);
+}
 .offer-when {
   display: flex;
   gap: 0.6rem;
@@ -11591,6 +11675,23 @@ label.prop-check {
 }
 .offer-list strong {
   font-weight: 700;
+}
+.offer-list li > span:last-child {
+  display: grid;
+}
+.offer-list small {
+  color: var(--app-muted);
+  line-height: 1.4;
+}
+.offer-list em {
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--butter);
+  color: var(--butter-ink);
+  font-size: var(--t-xs);
+  font-style: normal;
+  white-space: nowrap;
 }
 .offer-ico {
   display: grid;
@@ -13512,6 +13613,24 @@ label.prop-check {
 }
 .sale-docs-list .is-off b {
   color: var(--app-muted);
+}
+.sale-docs-list .is-bad .sale-doc-ico {
+  background: var(--rose);
+  color: var(--rose-ink);
+}
+.sale-docs-list .is-bad b {
+  color: var(--bad);
+}
+.sale-docs-list small {
+  color: var(--app-muted);
+}
+.sale-sema {
+  margin-bottom: 0.9rem;
+  padding: 1.1rem;
+}
+.sale-sema p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.85);
 }
 
 /* La casa: "Chi è interessato" */

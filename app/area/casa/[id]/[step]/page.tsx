@@ -137,16 +137,16 @@ function Locked({ what }: { what: string }) {
       <span className="app-locked-ico" aria-hidden="true">
         <Icon name="lock" size={24} />
       </span>
-      <h2>{what} è compreso nel Supporto Completo</h2>
+      <h2>{what} è compreso in Premium</h2>
       <p className="muted">
-        Prenota la visita dell&apos;architetto e si sblocca tutta la vendita:
+        Diventa Premium e si sblocca tutta la vendita:
         documenti, annuncio, proposta e notaio.
       </p>
       <PremiumButton
         className="btn btn-blue"
-        reason={`${what}: compreso nel Supporto Completo`}
+        reason={`${what}: compreso in Premium`}
       >
-        Scopri il Supporto Completo <Icon name="arrow" size={16} />
+        Scopri Premium <Icon name="arrow" size={16} />
       </PremiumButton>
     </section>
   );
@@ -161,7 +161,7 @@ function Sopralluogo({ p, booked }: { p: Property; booked: boolean }) {
         <div className="area-welcome" role="status">
           <Icon name="check" size={20} stroke={3} />
           <p>
-            <strong>Prenotato!</strong> Hai il Supporto Completo.{" "}
+            <strong>Fatto!</strong> Ora sei Premium.{" "}
             {a
               ? "Qui sotto trovi il tuo architetto: ti contatta lui per fissare il giorno."
               : "Ora ti assegniamo l'architetto: ti contatta lui per fissare il giorno."}
@@ -366,8 +366,8 @@ async function AnnuncioStep({
               <strong className="is-wait">In arrivo</strong>
             )}
             <p className="small muted">
-              Chi compra lo inserisce nell&apos;app Ediligo e vede i documenti
-              verificati.
+              Chi compra lo inserisce nell&apos;app Ediligo e vede il semaforo
+              dei documenti.
             </p>
           </div>
         </section>
@@ -416,12 +416,12 @@ function Notaio() {
       <h2>In arrivo</h2>
       <p className="muted">
         Quando c&apos;è la proposta firmata, da qui mandi al notaio di chi
-        compra tutta la documentazione già verificata: documenti della casa, i
+        compra tutta la documentazione: documenti della casa, i
         tuoi documenti d&apos;identità e la proposta. Il notaio riceve tutto in
         ordine, in un solo invio.
       </p>
       <ul className="app-checks">
-        <li>Documenti della casa verificati</li>
+        <li>Documenti della casa</li>
         <li>Documenti d&apos;identità di chi vende e di chi compra</li>
         <li>Proposta d&apos;acquisto firmata</li>
       </ul>

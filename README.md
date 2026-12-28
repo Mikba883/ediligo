@@ -7,6 +7,7 @@ Servizi per chi vende casa da privato a Milano: quotazione con dati OMI, control
 | Percorso | Contenuto |
 |---|---|
 | `/` | Home B (attuale): "Vendi casa da privato. Senza stress.", una sola azione: la consulenza gratuita. Le quattro cose che fa l'AI, il semaforo, professionisti, calcolatore, prezzi, domande |
+| `/inizia` | Dove portano i bottoni "Inizia". Prima domanda: vendere o comprare? Chi vende va a `/consulenza`, chi compra al modulo su budget, mutuo e tempi; alla fine si apre l'area giusta |
 | `/consulenza` | Questionario della consulenza (indirizzo + 8 domande, poi nome e cellulare). Niente codice SMS: crea account e casa e porta all'area riservata |
 | `/area` | Area riservata semplificata: 1 consulenza (con un primo semaforo dalle risposte), 2 documenti letti e incrociati, 3 richieste e moduli (in arrivo), 4 professionisti |
 | `/v1` | Home A (la precedente, per i test A/B): "Vendi casa da privato. Senza stress.", campo indirizzo come CTA principale, telefono con l'app, griglia dei servizi, calcolatore della provvigione (venditore e acquirente), tre passi, prezzi, domande, barra CTA fissa su telefono |
@@ -152,7 +153,8 @@ I documenti letti prima di questa versione non hanno `fatti`: vanno ricaricati p
 
 Serve la migrazione `supabase/migrations/0012_compratori.sql` (tabelle `buyer_profiles` e `house_views`). Senza, le pagine si aprono ma il profilo e le richieste di visita non si salvano.
 
-- `/compra-casa` ("Trova casa" nel menu del sito): i vantaggi per chi compra, il codice dell'annuncio e la registrazione (nome, cellulare, email, budget, mutuo, tempi, zona). Come la consulenza: un numero nuovo entra subito nell'app; un numero già registrato deve entrare con il codice SMS.
+- `/compra-casa` ("Trova casa" nel menu del sito): i vantaggi per chi compra, il codice dell'annuncio e la registrazione (nome, cellulare, email, budget, mutuo, tempi, zona). Come la consulenza: un numero nuovo entra subito nell'app; un numero già registrato deve entrare con il codice SMS. Chi scrive un codice da fuori passa a `/compra-casa/registrati?codice=ED-XXXX`, solo il modulo: alla fine (o dopo il login) si apre quella casa.
+- Primo documento (casa, identità, documenti personali): se la sessione è nata senza SMS si conferma il cellulare con un codice (`components/app/ConfermaNumero.tsx`, `numeroDaConfermare` in `lib/session.ts`). Con gli SMS spenti non si chiede.
 - Vista di chi compra: `/area/compra` (cerca un codice `ED-XXXX`), `/area/compra/viste` (case viste e visite chieste), `/area/compra/profilo` (cosa cerchi e documenti). Si trovano solo le case Premium con il codice.
 - `/area/compra/casa/[id]`: foto, annuncio, numeri, stato dei documenti (mai i file) e "Chiedi di vederla". Il proprietario riceve i contatti solo con il consenso di chi compra.
 - Segretaria virtuale (ElevenLabs): `/api/segretaria/cerca` trova la casa dalla via o dal codice, `/api/segretaria/richiesta` salva la richiesta di chi chiama (`phone_requests`, migrazione `0013_segretaria.sql`). Serve `SEGRETARIA_SECRET` (almeno 24 caratteri), la stessa chiave salvata su ElevenLabs e mandata in `x-segretaria-key`. Senza chiave le due API rispondono 401. Codice: `lib/segretaria.ts`.

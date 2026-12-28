@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { postDocumento } from "@/components/app/ConfermaNumero";
 import { Icon } from "@/components/Icon";
 import type { IdKindId } from "@/lib/documents";
 
@@ -40,10 +41,11 @@ export function IdDocsPanel({ propertyId, slots }: { propertyId: string; slots: 
       set(kind, null);
       err(kind, m);
     };
-    const start = await fetch(`/api/casa/${propertyId}/documenti`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ kind, filename: file.name, mime: file.type, size: file.size }),
+    const start = await postDocumento(`/api/casa/${propertyId}/documenti`, {
+      kind,
+      filename: file.name,
+      mime: file.type,
+      size: file.size,
     }).catch(() => null);
     const s = (await start?.json().catch(() => null)) as { id?: string; uploadUrl?: string; error?: string } | null;
     if (!start?.ok || !s?.id || !s.uploadUrl) return fail(s?.error ?? "Non riusciamo a caricare il file. Riprova tra poco.");

@@ -6,7 +6,7 @@ import { attivaPiano, useRitorno } from "@/components/app/attiva";
 import { Icon } from "@/components/Icon";
 import { euro, unico } from "@/lib/site";
 
-// Popup "Passa al Supporto Completo": si apre da qualunque punto dell'area con openPremium() (evento sul window),
+// Popup "Diventa Premium": si apre da qualunque punto dell'area con openPremium() (evento sul window),
 // così il bottone "Carica" dei documenti, il menu e la pagina della proposta usano lo stesso popup.
 // Pagamento: con online si va su Stripe; altrimenti il piano (pacchetto "base") si attiva subito.
 
@@ -14,10 +14,10 @@ const EVENT = "ediligo:premium";
 export const openPremium = (reason?: string) => window.dispatchEvent(new CustomEvent(EVENT, { detail: reason ?? null }));
 
 const PERKS: { icon: string; title: string; text: string }[] = [
-  { icon: "upload", title: "Carichi i documenti", text: "Rogito, visura, planimetria, APE: PDF o foto, usati solo per la tua vendita." },
-  { icon: "spark", title: "L'AI li legge e li incrocia", text: "Ti dice cosa torna e cosa no, con il semaforo verde, giallo o rosso." },
-  { icon: "key", title: "Proposta e preliminare precompilati", text: "Con i dati già letti dai documenti: tu controlli, il notaio conferma." },
-  { icon: "megaphone", title: "Annuncio, visite e trattativa", text: "Annuncio per i portali, e in arrivo la segretaria virtuale: il tuo numero resta privato." },
+  { icon: "helmet", title: "L'architetto a casa tua", text: "Controlla che la casa corrisponda ai documenti." },
+  { icon: "spark", title: "I documenti, con il semaforo", text: "L'AI li legge e li confronta: verde, giallo o rosso." },
+  { icon: "megaphone", title: "Annuncio e richieste di visita", text: "L'annuncio è già scritto; chi compra ti trova con il codice." },
+  { icon: "key", title: "Proposta e preliminare", text: "Compilati con i dati letti dai tuoi documenti." },
 ];
 
 export function PremiumButton({ className, children, reason }: { className?: string; children: ReactNode; reason?: string }) {
@@ -89,14 +89,14 @@ export function PremiumModal({ propertyId, online }: { propertyId: string | null
             <span className="pm-done-ico">
               <Icon name="check" size={30} stroke={3} />
             </span>
-            <h2 id="pm-title">Hai il Supporto Completo!</h2>
+            <h2 id="pm-title">Sei Premium!</h2>
             <p>Ora puoi caricare i documenti.</p>
           </div>
         ) : (
           <>
             <div className="pm-head">
               <span className="pm-badge">
-                <Icon name="star" size={14} /> Supporto Completo
+                <Icon name="star" size={14} /> Diventa Premium
               </span>
               <h2 id="pm-title">{reason ?? "Sblocca tutta l'area"}</h2>
               <p>Tutto quello che serve per vendere casa da privato, senza provvigione.</p>
@@ -118,13 +118,13 @@ export function PremiumModal({ propertyId, online }: { propertyId: string | null
 
             <div className="pm-price">
               <span>
-                <strong>{euro(unico.price)}</strong> una volta sola
+                <strong>{euro(unico.price)}</strong> li anticipi, poi ti tornano
               </span>
-              <small>Niente provvigione, niente abbonamento. Gli extra solo se servono, su preventivo.</small>
+              <small>Te li ridiamo quando chi compra firma il preliminare. Se non ci si arriva, restano a Ediligo. Niente provvigione né abbonamento.</small>
             </div>
 
             <button type="button" className="btn btn-blue btn-lg pm-pay" onClick={pay} disabled={state === "paying" || !propertyId}>
-              {state === "paying" ? (online ? "Un attimo…" : "Attivazione…") : `${online ? "Paga" : "Prenota a"} ${euro(unico.price)}`}
+              {state === "paying" ? (online ? "Un attimo…" : "Attivazione…") : online ? `Diventa Premium, ${euro(unico.price)}` : "Diventa Premium"}
             </button>
             {error && (
               <p className="small pm-error" role="alert">
@@ -133,8 +133,8 @@ export function PremiumModal({ propertyId, online }: { propertyId: string | null
             )}
             <p className="small muted pm-note">
               {online
-                ? `Paghi con carta sulla pagina sicura di Stripe. I tuoi ${euro(unico.price)} tornano quando chi compra firma il preliminare; se non ci si arriva, restano a Ediligo.`
-                : "Il pagamento online arriva a breve: per ora il piano si attiva subito e ti contattiamo noi per il saldo."}
+                ? "Paghi con carta sulla pagina sicura di Stripe: i dati della carta non passano da noi."
+                : `Oggi non paghi niente: Premium si attiva subito e ti contattiamo noi per i ${euro(unico.price)}.`}
             </p>
           </>
         )}

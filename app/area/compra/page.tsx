@@ -23,7 +23,7 @@ export const dynamic = "force-dynamic";
 export default async function CompraPage({ searchParams }: { searchParams: Promise<{ codice?: string; benvenuto?: string }> }) {
   const sp = await searchParams;
   const d = await loadCasa();
-  if (d === "off" || !d) return <AreaLogin off={d === "off"} vista="compra" />;
+  if (d === "off" || !d) return <AreaLogin off={d === "off"} vista="compra" codice={normCodice(sp.codice)} />;
 
   // Un codice cercato: se la casa c'è, si apre la sua scheda.
   const asked = typeof sp.codice === "string" && sp.codice.trim() ? sp.codice.trim().slice(0, 12) : null;
@@ -39,7 +39,7 @@ export default async function CompraPage({ searchParams }: { searchParams: Promi
     <AppShell d={d} tab="compra">
       <div className="app-hello">
         <h1>{first ? `${first}, che casa cerchi?` : "Che casa cerchi?"}</h1>
-        <p>Compra dal proprietario, con i documenti già controllati.</p>
+        <p>Compra dal proprietario e guarda subito a che punto sono i documenti.</p>
       </div>
 
       {sp.benvenuto && (

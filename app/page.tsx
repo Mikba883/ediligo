@@ -144,7 +144,7 @@ export default function Home() {
             <p className="chb-prezzo">
               <strong className="chb-gratis">Gratis*</strong> per chi vende
             </p>
-            <Link href={CONSULENZA.href} className="btn btn-blue btn-lg">
+            <Link href="/inizia" className="btn btn-blue btn-lg">
               Inizia la consulenza gratuita
             </Link>
             <p className="chb-note">
@@ -364,7 +364,7 @@ export default function Home() {
                 <h2>Vendere casa comincia con una telefonata</h2>
                 <p className="sub">Rispondi a qualche domanda e ti chiamiamo noi, gratis. Ti diciamo cosa ti serve per arrivare al rogito.</p>
                 <div className="closing-form">
-                  <Link href={CONSULENZA.href} className="btn btn-blue btn-lg">
+                  <Link href="/inizia" className="btn btn-blue btn-lg">
                     Inizia la consulenza gratuita
                   </Link>
                 </div>

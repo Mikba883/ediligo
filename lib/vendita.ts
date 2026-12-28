@@ -41,8 +41,22 @@ export function architettoOf(p: Property): Architetto | null {
 }
 export const annuncioOf = (p: Property) => {
   const a = p.house?.annuncio as Annuncio | undefined;
-  return a && str(a.testo) ? a : null;
+  return a && str(a.testo) ? { ...a, testo: senzaVerifica(a.testo) } : null;
 };
+// I primi annunci dicevano sempre "documenti già verificati da un tecnico", anche quando non era vero: quella frase si toglie.
+// Lo stato vero dei documenti è il semaforo, nella pagina della casa.
+export const senzaVerifica = (testo: string) =>
+  testo
+    .split("\n")
+    .map((riga) =>
+      riga
+        .split(/(?<=[.!?])\s+/)
+        .filter((f) => !(/document|planimetri|conformit/i.test(f) && /verificat|controllat|certificat[ie]\b/i.test(f)))
+        .join(" "),
+    )
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 export const codiceOf = (p: Property) => str(p.house?.codice);
 // Il numero da mettere nell'annuncio (segretaria AI): per ora lo assegna l'admin.
 export const telefonoOf = (p: Property) => str(p.house?.telefono_annuncio);
@@ -78,9 +92,9 @@ export function stepStates(p: Property, docs: { present: number; total: number }
     {
       id: "documenti",
       done: premium && docs.present >= docs.total,
-      status: !premium ? "Con il Supporto Completo" : `${docs.present} di ${docs.total} obbligatori`,
+      status: !premium ? "Con Premium" : `${docs.present} di ${docs.total} obbligatori`,
     },
-    { id: "annuncio", done: Boolean(annuncioOf(p)), status: annuncioOf(p) ? "Pronto da pubblicare" : premium ? "Da creare" : "Con il Supporto Completo" },
+    { id: "annuncio", done: Boolean(annuncioOf(p)), status: annuncioOf(p) ? "Pronto da pubblicare" : premium ? "Da creare" : "Con Premium" },
     { id: "proposta", done: false, status: proposalReady ? "Pronta quando arriva un'offerta" : "Dopo i documenti" },
     { id: "notaio", done: false, status: "In arrivo" },
   ];

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getAccount, getProperty } from "@/lib/accounts";
 import { DOC_TYPES, MAX_DOC_BYTES, docsToday, isDocKind, isIdKind, startUpload, type DocMime } from "@/lib/documents";
 import { isPremium } from "@/lib/area";
-import { sessionPhone } from "@/lib/session";
+import { numeroDaConfermare, sessionPhone } from "@/lib/session";
 
 // Passo 1 del caricamento: controlla piano, tipo e dimensione, crea la riga e un link firmato
 // con cui il browser carica il file direttamente su Supabase Storage.
@@ -16,7 +16,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const property = await getProperty(account.id, (await params).id);
   if (!property) return NextResponse.json({ error: "Casa non trovata." }, { status: 404 });
   if (!isPremium(property)) {
-    return NextResponse.json({ error: "Per caricare i documenti serve il Supporto Completo." }, { status: 403 });
+    return NextResponse.json({ error: "Per caricare i documenti serve Premium." }, { status: 403 });
   }
 
   const body = (await req.json().catch(() => null)) as { kind?: unknown; filename?: unknown; mime?: unknown; size?: unknown } | null;
@@ -31,6 +31,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if ((await docsToday(account.id)) >= MAX_PER_DAY) {
     return NextResponse.json({ error: "Hai caricato molti file oggi. Riprova domani." }, { status: 429 });
   }
+
+  const conferma = await numeroDaConfermare();
+  if (conferma) return NextResponse.json({ error: "Per caricare i documenti conferma il tuo cellulare.", conferma }, { status: 403 });
 
   const name = typeof filename === "string" && filename.trim() ? filename.trim() : "documento";
   const started = await startUpload(account.id, property.id, kind, name, mime as DocMime, size);

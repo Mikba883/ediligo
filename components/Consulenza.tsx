@@ -7,7 +7,7 @@ import { Caricamento } from "@/components/Caricamento";
 import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
 import { QUESTIONS, type Answers } from "@/lib/consulenza";
-import { markKnown, savePhone, savedPhone } from "@/lib/ingresso";
+import { markKnown, savePhone, saveVista, savedPhone } from "@/lib/ingresso";
 import { COMUNI_MILANO } from "@/lib/comuni-milano";
 
 // Il questionario della consulenza gratuita: una domanda per schermata, poi i contatti.
@@ -49,7 +49,7 @@ export function Consulenza() {
   };
   const back = () => {
     setError("");
-    if (i === 0) router.push("/");
+    if (i === 0) router.push("/inizia");
     else setI((n) => n - 1);
   };
 
@@ -94,6 +94,7 @@ export function Consulenza() {
       setBusy(false);
       return;
     }
+    saveVista("vendi");
     // Dentro l'app: si apre subito l'offerta per prenotare la visita dell'architetto.
     if (data.propertyId) {
       router.push(`/area/offerta?c=${data.propertyId}`);

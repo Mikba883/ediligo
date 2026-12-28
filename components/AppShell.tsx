@@ -5,6 +5,7 @@ import { Icon } from "@/components/Icon";
 import { KnownDevice } from "@/components/KnownDevice";
 import { Logo } from "@/components/Logo";
 import { TopbarOver } from "@/components/TopbarOver";
+import { ConfermaNumero } from "@/components/app/ConfermaNumero";
 import { PremiumModal } from "@/components/PremiumModal";
 import { Avatar } from "@/components/app/Avatar";
 import { StepsBar, type StepsNav } from "@/components/app/StepsBar";
@@ -118,6 +119,7 @@ export function AppShell({
 
       <KnownDevice vista={vista} />
       <PremiumModal propertyId={pid} online={payOnline()} />
+      <ConfermaNumero />
       <ChatWidget userName={d.account.name} houseId={pid} />
     </div>
   );

@@ -75,9 +75,9 @@ export default async function VendiPage({ searchParams }: { searchParams: Promis
         <Link href={`/area/offerta?c=${free.id}`} className="promo">
           <Image src={OFFERTA_IMG} alt="" fill sizes="(min-width: 1000px) 900px, 100vw" className="promo-img" />
           <span className="promo-text">
-            <strong>Prenota la visita dell&apos;architetto</strong>
+            <strong>Diventa Premium: architetto, documenti, annuncio e proposta</strong>
             <span className="promo-cta">
-              Prenota a {euro(unico.price)}
+              Anticipi {euro(unico.price)}, ti tornano al preliminare
             </span>
           </span>
         </Link>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ConfermaNumero } from "@/components/app/ConfermaNumero";
 import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
 import {
@@ -109,6 +110,7 @@ export function CasaShell({
       <a className="skip" href="#contenuto">
         Vai al contenuto
       </a>
+      <ConfermaNumero />
       <aside className="casa-side" aria-label="Menu dell'area cliente">
         <Link
           href="/"

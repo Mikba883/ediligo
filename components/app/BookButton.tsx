@@ -42,16 +42,16 @@ export function BookButton({
     <>
       {state === "busy" && (
         <Caricamento
-          title={online ? "Apriamo il pagamento" : "Prenotiamo la visita"}
+          title={online ? "Apriamo il pagamento" : "Attiviamo Premium"}
           lines={
             online
               ? ["Ti portiamo sulla pagina sicura di Stripe…"]
-              : ["Registriamo la prenotazione…", "Attiviamo il Supporto Completo…", "Apriamo il tuo primo passo…"]
+              : ["Sblocchiamo i passi della vendita…", "Apriamo il tuo primo passo…"]
           }
         />
       )}
       <button type="button" className={className} onClick={book} disabled={state === "busy"}>
-        {state === "busy" ? (online ? "Un attimo…" : "Prenotazione…") : children}
+        {state === "busy" ? (online ? "Un attimo…" : "Attivazione…") : children}
       </button>
       {error && (
         <p className="small app-error" role="alert">
